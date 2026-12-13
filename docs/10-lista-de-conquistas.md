@@ -83,10 +83,10 @@ Comum 11, Rara 15 (contando "Insígnias da Liga" como uma), Épica 5, Lendária 
 
 ## Itens deixados em branco de propósito
 
-Decisão do dono do projeto: como tudo é editável pelos admins (ver `11`), estes itens começam vazios e são preenchidos depois que o primeiro admin existir.
+Decisão do dono do projeto: como tudo é editável pelos admins (ver `11`), estes itens não precisam ser definidos agora. Com o sistema pronto, um admin entra no painel e configura cada um.
 
-- **XP por conquista:** começa sem valor. Os níveis só aparecem quando os admins definirem XP e limites de nível.
-- **As 8 categorias da Liga:** começam vazias. Enquanto não forem criadas, as conquistas 19 (Insígnias da Liga) e 20 (Campeão da Liga) ficam **desativadas**.
+- **XP por conquista:** configurado por um admin quando o sistema estiver pronto. Os níveis dependem do XP e dos limites de nível definidos nesse momento.
+- **As 8 categorias da Liga:** criadas por um admin no painel. As conquistas 19 (Insígnias da Liga) e 20 (Campeão da Liga) só fazem sentido depois disso e ficam desativadas até lá.
 - **Ajustes na lista:** a lista acima é o ponto de partida. Os admins podem tirar, mudar ou acrescentar conquistas, inclusive secretas (ideias: "Madrugador", o primeiro a confirmar presença; conquistas bem-humoradas do grupo).
 - **Conquistas personalizadas do grupo:** criadas pelos admins (ver `11`).
 
