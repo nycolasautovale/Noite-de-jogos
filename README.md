@@ -30,6 +30,7 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [09-pendencias-e-proximos-passos.md](docs/09-pendencias-e-proximos-passos.md) | O que falta decidir e o que vem a seguir |
 | [10-lista-de-conquistas.md](docs/10-lista-de-conquistas.md) | Lista inicial de 36 conquistas (proposta) |
 | [11-painel-do-admin.md](docs/11-painel-do-admin.md) | Regras configuráveis, admins e aprovação de mudanças |
+| [12-design-system.md](docs/12-design-system.md) | Sistema de design, temas Neon e Cartoon, telas, movimento e som |
 
 ## Ordem de leitura sugerida
 

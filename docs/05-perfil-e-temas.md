@@ -17,7 +17,7 @@ Cada pessoa escolhe o seu tema, e a escolha fica salva na conta. Proposta inicia
 
 | Tema | Estilo |
 |---|---|
-| Neon | Escuro, roxo e ciano |
+| Neon | Escuro, roxo e ciano (detalhado em `12`) |
 | Arcade retrô | Pixel e cores de fliperama |
 | Cartoon | Claro e colorido |
 | Madeira / tabuleiro clássico | Tons quentes, estilo mesa de jogo |
