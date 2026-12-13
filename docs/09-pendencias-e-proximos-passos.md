@@ -5,7 +5,7 @@
 1. **Nome do projeto.**
 2. **Temas iniciais:** quais 2 ou 3 entram primeiro.
 3. **Pontos por colocação:** manter 10, 7, 5, 3, 2, 1?
-4. **Lista inicial de conquistas:** proposta com 36 em `10`, aguardando ajustes e aprovação. Falta definir XP, as 8 categorias da Liga e mais conquistas secretas.
+4. **Lista inicial de conquistas:** as 36 de `10` entram como ponto de partida. XP, as 8 categorias da Liga e ajustes na lista ficam em branco e serão preenchidos pelos admins depois do lançamento (ver `10`).
 5. **Complexidade dos jogos:** escala simples (leve, média, pesada) ou numérica?
 6. **Anfitrião:** fixo ou rotativo?
 

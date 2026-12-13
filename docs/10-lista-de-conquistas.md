@@ -81,12 +81,14 @@ Os nomes e ícones são originais. Não reproduzem franquias.
 
 Comum 11, Rara 15 (contando "Insígnias da Liga" como uma), Épica 5, Lendária 5. Total: 36.
 
-## Pontos em aberto
+## Itens deixados em branco de propósito
 
-- Valores de XP por conquista (a definir depois da aprovação da lista).
-- As 8 categorias da Liga.
-- Mais conquistas secretas (ideias: "Madrugador", o primeiro a confirmar presença; conquistas bem-humoradas do grupo).
-- Conquistas personalizadas do grupo, criadas pelos admins (ver `11`).
+Decisão do dono do projeto: como tudo é editável pelos admins (ver `11`), estes itens começam vazios e são preenchidos depois que o primeiro admin existir.
+
+- **XP por conquista:** começa sem valor. Os níveis só aparecem quando os admins definirem XP e limites de nível.
+- **As 8 categorias da Liga:** começam vazias. Enquanto não forem criadas, as conquistas 19 (Insígnias da Liga) e 20 (Campeão da Liga) ficam **desativadas**.
+- **Ajustes na lista:** a lista acima é o ponto de partida. Os admins podem tirar, mudar ou acrescentar conquistas, inclusive secretas (ideias: "Madrugador", o primeiro a confirmar presença; conquistas bem-humoradas do grupo).
+- **Conquistas personalizadas do grupo:** criadas pelos admins (ver `11`).
 
 ## Imagens
 
