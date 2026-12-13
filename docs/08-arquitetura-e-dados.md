@@ -31,6 +31,9 @@ A escolha da stack não é definitiva. A alternativa mais simples seria Vite + R
 - **conquista do usuário.**
 - **pedido de validação** e **voto**.
 - **registro de auditoria.**
+- **regra configurável:** chave, valor, versão, vigência (data de início e fim). Partidas e rankings referenciam a versão que valia na época.
+- **proposta de mudança** e **voto da proposta:** autor, regra afetada, valor antigo e novo, justificativa, prazo, status.
+- Papéis: o usuário pode ser admin ou membro, e pode haver mais de um admin.
 - Fase 2: **voto de jogo ou data**, **desafio**.
 
 ## Notas técnicas

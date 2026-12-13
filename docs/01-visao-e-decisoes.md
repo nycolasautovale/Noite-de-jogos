@@ -17,7 +17,9 @@ Nem todos vão a todas as noites. Por isso a presença é registrada por encontr
 
 | Tema | Decisão |
 |---|---|
-| Grupo | Único. Entrada por convite (link ou código). O dono do projeto é o admin |
+| Grupo | Único. Entrada por convite (link ou código). Pode haver mais de um admin |
+| Regras configuráveis | Os admins editam, acrescentam e customizam qualquer regra pelo painel (ver `11`) |
+| Mudanças de regra | Mudanças importantes (pontos, quórum, XP, condições de conquista, admins) precisam de aprovação do grupo. Reaplicação ao passado é permitida, com prévia. Tudo fica no registro de auditoria |
 | Login | Google |
 | Idioma | Somente português |
 | Plataforma | PWA instalável no celular |
@@ -33,7 +35,7 @@ Nem todos vão a todas as noites. Por isso a presença é registrada por encontr
 | Regras dos jogos | Texto escrito no app (Markdown), com links opcionais para PDF ou vídeo |
 | Fotos | Upload livre (perfil e banner) |
 | Imagens das conquistas | Arte em código (SVG e animações) com ícones de biblioteca. O dono do projeto aprova cada imagem. Arte própria é opcional e vem depois |
-| Validação de conquistas | Maioria dos presentes aprova, prazo de 7 dias, prova opcional, admin só desempata |
+| Validação de conquistas | Maioria dos presentes aprova, prazo de 7 dias, prova opcional. Admins só desempatam, e nunca em casos em que são parte |
 | Referências geek | Inspiração em jogos e plataformas conhecidas, com nomes e artes originais (sem usar material oficial de franquias) |
 
 ## Princípios

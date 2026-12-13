@@ -28,6 +28,8 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [07-apis-e-integracoes.md](docs/07-apis-e-integracoes.md) | BoardGameGeek e outras APIs, com ressalvas |
 | [08-arquitetura-e-dados.md](docs/08-arquitetura-e-dados.md) | Stack proposta e modelo de dados |
 | [09-pendencias-e-proximos-passos.md](docs/09-pendencias-e-proximos-passos.md) | O que falta decidir e o que vem a seguir |
+| [10-lista-de-conquistas.md](docs/10-lista-de-conquistas.md) | Lista inicial de 36 conquistas (proposta) |
+| [11-painel-do-admin.md](docs/11-painel-do-admin.md) | Regras configuráveis, admins e aprovação de mudanças |
 
 ## Ordem de leitura sugerida
 

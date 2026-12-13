@@ -11,10 +11,12 @@
 7. **Dados interativos:** d4, d6, d8, d10, d12, d20 e d100, vários ao mesmo tempo, com animação. Vibração e "sacudir para rolar" onde o aparelho permitir.
 8. **Jogo da noite e partidas:** iniciar um jogo, registrar cada partida, jogar de novo, encerrar, confirmação dos participantes e ranking da noite, mensal e anual. Detalhes em `03`.
 9. **Modo offline básico:** ler regras e rolar dados sem internet.
+10. **Painel do admin (básico):** pontos por colocação, convites, tipos e categorias de jogo (ver `11`).
 
 ## Fase 2
 
-- **Conquistas, XP e níveis** (ver `04`).
+- **Conquistas, XP e níveis** (ver `04` e `10`).
+- **Painel do admin completo:** regras configuráveis, propostas de mudança com votação do grupo, prévia de reaplicação e registro de auditoria (ver `11`).
 - **Perfil completo:** banner, molduras, títulos, vitrine, classe de jogador e estatísticas (ver `05`).
 - **Votação** de data e de jogos antes da noite, com peso na roleta.
 - **Ferramentas de mesa:** sorteio de quem começa, gerador de times, cronômetro e ampulheta, cara ou coroa.
