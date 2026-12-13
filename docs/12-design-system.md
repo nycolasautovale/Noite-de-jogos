@@ -1,6 +1,6 @@
 # 12. Design system e temas
 
-**Status:** proposta, aguardando aprovação do dono do projeto.
+**Status:** em revisão. O tema Neon descrito abaixo (roxo e ciano com brilho) foi considerado genérico e deve ser substituído. Duas novas direções estão em `mockups/` (A: Biblioteca, B: Caixa de jogo), aguardando escolha do dono do projeto. As seções de componentes, movimento, som e tecnologia continuam válidas. A diretriz de design está em `.kiro/steering/design.md`.
 
 Meta: um app com acabamento de plataforma de jogos (inspiração em bibliotecas de jogos de PC e console, perfis com vitrines e conquistas, HUDs de jogos). Não é só trocar cores e fontes. Cada tema muda materiais, iluminação, movimento, som e a forma dos componentes.
 

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Direção B: Caixa de jogo</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{
+  --blue:#2A3FD6; --blue2:#2336BC; --ink:#12131F; --paper:#FBF7EE;
+  --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
+}
+body{font-family:"Figtree",sans-serif;color:var(--ink)}
+.phone{background:var(--blue)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(var(--blue2) 2.2px,transparent 2.6px);background-size:14px 14px;opacity:.9}
+.status{color:#fff}
+.disp{font-family:"Bowlby One",sans-serif;font-weight:400;line-height:.98}
+.out{border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font:400 18px "Bowlby One";color:var(--ink);border:2.5px solid var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;font:800 16px "Figtree";background:var(--sun);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn.w{background:#fff}
+.btn.t{background:var(--tomato);color:#fff}
+
+/* navegação flutuante */
+.nav{position:absolute;left:18px;right:18px;bottom:24px;height:66px;border-radius:22px;background:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;justify-content:space-around;align-items:center;z-index:15}
+.nav a{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.nav a.on{background:var(--sun);border:2.5px solid var(--ink)}
+.nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}
+
+/* 1. Início */
+#inicio h1{position:absolute;top:58px;left:22px;font-size:41px;color:#fff;text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:0}
+#inicio .me{position:absolute;top:62px;right:20px}
+.ticket{position:absolute;top:176px;left:16px;right:16px;background:var(--paper);border-radius:20px;border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transform:rotate(-1.2deg)}
+.ticket .a{display:flex;align-items:center;gap:16px;padding:18px 20px 16px}
+.ticket .n{font-size:96px;color:var(--tomato);text-shadow:4px 4px 0 var(--ink);line-height:.9}
+.ticket .d b{display:block;font:800 22px "Figtree"}
+.ticket .d span{display:block;font-size:14.5px;color:#4a4b5c;margin-top:2px;line-height:1.35}
+.perf{position:relative;border-top:2.5px dashed var(--ink);margin:0 14px}
+.perf:before,.perf:after{content:"";position:absolute;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--blue);border:2.5px solid var(--ink)}
+.perf:before{left:-27px}.perf:after{right:-27px}
+.ticket .b{padding:16px 18px 18px}
+.ticket .who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ticket .who .st{display:flex}
+.ticket .who .st .av{margin-left:-8px}
+.ticket .who .st .av:first-child{margin-left:0}
+.ticket .who small{font-size:13.5px;line-height:1.3;color:#4a4b5c}
+.ticket .who small b{color:var(--ink);font-weight:800}
+.ticket .acts{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.pod{position:absolute;left:16px;right:16px;top:514px}
+.pod h3{font:400 20px "Bowlby One";color:#fff;text-shadow:2px 2px 0 var(--ink);margin:0 4px 12px}
+.pod .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}
+.pod .c{display:flex;flex-direction:column;align-items:center}
+.pod .c .av{margin-bottom:-14px;z-index:2;width:44px;height:44px}
+.pod .bar{width:100%;border-radius:12px;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:20px;font:400 28px "Bowlby One"}
+.pod .bar small{font:800 13px "Figtree";margin-top:2px}
+
+/* 2. Roleta */
+#roleta h1{position:absolute;top:58px;left:22px;right:22px;font-size:34px;color:#fff;text-shadow:3px 3px 0 var(--ink)}
+.wheel{position:absolute;top:128px;left:21px;width:348px;height:348px}
+.ptr{position:absolute;top:116px;left:50%;margin-left:-20px;z-index:5}
+.res{position:absolute;top:494px;left:16px;right:16px;background:var(--paper);border-radius:20px;border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:16px 18px 18px;transform:rotate(.8deg)}
+.res .row1{display:flex;gap:14px;align-items:center}
+.res .cv{width:70px;height:92px;border-radius:10px;overflow:hidden;border:2.5px solid var(--ink);flex:none;transform:rotate(-3deg)}
+.res .cv svg{width:100%;height:100%;display:block}
+.res h2{font-size:40px;line-height:1}
+.res p{font-size:14px;color:#4a4b5c;margin-top:4px}
+.foot{position:absolute;left:24px;right:24px;bottom:34px;text-align:center;color:#fff;font:800 14px Figtree;text-shadow:2px 2px 0 var(--ink)}
+.chips{display:flex;gap:8px;margin:14px 0 14px;flex-wrap:wrap}
+.chips span{font:800 13.5px "Figtree";padding:6px 11px;border-radius:99px;border:2.5px solid var(--ink);background:#fff}
+.chips span:nth-child(1){background:var(--mint)}.chips span:nth-child(2){background:var(--sun)}.chips span:nth-child(3){background:var(--sky)}
+.res .acts{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+
+/* 3. Perfil */
+#perfil .hd{position:absolute;top:56px;left:22px;right:22px;display:flex;gap:16px;align-items:center}
+#perfil .pic{width:104px;height:104px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);box-shadow:0 0 0 6px #fff,6px 6px 0 6px var(--ink);display:flex;align-items:center;justify-content:center;font:400 54px "Bowlby One";transform:rotate(-4deg);flex:none}
+#perfil h1{font-size:44px;color:#fff;text-shadow:3px 3px 0 var(--ink)}
+.tag{display:inline-block;margin-top:8px;padding:5px 11px;background:var(--sun);border:2.5px solid var(--ink);border-radius:8px;font:800 13.5px "Figtree";transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+.lvl{position:absolute;top:128px;left:98px;width:46px;height:46px;border-radius:50%;background:var(--tomato);color:#fff;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:400 21px "Bowlby One";z-index:3}
+#perfil .sheet{position:absolute;top:208px;left:0;right:0;bottom:0;background:var(--paper);border-top:2.5px solid var(--ink);border-radius:30px 30px 0 0;padding:20px 18px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats div{border:2.5px solid var(--ink);border-radius:14px;padding:9px 6px 8px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.stats div:nth-child(1){background:var(--mint)}.stats div:nth-child(2){background:var(--sun)}.stats div:nth-child(3){background:var(--pink)}
+.stats b{display:block;font:400 28px "Bowlby One";line-height:1.05}
+.stats span{font:800 12.5px "Figtree"}
+.fav{margin-top:16px;display:flex;gap:14px;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:10px 12px}
+.fav .cv{width:54px;height:72px;border-radius:8px;overflow:hidden;border:2.5px solid var(--ink);flex:none;transform:rotate(-3deg)}
+.fav .cv svg{width:100%;height:100%;display:block}
+.fav em{font-style:normal;font:800 12.5px Figtree;color:#4a4b5c;display:block}
+.fav b{font-size:26px;display:block;margin:2px 0 3px}
+.fav span{font-size:13px;color:#4a4b5c}
+.alb h3{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 12px;font:400 19px "Bowlby One"}
+.alb h3 span{font:800 13px "Figtree";color:#4a4b5c}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{height:112px;border-radius:16px;background:#fff;border:2.5px dashed #b9b4a4;display:flex;align-items:center;justify-content:center;position:relative}
+.cell.on{border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff}
+.cell.lock{font:400 34px "Bowlby One";color:#cfc9b6}
+.cell span.nm{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:800 11.5px "Figtree"}
+
+/* 4. Conquista */
+#conquista{background:var(--tomato)}
+#conquista .rays{position:absolute;left:50%;top:300px;width:980px;height:980px;margin:-490px 0 0 -490px;background:repeating-conic-gradient(#FF6A52 0 7.5deg,transparent 7.5deg 15deg)}
+#conquista .big{position:absolute;top:118px;left:0;right:0;display:flex;justify-content:center;transform:rotate(-5deg)}
+.conf{position:absolute;inset:0}
+.conf i{position:absolute;display:block}
+.card4{position:absolute;left:16px;right:16px;top:462px;background:var(--paper);border-radius:22px;border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:18px 18px 18px;text-align:center}
+.card4 small{font:800 14px "Figtree";color:#4a4b5c}
+.card4 h2{font-size:33px;margin:6px 0 8px}
+.card4 p{font-size:15.5px;line-height:1.35}
+.rar{display:inline-flex;gap:8px;align-items:center;margin:12px 0 10px;padding:6px 12px;border-radius:99px;background:var(--sun);border:2.5px solid var(--ink);font:800 13.5px "Figtree"}
+.appr{display:flex;gap:10px;justify-content:center;align-items:center;font-size:13px;color:#4a4b5c;margin-bottom:14px}
+.appr .av{margin-left:-6px;border-width:2px}
+.appr .av:first-child{margin-left:0}
+.card4 .acts{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. INÍCIO -->
+  <div class="col"><section class="phone" id="inicio">
+    <div class="dots"></div>
+    <div class="status"><span>21:04</span><span><i></i></span></div>
+    <h1 class="disp">Sábado<br>tem jogo</h1>
+    <div class="me" id="meA"></div>
+
+    <article class="ticket">
+      <div class="a"><div class="disp n">20</div><div class="d"><b>Sábado, dezembro</b><span>às 20h30<br>Casa da Carla, Rua das Acácias 112</span></div></div>
+      <div class="perf"></div>
+      <div class="b">
+        <div class="who"><div class="st" id="stB"></div><small><b>5 de 7 confirmaram</b><br>faltam Fábio e Gabi</small></div>
+        <div class="acts"><div class="btn">Sortear jogo</div><div class="btn w">Estou dentro</div></div>
+      </div>
+    </article>
+
+    <div class="pod">
+      <h3 class="disp">Placar de dezembro</h3>
+      <div class="cols">
+        <div class="c"><span id="p2"></span><div class="bar" style="background:var(--mint);height:92px">2<small>41 pts</small></div></div>
+        <div class="c"><span id="p1"></span><div class="bar" style="background:var(--sun);height:122px">1<small>48 pts</small></div></div>
+        <div class="c"><span id="p3"></span><div class="bar" style="background:var(--tomato);height:88px;color:#fff">3<small>39 pts</small></div></div>
+      </div>
+    </div>
+    <nav class="nav" id="navB1"></nav>
+  </section><div class="cap">1. Início</div></div>
+
+  <!-- 2. ROLETA -->
+  <div class="col"><section class="phone" id="roleta">
+    <div class="dots"></div>
+    <div class="status"><span>21:12</span><span><i></i></span></div>
+    <h1 class="disp">A roleta<br>decidiu</h1>
+    <div class="wheel" id="wh"></div>
+    <svg class="ptr" width="40" height="46" viewBox="0 0 40 46"><path d="M20 44 L5 8 Q20 -4 35 8 Z" fill="#FF5238" stroke="#12131F" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="14" r="4" fill="#fff" stroke="#12131F" stroke-width="2"/></svg>
+    <div class="res">
+      <div class="row1"><div class="cv" id="rc"></div><div><h2 class="disp">Dixit</h2><p>Imaginação e narrativa, com cartas ilustradas</p></div></div>
+      <div class="chips"><span>3 a 6 jogadores</span><span>30 min</span><span>Leve</span></div>
+      <div class="acts"><div class="btn t">Jogar este</div><div class="btn w">Girar de novo</div></div>
+    </div>
+    <p class="foot">Sorteado entre 8 jogos que cabem em 5 pessoas.</p>
+  </section><div class="cap">2. Resultado da roleta (roda em vez de carrossel)</div></div>
+
+  <!-- 3. PERFIL -->
+  <div class="col"><section class="phone" id="perfil">
+    <div class="dots"></div>
+    <div class="status"><span>21:20</span><span><i></i></span></div>
+    <div class="hd"><div class="pic">B</div><div><h1 class="disp">Bruno</h1><span class="tag">Rei do Catan</span></div></div>
+    <div class="lvl">12</div>
+    <div class="sheet">
+      <div class="stats"><div><b>84</b><span>partidas</span></div><div><b>31</b><span>vitórias</span></div><div><b>37%</b><span>aproveitamento</span></div></div>
+      <div class="alb"><h3>Álbum de conquistas <span>4 de 36</span></h3>
+        <div class="grid">
+          <div class="cell on" id="k1"><span class="nm">Campeão do Ano</span></div>
+          <div class="cell on" id="k2"><span class="nm">Crítico!</span></div>
+          <div class="cell on" id="k3"><span class="nm">Sequência de Fogo</span></div>
+          <div class="cell on" id="k4"><span class="nm">Dez na Conta</span></div>
+          <div class="cell lock">?</div>
+          <div class="cell lock">?</div>
+        </div>
+      </div>
+      <div class="fav"><div class="cv" id="favB"></div><div><em>Jogo favorito</em><b class="disp">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
+    </div>
+    <nav class="nav" id="navB3"></nav>
+  </section><div class="cap">3. Perfil como álbum de adesivos</div></div>
+
+  <!-- 4. CONQUISTA -->
+  <div class="col"><section class="phone" id="conquista">
+    <div class="rays"></div>
+    <div class="status"><span>21:47</span><span><i></i></span></div>
+    <div class="conf" id="cf"></div>
+    <div class="big" id="bigS"></div>
+    <div class="card4">
+      <small>Conquista desbloqueada</small>
+      <h2 class="disp">Campeão do Ano</h2>
+      <p>Primeiro lugar no ranking anual de 2026.</p>
+      <div class="rar">Lendária, só 1 dos 7 jogadores tem</div>
+      <div class="appr"><span id="apr"></span><span>Aprovada por Ana, Carla e Diego</span></div>
+      <div class="acts"><div class="btn">Ver no perfil</div><div class="btn w">Compartilhar</div></div>
+    </div>
+  </section><div class="cap">4. Conquista lendária desbloqueada</div></div>
+
+</div>
+<script src="art.js"></script>
+<script>
+const I = {
+  home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  lib:'<rect x="4" y="6" width="9" height="14" rx="1.5"/><path d="M16 5.2l4 .9-2.6 13.7-3.6-.8"/><path d="M7 10h3"/>',
+  spin:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/><circle cx="12" cy="12" r="2"/>',
+  score:'<path d="M4 20V13h4.5v7M9.8 20V6h4.4v14M15.5 20V10H20v10"/>',
+  user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>'
+};
+function nav(on){return ["home","lib","spin","score","user"].map(k=>`<a class="${k===on?'on':''}"><svg viewBox="0 0 24 24">${I[k]}</svg></a>`).join("")}
+document.getElementById("navB1").innerHTML=nav("home");
+document.getElementById("navB3").innerHTML=nav("user");
+
+const INK="#12131F";
+function av(l,c,s){return `<span class="av" style="width:${s}px;height:${s}px;background:${c};font-size:${Math.round(s*.46)}px">${l}</span>`}
+document.getElementById("meA").innerHTML=av("B","#FFC72C",48);
+document.getElementById("stB").innerHTML=[["A","#8FB4FF"],["C","#6EE0B0"],["D","#FF8FB8"],["B","#FFC72C"],["E","#FF5238"]].map(([l,c])=>av(l,c,38)).join("");
+document.getElementById("p1").innerHTML=av("A","#8FB4FF",50);
+document.getElementById("p2").innerHTML=av("D","#FF8FB8",44);
+document.getElementById("p3").innerHTML=av("B","#FFC72C",44);
+
+/* adesivo: contorno de tinta + borda branca recortada */
+const SH={circle:()=>"",};
+function burst(cx,cy,ro,ri,n){let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?ri:ro;p.push(`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`)}return p.join(" ")}
+function sticker(icon,fill,size,shape="circle",rot=0){
+  const id=uid("s");
+  const body=shape==="burst"?`<polygon points="${burst(100,100,92,76,14)}"/>`:shape==="shield"?`<path d="M100 10 L176 34 V100 C176 144 142 176 100 192 C58 176 24 144 24 100 V34Z"/>`:shape==="hex"?`<polygon points="${hexPts(100,100,88)}"/>`:`<circle cx="100" cy="100" r="84"/>`;
+  return `<svg viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.9))">
+  <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${body}</g>
+  <g fill="${fill}" stroke="${INK}" stroke-width="6" stroke-linejoin="round">${body}</g>
+  <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${ICONS[icon]}</g>
+  <path d="M40 58 Q52 36 78 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+  </svg>`;
+}
+document.getElementById("k1").insertAdjacentHTML("afterbegin",sticker("crown","#FFC72C",76,"burst",-5));
+document.getElementById("k2").insertAdjacentHTML("afterbegin",sticker("d20","#6EE0B0",70,"hex",4));
+document.getElementById("k3").insertAdjacentHTML("afterbegin",sticker("flame","#FF8FB8",70,"circle",-3));
+document.getElementById("k4").insertAdjacentHTML("afterbegin",sticker("swords","#8FB4FF",70,"shield",5));
+document.getElementById("bigS").innerHTML=sticker("crown","#FFC72C",286,"burst",0);
+document.getElementById("apr").innerHTML=av("A","#8FB4FF",26)+av("C","#6EE0B0",26)+av("D","#FF8FB8",26);
+document.getElementById("rc").innerHTML=coverMoon();
+document.getElementById("favB").innerHTML=coverIsland();
+
+/* roda */
+(function(){
+  const names=["Catan","Dixit","UNO","Carcassonne","Código Secreto","Jenga","Azul","Munchkin"];
+  const cols=["#FF5238","#FFC72C","#6EE0B0","#FFFFFF"];
+  const cx=174,cy=174,R=140,n=names.length,step=360/n;
+  const P=(a,r)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  let segs="",txt="";
+  names.forEach((nm,i)=>{
+    const a0=i*step,a1=(i+1)*step,[x0,y0]=P(a0,R),[x1,y1]=P(a1,R),mid=(a0+a1)/2;
+    segs+=`<path d="M${cx} ${cy} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${cols[i%4]}" stroke="${INK}" stroke-width="3"/>`;
+    txt+=`<text transform="translate(${cx} ${cy}) rotate(${mid-90})" x="42" y="6.5" font-family="Figtree" font-weight="800" font-size="${nm.length>9?13:18}" fill="${INK}">${nm}</text>`;
+  });
+  let lights="";
+  for(let i=0;i<24;i++){const [x,y]=P(i*15,R+17);lights+=`<circle cx="${x}" cy="${y}" r="5" fill="${i%2?'#fff':'#FFC72C'}" stroke="${INK}" stroke-width="2"/>`}
+  /* Dixit (índice 1) centrado no topo */
+  const rot=-(1*step+step/2);
+  document.getElementById("wh").innerHTML=`<svg viewBox="0 0 348 348" width="348" height="348" style="overflow:visible">
+    <circle cx="${cx}" cy="${cy}" r="${R+26}" fill="${INK}" transform="translate(5 6)"/>
+    <circle cx="${cx}" cy="${cy}" r="${R+26}" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <g transform="rotate(${rot} ${cx} ${cy})">${segs}${txt}</g>${lights}
+    <circle cx="${cx}" cy="${cy}" r="30" fill="${INK}"/><circle cx="${cx}" cy="${cy}" r="25" fill="#FF5238" stroke="#fff" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#fff"/></svg>`;
+})();
+
+/* confete: formas chapadas, posição fixa para a captura ser repetível */
+(function(){
+  const c=["#FFC72C","#6EE0B0","#fff","#2A3FD6","#FF8FB8"];let h="",s=7;
+  const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  for(let i=0;i<46;i++){
+    const x=r()*390,y=60+r()*380,sz=8+r()*12,rot=Math.round(r()*180),col=c[Math.floor(r()*c.length)],t=Math.floor(r()*3);
+    if(Math.abs(x-195)<110&&y>120&&y<380)continue;
+    const sh=t===0?`width:${sz}px;height:${sz*.5}px;border-radius:2px`:t===1?`width:${sz*.8}px;height:${sz*.8}px;border-radius:50%`:`width:0;height:0;border-left:${sz*.5}px solid transparent;border-right:${sz*.5}px solid transparent;border-bottom:${sz}px solid ${col}`;
+    h+=`<i style="left:${x}px;top:${y}px;transform:rotate(${rot}deg);${t<2?`background:${col};`:""}${sh}"></i>`;
+  }
+  document.getElementById("cf").innerHTML=h;
+})();
+</script>
+</body>
+</html>
