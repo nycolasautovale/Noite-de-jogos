@@ -617,6 +617,13 @@ const GAMES = [
   { id: "terraforming", n: "Terraforming Mars", sub: "Construir um império em Marte", min: 1, max: 5, dur: 120, cx: 3.2, tipo: "Estratégia", dono: "Eva", col: "#D9653B", cv: () => coverAbstract(41, ["#3A1A12", "#D9653B", "#F2A65A", "#8C3B2B"]),
     rules: ["Cada jogador comanda uma corporação e eleva temperatura, oxigênio e oceanos.", "Jogue cartas de projeto e produza recursos a cada geração.", "Quando Marte estiver terraformado, vence quem tiver mais pontos."] },
 ];
+(() => {
+  const n = +(new URLSearchParams(location.search).get("jogos") || 0);
+  const pal = [["#1E3A8A", "#F59E0B", "#38BDF8", "#E5E7EB"], ["#3B1F4A", "#E5706A", "#F2C14E", "#5AC8A8"], ["#12343B", "#46B7B1", "#F4F1DE", "#E07A5F"], ["#8B5E34", "#D9A15B", "#B97C3F", "#F2D49B"], ["#3A1A12", "#D9653B", "#F2A65A", "#8C3B2B"]];
+  const tipos = ["Estratégia", "Cartas", "Narrativa", "Peças", "Palavras", "Destreza", "Abstrato"], donos = ["Ana", "Bruno", "Carla", "Diego", "Eva"];
+  for (let i = GAMES.length; i < n; i++) { const mn = 2 + (i % 3), pl = pal[i % pal.length];
+    GAMES.push({ id: "x" + i, n: "Jogo " + (i + 1), sub: "Jogo de exemplo " + (i + 1), min: mn, max: mn + 2 + (i % 4), dur: [15, 20, 30, 45, 60, 90, 120][i % 7], cx: [1.0, 1.4, 1.9, 2.3, 3.0][i % 5], tipo: tipos[i % tipos.length], dono: donos[i % donos.length], col: pl[1], cv: () => coverAbstract(100 + i, pl), rules: ["Regras de exemplo."] }); }
+})();
 const levelOf = (g) => (g.cx <= 1.5 ? "leve" : g.cx <= 2.5 ? "media" : "pesada");
 const LV = { leve: "Leve", media: "Média", pesada: "Pesada" };
 const catOf = (g) => ({ Estratégia: "tabuleiro", Peças: "tabuleiro", Abstrato: "tabuleiro", Cartas: "cartas", Narrativa: "festa", Palavras: "festa", Destreza: "destreza" }[g.tipo]);
@@ -847,7 +854,7 @@ function drawSpinner() {
   if (!P.length) { box.innerHTML = `<p class="empty">Nenhum jogo passa nesses filtros. Abra os filtros e tire alguma restrição.</p>`; return; }
   if (P.length === 1) { box.innerHTML = `<p class="empty">Só um jogo passa nesses filtros: ${P[0].n}. Abra os filtros para sortear entre mais jogos.</p>`; return; }
   if (CAR) {
-    const seq = []; while (seq.length < 30) seq.push(...shuffle(P));
+    const seq = seqFor(P, 7, P[0]);
     box.innerHTML = carouselHTML(seq); centerStrip(Math.min(2, seq.length - 1));
   } else {
     const n = P.length, step = 360 / n, cols = ["#FF5238", "#FFC72C", "#6EE0B0", "#FFFFFF"], c = 170, R = 138;
@@ -870,9 +877,13 @@ function centerStrip(idx) {
 }
 /* sorteio determinístico: todos os aparelhos montam a mesma fita a partir da mesma semente */
 function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
+const STRIP = 30;
 function seqFor(P, seed, win) {
-  const r = rng(seed), out = [];
-  while (out.length < 30) { const a = [...P]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } out.push(...a); }
+  const r = rng(seed), out = []; let bag = [];
+  while (out.length < STRIP) {
+    if (!bag.length) { bag = [...P]; for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    const g = bag.pop(); if (out.length && out[out.length - 1] === g && P.length > 1) continue; out.push(g);
+  }
   out[out.length - 5] = win; return out;
 }
 function carouselHTML(seq) {

@@ -19,6 +19,14 @@ A decisão anterior continua valendo para o resto do app: não há controle de t
 
 O mesmo mecanismo vale para o **sorteio dos jogadores** (quem joga e quem vai para a fila) e para o **sorteio da vaga** (quem perde a vez). Em ambos, o servidor escolhe, avisa todos uma vez, e cada aparelho anima a revelação no mesmo horário. Ver `16`.
 
+## Muitos jogos no sorteio
+
+O carrossel mostra sempre **cerca de 30 capas** passando, qualquer que seja o tamanho do conjunto sorteado. Elas são tiradas ao acaso do conjunto, e o jogo sorteado fica entre elas. Assim, com 9, 60 ou 200 jogos, o giro tem a mesma duração (cerca de 5 segundos) e a mesma velocidade, e continua legível. Nem toda capa do conjunto aparece durante o giro, mas o resultado é sorteado entre todas.
+
+No protótipo, `direcao-c.html?jogos=60` acrescenta jogos de exemplo para testar. Medido com 9, 60 e 200 jogos: 30 capas na fita, mesma velocidade e resultado em cerca de 5,6 segundos.
+
+Os filtros também reduzem o conjunto, e o contador "N jogos no sorteio" avisa quantos entram.
+
 ## Filtros do sorteio
 
 A tela da roleta mostra quantos jogos estão no sorteio e um resumo (por exemplo, "4 pessoas, até 45 min, leve"). O botão **Filtros** abre uma folha com:
