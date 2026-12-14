@@ -29,7 +29,7 @@
   --tagx-bg:var(--accent); --tagx-tx:var(--ink); --tagx-bd:2.5px solid var(--ink); --tagx-sh:3px 3px 0 var(--ink);
   --bar-bg:#fff; --bar-bd:2.5px solid var(--ink); --bar-fill:var(--mint);
   --stat-bg:#fff; --stat-tx:var(--ink); --stat-bd:2.5px solid var(--ink); --stat-sh:3px 3px 0 var(--ink);
-  --ic-w:2.3;
+  --ic-w:2.3; --fld-bg:#fff; --fld-tx:var(--ink); --fld-bd:2.5px solid var(--ink); --scheme:light;
   --live-bg:#fff; --live-tx:var(--ink); --live-bd:2.5px solid var(--ink);
   --it-sh:4px 4px 0 var(--ink); --it-sh-c:6px 6px 0 var(--ink);
 }
@@ -150,3 +150,9 @@
 .tkt .stamp.out{animation:stampout .24s ease-in forwards}
 @keyframes stampout{to{transform:scale(.5) rotate(-30deg);opacity:0}}
 .tkt .stamp.thump.late{animation-delay:.28s}
+.tkt.canc .stamp.no{font-size:20px}
+.tkt .aviso{color:#4a4b5c}
+.cancel{color:#d6372b}
+.tkt.canc .stamp.no{font-size:16px;top:12px;right:8px;padding:1px 8px;border-width:3px}
+.tkt .tmain .when{padding-right:0}
+.tkn{margin-top:12px}

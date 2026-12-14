@@ -7,6 +7,11 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const WDS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"], WD = WDS.map((x) => x.toLowerCase());
+const MO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const pd = (t) => { const [y, m, d] = t.split("-").map(Number); return new Date(y, m - 1, d); };
+const isoD = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hT = (t) => { const [h, m] = t.split(":"); return m === "00" ? `${+h}h` : `${+h}h${m}`; };
 const hm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + "h" + String(d.getMinutes()).padStart(2, "0"); };
 const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
@@ -25,10 +30,11 @@ const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;b
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
   tab: "home", gf: "todos", q: "", game: null, partida: 1, wins: {}, hist: [], sel: null, rank: "mes", rot: 0, spinning: false, winner: null, night: [],
-  open: false, deadline: "sexta, 19h", players: [], queue: [], played: [], draw: [], pick: [], rev: "vol", auto: true, carry: null,
+  open: false, players: [], queue: [], played: [], draw: [], pick: [], rev: "vol", auto: true, carry: null,
+  ev: { date: "2026-12-19", time: "20:30", place: "Casa da Carla", address: "Rua das Acácias 112", map: "", notes: "", host: "carla", dlDate: "2026-12-18", dlTime: "19:00", rem1: 2, rem1h: "19:00", rem2: 2, repeat: "15d", cancelled: false, updated: "" },
   m: {
     ana: { st: "vai", conf: "ontem, 19h42" },
-    carla: { st: "vai", conf: "ontem, 21h05", host: true },
+    carla: { st: "vai", conf: "ontem, 21h05" },
     diego: { st: "vai", conf: "hoje, 08h12" },
     eva: { st: "vai", conf: "hoje, 10h30" },
     bruno: { st: "pend", admin: true },
@@ -47,6 +53,24 @@ let shJ = null, shS = null;
 const killSpinShelf = () => { if (shS) { shS.dispose(); shS = null; } };
 const killShelves = () => { if (shJ) { shJ.dispose(); shJ = null; } killSpinShelf(); };
 const gShelf = (g) => ({ id: g.id, n: g.n, col: g.col, cover: g.cv });
+const EV = () => S.ev;
+const evDate = () => pd(EV().date);
+const deadlineTxt = () => `${WD[pd(EV().dlDate).getDay()]}, ${hT(EV().dlTime)}`;
+function minusHours(date, time, h) { const [hh, mm] = time.split(":").map(Number), d = pd(date); d.setHours(hh - h, mm); return { wd: WD[d.getDay()], t: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` }; }
+function remindersTxt() {
+  const e = EV(), out = [];
+  if (e.rem1 > 0) { const d = evDate(); d.setDate(d.getDate() - e.rem1); out.push(`${WD[d.getDay()]} às ${hT(e.rem1h)} para quem não respondeu`); }
+  if (e.rem2 > 0) { const m = minusHours(e.date, e.time, e.rem2); out.push(`${m.wd} às ${hT(m.t)} para quem vai`); }
+  return out.length ? out.join(" e ") : "";
+}
+const REP = { none: "Não repetir", "7d": "Toda semana", "15d": "A cada 15 dias", mes: "Todo mês" };
+function nextNights(n = 3) {
+  const e = EV(); if (e.repeat === "none") return [];
+  const out = []; let d = evDate();
+  for (let i = 0; i < n; i++) { d = new Date(d); if (e.repeat === "7d") d.setDate(d.getDate() + 7); else if (e.repeat === "15d") d.setDate(d.getDate() + 15); else d.setMonth(d.getMonth() + 1); out.push(`${WDS[d.getDay()]}, ${d.getDate()} de ${MO[d.getMonth()]}, ${hT(e.time)}`); }
+  return out;
+}
+const hostId = () => EV().host;
 const present = () => MEMBERS.filter((id) => S.m[id].st === "vai");
 const going = present;
 const pending = () => MEMBERS.filter((id) => S.m[id].st === "pend");
@@ -117,7 +141,7 @@ const ICO = {
   filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
 };
 const TABS = [["home", "Início"], ["games", "Jogos"], ["night", "Noite"], ["rank", "Placar"], ["profile", "Perfil"]];
-const VIEWS = ["home", "games", "night", "spin", "rank", "profile"];
+const VIEWS = ["home", "games", "night", "spin", "rank", "profile", "config"];
 const DEF_ACCENT = A ? "#F2B134" : "#FFC72C";
 const app = $("#app");
 
@@ -137,13 +161,13 @@ let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
 
 /* ---------- Navegação ---------- */
-const RENDER = { home: () => renderHome(), games: () => renderGames(), night: () => renderNight(), spin: () => renderSpin(), rank: () => renderRank(), profile: () => renderProfile() };
+const RENDER = { home: () => renderHome(), games: () => renderGames(), night: () => renderNight(), spin: () => renderSpin(), rank: () => renderRank(), profile: () => renderProfile(), config: () => renderConfig() };
 function go(tab) {
   killShelves();
   if (!RENDER[tab]) tab = "home";
   S.tab = tab; $("#toast").classList.remove("on");
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
-  const navTab = tab === "spin" ? "night" : tab;
+  const navTab = tab === "spin" ? "night" : tab === "config" ? "home" : tab;
   $$("#nav button").forEach((b) => { const on = b.dataset.go === navTab; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   if (A) setAccent(tab === "profile" ? "#3DD6C0" : DEF_ACCENT);
   RENDER[tab]();
@@ -168,27 +192,30 @@ function zigzag() { let pts = "", up = true; for (let x = 0; x <= 100; x += 4) {
 function renderHome() {
   const g = going(), pend = pending().map((id) => (id === "bruno" ? "você" : PPL[id].n));
   const mine = S.m.bruno.st;
-  const who = `<div class="stack">${g.slice(0, 5).map((p) => av(p, 38)).join("")}${g.length > 5 ? `<span class="av ghost" style="width:38px;height:38px;font-size:15px">+${g.length - 5}</span>` : ""}</div><small><b>${g.length} de 7 vão</b><br>${pend.length ? `sem resposta: ${list(pend)}` : "todos responderam"}<br>confirmar até ${S.deadline}</small>`;
-  const when = `<div class="when"><div class="bignum">20</div><div><b>Sábado</b><span>dezembro, 20h30</span></div></div><p class="where"><b>Casa da Carla</b>, Rua das Acácias 112</p>`;
+  const who = `<div class="stack">${g.slice(0, 5).map((p) => av(p, 38)).join("")}${g.length > 5 ? `<span class="av ghost" style="width:38px;height:38px;font-size:15px">+${g.length - 5}</span>` : ""}</div><small><b>${g.length} de 7 vão</b><br>${pend.length ? `sem resposta: ${list(pend)}` : "todos responderam"}<br>confirmar até ${deadlineTxt()}</small>`;
+  const e = EV(), ed = evDate(), canc = e.cancelled;
+  const when = `<div class="when"><div class="bignum">${ed.getDate()}</div><div><b>${WDS[ed.getDay()]}</b><span>${MO[ed.getMonth()]}, ${hT(e.time)}</span></div></div><p class="where"><b>${e.place}</b>${e.address ? ", " + e.address : ""}</p>${e.notes ? `<p class="aviso"><b>Aviso:</b> ${e.notes}</p>` : ""}`;
   const top = RANK.mes.slice(0, 3).map(([id, pt, d], i) => rankRow(id, pt, d, i)).join("");
   let card;
   if (A) {
     const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
-    card = `<article class="next card">${when}<div class="who">${who}</div><div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div></article>`;
+    card = canc ? `<article class="next card">${when}<p class="cancel">Noite cancelada. O grupo foi avisado.</p><button class="btn sec" data-act="reactivate">Reativar noite</button></article>` : `<article class="next card">${when}<div class="who">${who}</div><div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div><button class="chip sm editev" data-go="config">Editar detalhes da noite</button></article>`;
   } else {
     const torn = mine === "vai", fx = S.fx; S.fx = null;
-    const stamp = torn ? `<div class="stamp ok">VOU</div>` : mine === "nao" ? `<div class="stamp no">NÃO VOU</div>` : "";
+    const stamp = canc ? `<div class="stamp no">CANCELADA</div>` : torn ? `<div class="stamp ok">VOU</div>` : mine === "nao" ? `<div class="stamp no">NÃO VOU</div>` : "";
     const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
-    card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" ? "dim" : ""}" id="tkt">
+    card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" || canc ? "dim" : ""} ${canc ? "torn canc" : ""}" id="tkt">
       <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
-      ${torn ? "" : `<div class="perf"><span class="cutline"></span><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>
+      ${torn || canc ? "" : `<div class="perf"><span class="cutline"></span><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>
       <div class="stub ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`}
     </article>
-    <div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
-    ${torn ? `<p class="tkn">Presença confirmada ${S.m.bruno.conf}.</p>` : ""}`;
+    ${canc ? `<p class="tkn" style="color:#fff;font-weight:800">Noite cancelada. O grupo foi avisado.</p><div class="row2 tka"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-go="config">Editar detalhes</button></div>`
+      : `<div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
+    ${torn ? `<p class="tkn">Presença confirmada ${S.m.bruno.conf}.</p>` : ""}
+    <div class="editrow"><button class="chip sm" data-go="config">Editar detalhes da noite</button>${e.updated ? `<span>Atualizado ${e.updated}</span>` : ""}</div>`}`;
   }
   $("#v-home").innerHTML = `
-    <header class="hdr"><div>${A ? `<p class="hello">Boa noite, Bruno</p>` : `<p class="hello">Sábado<br>tem jogo</p>`}<p class="sub">Liga da Quinta, temporada 2026</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", A ? 44 : 48)}</button></header>
+    <header class="hdr"><div>${A ? `<p class="hello">Boa noite, Bruno</p>` : `<p class="hello">${EV().cancelled ? "Noite<br>cancelada" : WDS[evDate().getDay()] + "<br>tem jogo"}</p>`}<p class="sub">Liga da Quinta, temporada 2026</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", A ? 44 : 48)}</button></header>
     ${card}
     <div class="sec-h"><h2>Placar de dezembro</h2><button data-go="rank">Ver tudo</button></div>
     <div class="list">${top}</div>
@@ -233,6 +260,59 @@ function rankRow(id, pt, d, i) {
   return `<div class="row ${i === 0 ? "first" : ""}"><span class="pos">${i + 1}</span>${av(id, 34)}<span class="nm">${PPL[id].n}</span><span class="pt">${pt}</span><span class="dl ${cls}">${d}</span></div>`;
 }
 
+/* ---------- Detalhes da noite ---------- */
+function renderConfig() {
+  const e = EV(), opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${l}</option>`;
+  const hostOpts = MEMBERS.map((id) => opt(id, PPL[id].n, e.host)).join("");
+  const hours = ["09:00", "12:00", "18:00", "19:00", "20:00"].map((h) => opt(h, hT(h), e.rem1h)).join("");
+  $("#v-config").innerHTML = `
+    <header class="hdr"><div><p class="hello">Detalhes da noite</p><p class="sub"><button class="back" data-go="home">Voltar ao início</button></p></div></header>
+    <p class="note" style="margin-top:0">Só o anfitrião e os admins editam. O grupo é avisado de mudanças em data, horário, local e anfitrião.</p>
+    <div class="card cfgprev" id="cfgPrev"></div>
+    <div class="card cfgcard"><h3>Quando</h3><div class="two"><label class="fld"><span>Data</span><input id="cfDate" type="date" value="${e.date}"></label><label class="fld"><span>Horário</span><input id="cfTime" type="time" value="${e.time}"></label></div></div>
+    <div class="card cfgcard"><h3>Onde</h3>
+      <label class="fld"><span>Nome do local</span><input id="cfPlace" type="text" value="${e.place.replace(/"/g, "&quot;")}" maxlength="40" placeholder="Casa da Carla"></label>
+      <label class="fld"><span>Endereço</span><input id="cfAddr" type="text" value="${e.address.replace(/"/g, "&quot;")}" maxlength="80" placeholder="Rua, número, bairro"></label>
+      <label class="fld"><span>Link do mapa (opcional)</span><input id="cfMap" type="url" value="${e.map.replace(/"/g, "&quot;")}" placeholder="https://maps..."></label>
+      <label class="fld"><span>Aviso para o grupo (opcional)</span><textarea id="cfNotes" maxlength="140" placeholder="Portão azul, levar bebida">${e.notes.replace(/</g, "&lt;")}</textarea></label></div>
+    <div class="card cfgcard"><h3>Anfitrião</h3><label class="fld"><span>Quem recebe</span><select id="cfHost">${hostOpts}</select></label></div>
+    <div class="card cfgcard"><h3>Confirmação</h3>
+      <div class="two"><label class="fld"><span>Confirmar até (dia)</span><input id="cfDl" type="date" value="${e.dlDate}"></label><label class="fld"><span>Hora</span><input id="cfDlT" type="time" value="${e.dlTime}"></label></div>
+      <div class="two"><label class="fld"><span>Lembrar quem não respondeu</span><select id="cfR1">${opt(0, "Não lembrar", e.rem1)}${opt(1, "1 dia antes", e.rem1)}${opt(2, "2 dias antes", e.rem1)}${opt(3, "3 dias antes", e.rem1)}</select></label><label class="fld"><span>Às</span><select id="cfR1h">${hours}</select></label></div>
+      <label class="fld"><span>Avisar quem vai, no dia</span><select id="cfR2">${opt(0, "Não avisar", e.rem2)}${opt(1, "1 hora antes", e.rem2)}${opt(2, "2 horas antes", e.rem2)}${opt(4, "4 horas antes", e.rem2)}</select></label></div>
+    <div class="card cfgcard"><h3>Repetição</h3><div class="chips" id="cfRep">${Object.keys(REP).map((k) => `<button class="chip ${e.repeat === k ? "on" : ""}" data-act="crep" data-id="${k}" aria-pressed="${e.repeat === k}">${REP[k]}</button>`).join("")}</div><div id="cfNext"></div></div>
+    <div class="row2" style="margin-top:14px"><button class="btn pri" data-act="cfsave">Salvar e avisar o grupo</button><button class="btn sec" data-go="home">Descartar</button></div>
+    <div class="dangerz"><button class="btn danger" data-act="cancelask" ${e.cancelled ? "disabled" : ""}>${e.cancelled ? "Noite já cancelada" : "Cancelar esta noite"}</button></div>`;
+  updateCfg();
+}
+let cfRep = null;
+function cfgVals() {
+  const g = (i) => ($("#" + i) ? $("#" + i).value : "");
+  return { date: g("cfDate"), time: g("cfTime"), place: g("cfPlace").trim(), address: g("cfAddr").trim(), map: g("cfMap").trim(), notes: g("cfNotes").trim(), host: g("cfHost"), dlDate: g("cfDl"), dlTime: g("cfDlT"), rem1: +g("cfR1"), rem1h: g("cfR1h"), rem2: +g("cfR2"), repeat: cfRep || EV().repeat };
+}
+function updateCfg() {
+  const v = cfgVals(), prev = $("#cfgPrev"); if (!prev || !v.date) return;
+  const d = pd(v.date);
+  prev.innerHTML = `<div class="when"><div class="bignum" style="font-size:64px">${d.getDate()}</div><div><b>${WDS[d.getDay()]}</b><span>${MO[d.getMonth()]}, ${v.time ? hT(v.time) : ""}</span></div></div><p class="where"><b>${v.place || "Local ainda sem nome"}</b>${v.address ? ", " + v.address : ""}</p>`;
+  const tmp = EV(), keep = tmp.repeat; tmp.repeat = v.repeat; const save = { date: tmp.date, time: tmp.time }; tmp.date = v.date; tmp.time = v.time || tmp.time;
+  const nx = nextNights(); tmp.repeat = keep; tmp.date = save.date; tmp.time = save.time;
+  const box = $("#cfNext"); if (box) box.innerHTML = nx.length ? `<p class="muted" style="font-size:13px;margin:12px 2px 6px">Próximas noites</p><ul class="nxt">${nx.map((x) => `<li>${x}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:13px;margin:10px 2px 0">Cada noite é criada manualmente.</p>`;
+}
+function saveCfg() {
+  const v = cfgVals(), e = EV(), today = new Date(); today.setHours(0, 0, 0, 0);
+  if (!v.date) return toast("Escolha a data da noite");
+  if (!v.time) return toast("Escolha o horário");
+  if (pd(v.date) < today) return toast("A data precisa ser hoje ou depois");
+  if (!v.place) return toast("Dê um nome ao local");
+  if (!v.dlDate || pd(v.dlDate) > pd(v.date)) return toast("O prazo para confirmar precisa ser antes da noite");
+  const changed = ["date", "time", "place", "address", "host"].filter((k) => v[k] !== e[k]).map((k) => ({ date: "data", time: "horário", place: "local", address: "endereço", host: "anfitrião" }[k]));
+  Object.assign(e, v); if (changed.length) e.updated = `hoje, ${hm()} por Bruno`;
+  go("home"); toast(changed.length ? `Noite atualizada. O grupo será avisado: ${list(changed)}.` : "Detalhes salvos.");
+}
+function cancelAsk() {
+  openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Cancelar esta noite?</h3><p class="muted" style="font-size:14px;margin-bottom:14px">O grupo recebe um aviso, as confirmações ficam guardadas e você pode reativar a noite depois.</p><div class="cmd1"><button class="btn danger" data-act="cancelok">Cancelar a noite</button><button class="btn sec" data-act="keep">Voltar</button></div>`);
+}
+
 /* ---------- Sala da noite ---------- */
 function renderNight() {
   const cnt = (f) => MEMBERS.filter((id) => f(S.m[id].st)).length, n = present().length, mine = S.m.bruno;
@@ -243,18 +323,21 @@ function renderNight() {
     : `<p>Você avisou que não vai.</p><div style="margin-top:12px"><button class="btn sec" data-act="rsvp">Mudar para vou</button></div>`;
   const rows = [...MEMBERS].sort((a, b) => ["vai", "pend", "nao"].indexOf(S.m[a].st) - ["vai", "pend", "nao"].indexOf(S.m[b].st)).map((id) => {
     const m = S.m[id];
-    return `<div class="row mrow">${av(id, 40)}<div class="mi"><b>${PPL[id].n}${m.host ? ' <em class="host">anfitriã</em>' : ""}${m.admin ? ' <em class="host">admin</em>' : ""}${id === "bruno" ? ' <em class="host">você</em>' : ""}</b><span>${stText(id)}</span></div>${canManage() && id !== "bruno" ? `<button class="chip sm" data-act="member" data-id="${id}">Alterar</button>` : ""}${pill(m.st)}</div>`;
+    return `<div class="row mrow">${av(id, 40)}<div class="mi"><b>${PPL[id].n}${id === hostId() ? ' <em class="host">anfitrião</em>' : ""}${m.admin ? ' <em class="host">admin</em>' : ""}${id === "bruno" ? ' <em class="host">você</em>' : ""}</b><span>${stText(id)}</span></div>${canManage() && id !== "bruno" ? `<button class="chip sm" data-act="member" data-id="${id}">Alterar</button>` : ""}${pill(m.st)}</div>`;
   }).join("");
   const log = S.night.length
     ? `<div class="list">${S.night.map((x) => `<div class="row"><span class="nm">${x.n}<span class="muted" style="display:block;font-weight:500;font-size:12.5px">${x.np} ${x.np === 1 ? "partida" : "partidas"}, venceu ${x.top}</span></span><span class="pt">+${x.pts}</span></div>`).join("")}</div>`
     : `<p class="muted" style="margin:0 2px;font-size:14px">Nenhum jogo ainda. Abra a sala e sorteie o primeiro.</p>`;
   $("#v-night").innerHTML = `
-    <header class="hdr"><div><p class="hello">Sala da noite</p><p class="sub">Sábado, 20 de dezembro, 20h30, na Casa da Carla</p></div></header>
+    <header class="hdr"><div><p class="hello">Sala da noite</p><p class="sub">${WDS[evDate().getDay()]}, ${evDate().getDate()} de ${MO[evDate().getMonth()]}, ${hT(EV().time)}, ${EV().place}</p></div></header>
+    ${EV().cancelled ? `<div class="card room"><div class="rt"><span class="dot2"></span><div><b>Noite cancelada</b><span>O grupo foi avisado. Reative a noite para voltar a usar a sala.</span></div></div><button class="btn pri" data-act="reactivate" style="margin-top:12px">Reativar noite</button></div>` : ""}
     <div class="card room"><div class="rt"><span class="dot2 ${S.open ? "on" : ""}" aria-hidden="true"></span><div><b>${S.open ? "Sala aberta" : "Sala fechada"}</b><span>${S.open ? "O anfitrião e os admins podem fechar a qualquer momento." : "O anfitrião ou um admin abre a sala quando a noite começar."}</span></div></div>
-      <button class="btn ${S.open ? "sec" : "pri"}" data-act="room" style="margin-top:12px">${S.open ? "Fechar sala" : "Abrir sala"}</button></div>
+      <button class="btn ${S.open ? "sec" : "pri"}" data-act="room" style="margin-top:12px" ${EV().cancelled ? "disabled" : ""}>${S.open ? "Fechar sala" : "Abrir sala"}</button></div>
     <div class="kv3"><div><b>${n}</b><span>vão</span></div><div><b>${cnt((s) => s === "pend")}</b><span>sem resposta</span></div><div><b>${cnt((s) => s === "nao")}</b><span>não vão</span></div></div>
     <div class="card mine"><h3>Sua presença</h3>${mineCard}</div>
-    <p class="note">Confirmar até <b>${S.deadline}</b>. Lembretes automáticos: quinta às 19h para quem não respondeu e sábado às 18h para quem vai.</p>
+    <p class="note">Confirmar até <b>${deadlineTxt()}</b>. ${remindersTxt() ? "Lembretes automáticos: " + remindersTxt() + "." : "Sem lembretes automáticos."}</p>
+    ${EV().notes ? `<p class="note"><b>Aviso do anfitrião:</b> ${EV().notes}</p>` : ""}
+    <div class="card where2"><div><b>${EV().place}</b><span>${EV().address || "Sem endereço informado"}</span></div><div class="wbtns">${EV().map ? `<a class="chip sm" href="${EV().map}" target="_blank" rel="noopener">Como chegar</a>` : ""}<button class="chip sm" data-go="config">Editar</button></div></div>
     <div class="sec-h"><h2>Quem vem</h2></div>
     <div class="list">${rows}</div>
     <div class="sec-h"><h2>Escolher o jogo</h2></div>
@@ -813,15 +896,17 @@ $("#scrim").addEventListener("click", () => { const f = $("#fdone"); closeSheet(
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); } });
 const rerender = () => { RENDER[S.tab](); };
 
+app.addEventListener("input", (e) => { if (e.target.closest("#v-config")) updateCfg(); });
+app.addEventListener("change", (e) => { if (e.target.closest("#v-config")) updateCfg(); });
 app.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go],[data-act]"); if (!t) return;
-  if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
+  if (t.dataset.go) { cfRep = null; closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
   const id = t.dataset.id, F = S.F;
   switch (t.dataset.act) {
     case "rsvp": { if (S.tab === "home" && !A) { const t = $("#tkH"); t && t.click(); break; } const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
     case "rsvpno": if (S.tab === "home" && !A) shakeNo(); else { setMine("nao"); rerender(); } break;
     case "undo": if (S.tab === "home" && !A) S.fx = "stubin"; setMine("pend"); rerender(); break;
-    case "room": S.open = !S.open; if (!S.open) S.carry = null; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
+    case "room": if (EV().cancelled) break; S.open = !S.open; if (!S.open) S.carry = null; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
     case "member": { const m = S.m[id]; openSheet(`<h3 class="title t-m" style="margin-bottom:6px">${PPL[id].n}</h3><p class="muted" style="font-size:14px;margin-bottom:12px">${stText(id)}. Como admin, você pode alterar a resposta dela.</p><div class="cmd1"><button class="btn pri" data-act="mset" data-id="${id}|vai">Marcar que vai</button><button class="btn sec" data-act="mset" data-id="${id}|nao">Marcar que não vai</button><button class="btn sec" data-act="mset" data-id="${id}|pend">Voltar para sem resposta</button></div>`); break; }
     case "mset": { const [pid, st] = id.split("|"); setStatus(pid, st); closeSheet(); rerender(); toast(`${PPL[pid].n}: ${{ vai: "vai", nao: "não vai", pend: "sem resposta" }[st]}`); break; }
     case "draw": runDraw(); break;
@@ -837,6 +922,11 @@ app.addEventListener("click", (e) => {
     case "shout": shJ.removeMesa(id); closeSheet(); break;
     case "mesaclr": shJ.clearMesa(); S.mesaIds = []; shCtl(); break;
     case "mesaplay": { const ids = shJ.mesa(); if (ids.length === 1) startGame(ids[0]); else openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Qual começa?</h3><p class="muted" style="font-size:14px;margin-bottom:12px">Os outros ficam na mesa para depois.</p><div class="list">${ids.map((x) => { const g = GAMES.find((y) => y.id === x); return `<button class="who-row" data-act="play" data-id="${x}"><span class="nm">${g.n}</span><span class="muted" style="font-size:13px">${g.dur} min</span></button>`; }).join("")}</div>`); break; }
+    case "crep": cfRep = id; $$("#cfRep .chip").forEach((c) => { c.classList.toggle("on", c.dataset.id === id); c.setAttribute("aria-pressed", c.dataset.id === id); }); updateCfg(); break;
+    case "cfsave": saveCfg(); break;
+    case "cancelask": cancelAsk(); break;
+    case "cancelok": EV().cancelled = true; EV().updated = `hoje, ${hm()} por Bruno`; S.open = false; S.carry = null; closeSheet(); go("home"); vib([40, 40, 40]); break;
+    case "reactivate": EV().cancelled = false; rerender(); toast("Noite reativada. O grupo foi avisado."); break;
     case "vaga": openVaga(); break;
     case "rev": S.rev = id; renderPlay(); break;
     case "auto": S.auto = !S.auto; renderPlay(); break;
