@@ -13,16 +13,22 @@
 
 ## Temas
 
-Cada pessoa escolhe o seu tema, e a escolha fica salva na conta. Proposta inicial, começando com 2 ou 3:
+Cada pessoa escolhe o seu tema em Perfil, e a escolha fica salva (no protótipo, no aparelho; no app real, na conta). São duas coisas separadas:
 
-| Tema | Estilo |
-|---|---|
-| Neon | Escuro, roxo e ciano (detalhado em `12`) |
-| Arcade retrô | Pixel e cores de fliperama |
-| Cartoon | Claro e colorido |
-| Madeira / tabuleiro clássico | Tons quentes, estilo mesa de jogo |
+- **Estilo:** muda a forma de tudo (fonte dos títulos, quinas, contornos, sombras, fundo). Hoje há dois no protótipo: **Papel** (padrão) e **Retrô** (fliperama de bolso).
+- **Cor** (só no estilo Papel): Noite (padrão), Feltro e Vinho.
 
-Todos usam a mesma estrutura, então novos temas podem ser acrescentados depois. O tema também pode mudar o visual das insígnias.
+| Estilo | Visual | Situação |
+|---|---|---|
+| Papel | Papel, contorno de tinta, sombra dura, adesivos. Fontes Bowlby One e Figtree | Pronto, é o padrão |
+| Retrô | Quinas retas, fonte de pixel (Silkscreen), fundo escuro quente com linhas de tela, sombra em degrau, painéis cor de creme | Pronto no protótipo (`?tema=retro` ou Perfil > Estilo) |
+| Madeira / tabuleiro clássico | Tons quentes, estilo mesa de jogo | Ideia, não feito |
+
+Descartado: Neon (roxo e ciano), por parecer genérico.
+
+Como é feito: o estilo é um arquivo de variáveis de cor, fonte, raio e sombra (`mockups/src/theme-retro.css`) aplicado por `html[data-tema]`. Um estilo novo custa um arquivo de CSS, uma fonte e uns ajustes finos de componentes. O tema pode mudar as insígnias, mas por enquanto elas são as mesmas nos dois estilos.
+
+Inspiração: referências a jogos e apps são só inspiração (paleta, época, tipo de formas), nunca cópia de logotipo, personagem, nome, arte ou som. Isso vale mesmo sendo uso pessoal e sem fins comerciais.
 
 ## Efeitos e animações
 

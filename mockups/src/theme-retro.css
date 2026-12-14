@@ -1,0 +1,48 @@
+/* Estilo Retrô (fliperama de bolso): pixel, quinas retas, sombra em degrau. Só vale com html[data-tema="retro"]. Vem depois do theme-c.css. */
+html[data-tema="retro"]{
+  --ink:#1A1410; --tomato:#E8442E; --sun:#F4C430; --mint:#7BC47F; --sky:#6FA8DC; --pink:#E58AA8;
+  --page:#080605; --bg:#1A1410; --bg-dots:#241B15; --bg-deep:#100C09; --bg-rays:#2A1F17;
+  --panel:#F1E6C8; --tx:#F1E6C8; --tx2:rgba(241,230,200,.78); --card-tx:#1A1410;
+  --accent:#F4C430; --on-accent:#1A1410; --focus:#F4C430;
+  --disp:"Silkscreen",monospace; --disp-w:700; --disp-tt:uppercase; --disp-ls:.02em;
+  --xl:38px; --l:28px; --m:22px;
+  --h2:700 17px "Silkscreen",monospace; --hello:700 24px "Silkscreen",monospace;
+  --r:0px; --rb:0px; --die-r:0px;
+  --card-sh:4px 4px 0 #000; --card-bd:3px solid var(--ink);
+  --btn-f:700 15px "Silkscreen",monospace; --btn-bd:3px solid var(--ink); --btn-sh:4px 4px 0 #000;
+  --btn-bd-s:3px solid var(--ink); --btn-sh-s:4px 4px 0 #000; --sec-bg:#F1E6C8;
+  --press-x:4px; --press-y:4px; --btn-sh-active:0 0 0 #000;
+  --chip-f:700 13px "Silkscreen",monospace; --chip-bg:#F1E6C8; --chip-bd:3px solid var(--ink); --chip-on-bd:3px solid var(--ink);
+  --av-bd:3px solid var(--ink); --kv-bg:#F1E6C8; --kv-bd:3px solid var(--ink);
+  --num-f:700 24px "Silkscreen",monospace;
+  --toast-bg:#000; --toast-tx:#F4C430; --toast-bd:3px solid #F4C430; --toast-sh:4px 4px 0 rgba(0,0,0,.5);
+  --bignum-f:700 88px "Silkscreen",monospace; --bignum-sh:5px 5px 0 #000;
+  --when-f:700 20px "Silkscreen",monospace;
+  --tag-bg:var(--mint); --cv-bd:3px solid var(--ink);
+  --sel-bd:3px solid var(--ink); --sel-sh:4px 4px 0 #000;
+  --die-bg:#F1E6C8; --die-bd:3px solid var(--ink); --die-sh:4px 4px 0 #000;
+  --seg-bg:#F1E6C8; --seg-bd:3px solid var(--ink); --seg-on-bd:3px solid var(--ink); --seg-on-sh:2px 2px 0 #000;
+  --lvl-bd:3px solid var(--ink); --tagx-bd:3px solid var(--ink); --tagx-sh:3px 3px 0 #000;
+  --bar-bg:#F1E6C8; --bar-bd:3px solid var(--ink); --bar-fill:var(--tomato);
+  --stat-bg:#F1E6C8; --stat-bd:3px solid var(--ink); --stat-sh:3px 3px 0 #000;
+  --empty-bd:rgba(241,230,200,.7); --empty-tx:#F1E6C8; --fld-bg:#F1E6C8; --fld-bd:3px solid var(--ink);
+  --live-bg:#F1E6C8; --live-bd:3px solid var(--ink);
+  --it-sh:4px 4px 0 #000; --it-sh-c:6px 6px 0 #000;
+  --seg-on:var(--accent);
+}
+html[data-tema="retro"] .bgfx{background-image:linear-gradient(rgba(0,0,0,.28) 50%,transparent 50%);background-size:100% 4px}
+html[data-tema="retro"] .title.sh,html[data-tema="retro"] .hdr .hello,html[data-tema="retro"] .sec-h h2{text-shadow:3px 3px 0 #000;letter-spacing:.02em}
+html[data-tema="retro"] .carousel .it{border-radius:0;border:3px solid var(--ink)}
+html[data-tema="retro"] .chip,html[data-tema="retro"] .btn,html[data-tema="retro"] .card,html[data-tema="retro"] .tkt,html[data-tema="retro"] .fld input,html[data-tema="retro"] .fld select,html[data-tema="retro"] .fld textarea,html[data-tema="retro"] .toast,html[data-tema="retro"] .nav,html[data-tema="retro"] .nav button,html[data-tema="retro"] .seg button,html[data-tema="retro"] .seg,html[data-tema="retro"] .slot,html[data-tema="retro"] .tagx,html[data-tema="retro"] .lg-conta,html[data-tema="retro"] .lg-warn,html[data-tema="retro"] .stats>div,html[data-tema="retro"] .feed,html[data-tema="retro"] .fav{border-radius:0}
+html[data-tema="retro"] .sheet{border-radius:0;border-top:3px solid var(--ink)}
+html[data-tema="retro"] .btn.gbtn{font-family:"Figtree",sans-serif;font-weight:800}
+html[data-tema="retro"] .unlock{background:var(--bg-deep)}
+html[data-tema="retro"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+html[data-tema="retro"] .nav{background:var(--panel);border-radius:0;box-shadow:4px 4px 0 #000;border-width:3px}
+html[data-tema="retro"] .nav button,html[data-tema="retro"] .nav button.on{border-radius:0}
+html[data-tema="retro"] .tkt .tmain{border-radius:0;border-width:3px}
+html[data-tema="retro"] .tkt .stub2{border-radius:0;border-width:3px}
+html[data-tema="retro"] .tkt .notch{border-radius:0;border-width:3px}
+html[data-tema="retro"] .tkt .tkH{border-radius:0}
+html[data-tema="retro"] .tkt .stamp{border-radius:0}
+.pc{font:800 .62em "Figtree",sans-serif;font-style:normal;margin-left:2px}

@@ -12,7 +12,7 @@ Não fazem parte do app final. Servem para recompilar o 3D e rodar os testes no 
     npm run build         # só remonta o HTML (python3 ../build.py)
 
 ## Testes
-Cada `.mjs` é um roteiro Playwright (login, convite, convite2, grupo, vazio, cfg, locais, tkt, rasgo, bug3, flow4, carry, shelf, many, rt, 3d2, cores).
+Cada `.mjs` é um roteiro Playwright (tema, login, convite, convite2, grupo, vazio, cfg, locais, tkt, rasgo, bug3, flow4, carry, shelf, many, rt, 3d2, cores).
 
     PLAYWRIGHT_BROWSERS_PATH=./pw node vazio.mjs
 

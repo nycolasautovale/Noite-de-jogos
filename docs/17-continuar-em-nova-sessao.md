@@ -12,7 +12,7 @@ Pacote de passagem de bastão para seguir polindo o protótipo (ainda sem app re
 ## Visual (direção C, a única que sobrou)
 Papel, contorno de tinta, sombras duras e adesivos (fontes Bowlby One e Figtree) + roleta em carrossel + sorteio ao vivo + medalha 3D + confete animado. As direções A e B foram removidas do repositório (ficam no histórico do git). Descartados: neon roxo/ciano e "escuro com acento ácido" (cara de IA). Regras visuais em `.kiro/steering/design.md`.
 
-Tema padrão **noite** (#243059); alternativas feltro (#15523F) e vinho (#5A2040), escolhidas no perfil.
+Estilos: **Papel** (padrão) e **Retrô** (`?tema=retro`, ver doc 05). Cor do tema padrão **noite** (#243059); alternativas feltro (#15523F) e vinho (#5A2040), escolhidas no perfil.
 
 ## Como abrir e testar
 Parâmetros de URL: `?demo=noite` (noite de exemplo), `?cor=feltro|vinho|noite`, `?jogos=N` (jogos extras), `?sorteio=estante|carrossel`, `?jogos_ver=estante|grade`.
