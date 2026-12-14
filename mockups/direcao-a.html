@@ -292,6 +292,14 @@ input{font:inherit;color:inherit}
 .lvt{text-align:center;font-size:15px;margin:0 0 4px;color:var(--tx)}
 .sheet .live{margin-bottom:12px}
 .carry{padding:12px 14px}.carry p{margin:0 0 6px;font-size:15px}.carry p:last-child{margin:0}
+
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.shelfbox{position:relative;height:500px;margin:0 0 12px;overflow:hidden;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#33427a 0,#1b2547 55%,#0e1430 100%);border:var(--card-bd)}
+.shelfbox .dz{position:absolute;left:12px;right:12px;top:66%;bottom:10px;border:3px dashed rgba(255,255,255,.7);border-radius:18px;display:none;align-items:center;justify-content:center;color:#fff;font:800 14px var(--body);background:rgba(255,255,255,.08);pointer-events:none;z-index:2}
+.shelfbox .dz.on{display:flex}
+.pager{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;font-size:13.5px}
+.mesatxt{font-size:13.5px;margin:0 2px 10px;color:var(--tx2);min-height:18px}
+.shctl .row2{grid-template-columns:1.2fr 1fr}
 /* Direção A: Biblioteca. Interface contida; a cor forte vem das capas. */
 :root{
   --page:#06080b; --bg:#11151C; --panel:#1A212C; --panel2:#212A38; --line:#2B3545;
@@ -4745,6 +4753,9 @@ three/build/three.module.js:
 
 </script>
 <script>
+
+</script>
+<script>
 /* Protótipo clicável. Dados de exemplo, sem servidor. A direção vem de window.__THEME ("A", "B" ou "C"). */
 (() => {
 const TH = window.__THEME, A = TH === "A", C = TH === "C", CAR = TH !== "B";
@@ -4784,6 +4795,16 @@ const S = {
   },
   F: { players: null, dur: 0, diff: [], cat: [], owner: false, queue: false },
 };
+const VWK = "nj-vw";
+S.vw = (() => { try { return { spin: "carrossel", games: "grade", ...JSON.parse(localStorage.getItem(VWK) || "{}") }; } catch (e) { return { spin: "carrossel", games: "grade" }; } })();
+(() => { const q = new URLSearchParams(location.search), a = q.get("sorteio"), b = q.get("jogos_ver"); if (a === "estante" || a === "carrossel") S.vw.spin = a; if (b === "estante" || b === "grade") S.vw.games = b; })();
+S.mesaIds = [];
+const saveVw = () => { try { localStorage.setItem(VWK, JSON.stringify(S.vw)); } catch (e) {} };
+const HAS3D = () => !!window.Shelf3D;
+let shJ = null, shS = null;
+const killSpinShelf = () => { if (shS) { shS.dispose(); shS = null; } };
+const killShelves = () => { if (shJ) { shJ.dispose(); shJ = null; } killSpinShelf(); };
+const gShelf = (g) => ({ id: g.id, n: g.n, col: g.col, cover: g.cv });
 const present = () => MEMBERS.filter((id) => S.m[id].st === "vai");
 const going = present;
 const pending = () => MEMBERS.filter((id) => S.m[id].st === "pend");
@@ -4876,6 +4897,7 @@ function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("o
 /* ---------- Navegação ---------- */
 const RENDER = { home: () => renderHome(), games: () => renderGames(), night: () => renderNight(), spin: () => renderSpin(), rank: () => renderRank(), profile: () => renderProfile() };
 function go(tab) {
+  killShelves();
   if (!RENDER[tab]) tab = "home";
   S.tab = tab; $("#toast").classList.remove("on");
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
@@ -4963,14 +4985,44 @@ function renderGames() {
   const chip = (k, l) => `<button class="chip ${S.gf === k ? "on" : ""}" data-act="gf" data-id="${k}">${l}</button>`;
   $("#v-games").innerHTML = `
     <header class="hdr"><div><p class="hello">Jogos do grupo</p><p class="sub">${GAMES.length} jogos, ${GAMES.filter((g) => !ownerHere(g)).length} com dono que não vai</p></div></header>
+    ${HAS3D() ? `<div class="seg two" role="group" aria-label="Como ver os jogos"><button class="${S.vw.games === "grade" ? "on" : ""}" data-act="vwg" data-id="grade" aria-pressed="${S.vw.games === "grade"}">Grade</button><button class="${S.vw.games === "estante" ? "on" : ""}" data-act="vwg" data-id="estante" aria-pressed="${S.vw.games === "estante"}">Estante</button></div>` : ""}
     <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.search}</svg><input id="q" type="search" placeholder="Buscar jogo" value="${S.q.replace(/"/g, "")}" aria-label="Buscar jogo"></label>
     <div class="chips">${chip("todos", "Todos")}${chip("fit", `Cabem em ${present().length}`)}${chip("short", "Até 45 min")}${chip("light", "Leves")}</div>
     <div id="ggrid"></div>`;
   fillGrid();
   $("#q").addEventListener("input", (e) => { S.q = e.target.value; fillGrid(); });
 }
+function fillShelf(L) {
+  const box = $("#ggrid");
+  if (!shJ || !shJ.el.isConnected) {
+    box.innerHTML = `<div class="shelfbox" id="gsh"><div class="dz" id="gdz">Solte aqui para colocar na mesa</div></div><div class="shctl" id="gctl"></div>`;
+    shJ = Shelf3D.mount($("#gsh"), { interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
+    if (!shJ) { S.vw.games = "grade"; return fillGrid(); }
+    S.mesaIds.forEach((id) => shJ.addMesa(id, gShelf(GAMES.find((g) => g.id === id))));
+  }
+  shJ.setGames(L.map(gShelf), 0); shCtl();
+}
+function shCtl() {
+  const el = $("#gctl"); if (!el || !shJ) return;
+  const pg = shJ.pages(), p = shJ.page(), m = shJ.mesa();
+  el.innerHTML = `${pg > 1 ? `<div class="pager"><button class="chip sm" data-act="gpg" data-id="-1" ${p === 0 ? "disabled" : ""}>Anterior</button><span>Prateleira ${p + 1} de ${pg}</span><button class="chip sm" data-act="gpg" data-id="1" ${p >= pg - 1 ? "disabled" : ""}>Próxima</button></div>` : ""}
+    <p class="mesatxt">${m.length ? "Na mesa: " + m.map((id) => GAMES.find((g) => g.id === id).n).join(", ") : "Toque numa caixa para ver o jogo ou arraste até a mesa."}</p>
+    <div class="row2"><button class="btn pri" data-act="mesaplay" ${m.length ? "" : "disabled"}>Jogar com a mesa</button><button class="btn sec" data-act="mesaclr" ${m.length ? "" : "disabled"}>Limpar mesa</button></div>`;
+}
+function openShelfCard(id) {
+  const g = GAMES.find((x) => x.id === id); if (!shJ || !g) return;
+  shJ.preview(id); S.pv = id;
+  const v = $("#v-games"), c = $("#gsh"); if (v && c) v.scrollTo({ top: Math.max(0, c.offsetTop - 8), behavior: "auto" });
+  const onMesa = shJ.mesa().includes(id);
+  openSheet(`<h3 class="title t-m" style="margin-bottom:2px">${g.n}</h3><p class="muted" style="font-size:14px;margin-bottom:10px">${g.sub}</p>
+    <div class="kv"><div><b>${g.min === g.max ? g.min : g.min + " a " + g.max}</b><span>jogadores</span></div><div><b>${g.dur} min</b><span>duração</span></div><div><b>${LV[levelOf(g)]}</b><span>dificuldade</span></div></div>
+    <div class="row2" style="margin-top:14px"><button class="btn pri" data-act="play" data-id="${id}">Iniciar jogo</button><button class="btn sec" data-act="${onMesa ? "shout" : "shin"}" data-id="${id}">${onMesa ? "Tirar da mesa" : "Pôr na mesa"}</button></div>
+    <div style="margin-top:10px"><button class="btn sec" data-act="game" data-id="${id}">Ver regras</button></div>`);
+}
 function fillGrid() {
   const L = gameList();
+  if (S.vw.games === "estante" && HAS3D()) return fillShelf(L);
+  if (shJ) { shJ.dispose(); shJ = null; }
   $("#ggrid").innerHTML = L.length
     ? `<div class="grid2">${L.map((g) => `<button class="gcard" data-act="game" data-id="${g.id}"><div class="cover">${g.cv()}</div><div class="inf"><b>${g.n}</b><span>${g.min === g.max ? g.min : g.min + " a " + g.max} jogadores, ${g.dur} min</span>${ownerHere(g) ? "" : '<em class="tag" style="font-style:normal">Dono não vai</em>'}</div></button>`).join("")}</div>`
     : `<p class="empty">Nenhum jogo com esses filtros. Tire um filtro ou mude a busca.</p>`;
@@ -5027,6 +5079,7 @@ function renderSpin() {
   const mesa = present();
   $("#v-spin").innerHTML = `
     <header class="hdr"><div><p class="hello">${A ? "Sortear jogo" : "A roleta<br>decide"}</p><p class="sub"><button class="back" data-go="night">Voltar à sala da noite</button></p></div></header>
+    ${CAR && HAS3D() ? `<div class="seg two" role="group" aria-label="Como ver o sorteio"><button class="${S.vw.spin === "carrossel" ? "on" : ""}" data-act="vws" data-id="carrossel" aria-pressed="${S.vw.spin === "carrossel"}">Carrossel</button><button class="${S.vw.spin === "estante" ? "on" : ""}" data-act="vws" data-id="estante" aria-pressed="${S.vw.spin === "estante"}">Estante</button></div>` : ""}
     <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>Filtros</button></div><p class="fsum" id="fsum"></p></div>
     ${CAR ? `<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas que vão</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>` : ""}
     <div id="sp"></div>
@@ -5044,7 +5097,9 @@ function drawSpinner() {
   $("#res").classList.remove("on"); $("#spinBtn").textContent = "Girar";
   if (!P.length) { box.innerHTML = `<p class="empty">Nenhum jogo passa nesses filtros. Abra os filtros e tire alguma restrição.</p>`; return; }
   if (P.length === 1) { box.innerHTML = `<p class="empty">Só um jogo passa nesses filtros: ${P[0].n}. Abra os filtros para sortear entre mais jogos.</p>`; return; }
-  if (CAR) {
+  if (CAR && S.vw.spin === "estante" && HAS3D()) { drawShelfSpin(P); }
+  else if (CAR) {
+    killSpinShelf();
     const seq = seqFor(P, 7, P[0]);
     box.innerHTML = carouselHTML(seq); centerStrip(Math.min(2, seq.length - 1));
   } else {
@@ -5092,7 +5147,42 @@ function spin() {
   try { bc && bc.postMessage(ev); } catch (e) {}
   runSpin(ev, true);
 }
+/* estante: mostra até 9 caixas do conjunto sorteado (incluindo a vencedora) e o destaque percorre as caixas */
+function shelfSample(P, seed, win) {
+  const uniq = []; seqFor(P, seed, win).forEach((g) => { if (!uniq.includes(g)) uniq.push(g); });
+  const others = uniq.filter((g) => g !== win).slice(0, 8), r = rng(seed + 1), pos = Math.floor(r() * (others.length + 1));
+  others.splice(pos, 0, win); return others;
+}
+function mountSpinShelf(sample, total) {
+  const box = $("#sp");
+  if (!shS || !shS.el.isConnected) {
+    box.innerHTML = `<div class="shelfbox" id="ssh"></div><p class="hint" id="shnote" style="text-align:center"></p>`;
+    shS = Shelf3D.mount($("#ssh"), { interactive: false, mesa: false });
+    if (!shS) { S.vw.spin = "carrossel"; return drawSpinner(); }
+  }
+  shS.clearTable(); shS.clearGlow(); shS.setGames(sample.map(gShelf), 0);
+  $("#shnote").textContent = total > sample.length ? `A estante mostra ${sample.length} de ${total} jogos. O sorteio vale para todos.` : "";
+}
+function drawShelfSpin(P) { mountSpinShelf(shelfSample(P, 7, P[0]), P.length); }
+function runSpinShelf(ev, mine) {
+  const P = ev.pool.map((id) => GAMES.find((g) => g.id === id)), win = GAMES.find((g) => g.id === ev.win);
+  if (S.tab !== "spin") go("spin");
+  S.spinning = true; $("#spinBtn").disabled = true; $("#res").classList.remove("on"); vib(15);
+  $("#liveTxt") && ($("#liveTxt").textContent = mine ? "Você girou. Todos estão vendo agora." : "Girado em outro aparelho. Você está vendo ao vivo.");
+  if (!mine) toast("A roleta foi girada em outro aparelho");
+  const sample = shelfSample(P, ev.seed, win); mountSpinShelf(sample, P.length);
+  const n = sample.length, wi = sample.findIndex((g) => g.id === win.id), steps = Math.max(18, Math.min(26, n * 3)), path = [];
+  for (let i = 0; i <= steps; i++) path.push(sample[(((wi - (steps - i)) % n) + n) % n].id);
+  const tAt = (i) => ev.dur * (0.25 * (i / steps) + 0.75 * Math.pow(i / steps, 3));
+  let prev = null;
+  const show = (i) => { if (!shS) return; if (prev) shS.highlight(prev, false); shS.highlight(path[i], true); prev = path[i]; if (i < steps) vib(6); };
+  let passed = -1; for (let i = 0; i <= steps; i++) if (ev.start + tAt(i) - Date.now() <= 0) passed = i;
+  if (passed >= 0) show(passed);
+  for (let i = passed + 1; i <= steps; i++) setTimeout(() => show(i), Math.max(0, ev.start + tAt(i) - Date.now()));
+  setTimeout(() => { if (!shS) return finishSpin(win); shS.highlight(prev, false); shS.clearGlow(); setTimeout(() => { if (shS) shS.showOnTable(win.id); finishSpin(win); }, reduce ? 50 : 300); }, Math.max(0, ev.start + ev.dur - Date.now()) + (reduce ? 0 : 650));
+}
 function runSpin(ev, mine) {
+  if (CAR && S.vw.spin === "estante" && HAS3D()) return runSpinShelf(ev, mine);
   const P = ev.pool.map((id) => GAMES.find((g) => g.id === id)), win = GAMES.find((g) => g.id === ev.win);
   if (S.tab !== "spin") go("spin");
   S.spinning = true; $("#spinBtn").disabled = true; $("#res").classList.remove("on"); vib(15);
@@ -5430,7 +5520,7 @@ function showUnlock(id) {
 
 /* ---------- Folha e eventos ---------- */
 function openSheet(html) { $("#toast").classList.remove("on"); $("#sheet").innerHTML = `<div class="grab"></div>${html}`; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0; }
-function closeSheet() { kill3D(); $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
+function closeSheet() { kill3D(); if (S.pv && shJ) { shJ.unpreview(); } S.pv = null; $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
 $("#scrim").addEventListener("click", () => { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); } });
 const rerender = () => { RENDER[S.tab](); };
@@ -5452,6 +5542,13 @@ app.addEventListener("click", (e) => {
     case "dpickgo": { const P = present(); closeSheet(); beginPlay(S.pick, P.filter((x) => !S.pick.includes(x))); break; }
     case "dgo": { const g = S.game; closeSheet(); beginPlay(S.draw.slice(0, g.max), S.draw.slice(g.max)); break; }
     case "carryok": { const o = carryOrder(); closeSheet(); beginPlay(o.players, o.queue); break; }
+    case "vwg": S.vw.games = id; saveVw(); renderGames(); break;
+    case "vws": S.vw.spin = id; saveVw(); renderSpin(); break;
+    case "gpg": if (shJ) { shJ.setPage(shJ.page() + +id); shCtl(); } break;
+    case "shin": { const g = GAMES.find((x) => x.id === id); shJ.addMesa(id, gShelf(g)); closeSheet(); break; }
+    case "shout": shJ.removeMesa(id); closeSheet(); break;
+    case "mesaclr": shJ.clearMesa(); S.mesaIds = []; shCtl(); break;
+    case "mesaplay": { const ids = shJ.mesa(); if (ids.length === 1) startGame(ids[0]); else openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Qual começa?</h3><p class="muted" style="font-size:14px;margin-bottom:12px">Os outros ficam na mesa para depois.</p><div class="list">${ids.map((x) => { const g = GAMES.find((y) => y.id === x); return `<button class="who-row" data-act="play" data-id="${x}"><span class="nm">${g.n}</span><span class="muted" style="font-size:13px">${g.dur} min</span></button>`; }).join("")}</div>`); break; }
     case "vaga": openVaga(); break;
     case "rev": S.rev = id; renderPlay(); break;
     case "auto": S.auto = !S.auto; renderPlay(); break;
@@ -5493,6 +5590,7 @@ app.addEventListener("click", (e) => {
   }
 });
 
+window.__sh = { J: () => shJ, S: () => shS };
 const h0 = location.hash.slice(1);
 go(VIEWS.includes(h0) ? h0 : "home");
 })();

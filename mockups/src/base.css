@@ -280,3 +280,11 @@ input{font:inherit;color:inherit}
 .lvt{text-align:center;font-size:15px;margin:0 0 4px;color:var(--tx)}
 .sheet .live{margin-bottom:12px}
 .carry{padding:12px 14px}.carry p{margin:0 0 6px;font-size:15px}.carry p:last-child{margin:0}
+
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.shelfbox{position:relative;height:500px;margin:0 0 12px;overflow:hidden;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#33427a 0,#1b2547 55%,#0e1430 100%);border:var(--card-bd)}
+.shelfbox .dz{position:absolute;left:12px;right:12px;top:66%;bottom:10px;border:3px dashed rgba(255,255,255,.7);border-radius:18px;display:none;align-items:center;justify-content:center;color:#fff;font:800 14px var(--body);background:rgba(255,255,255,.08);pointer-events:none;z-index:2}
+.shelfbox .dz.on{display:flex}
+.pager{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;font-size:13.5px}
+.mesatxt{font-size:13.5px;margin:0 2px 10px;color:var(--tx2);min-height:18px}
+.shctl .row2{grid-template-columns:1.2fr 1fr}

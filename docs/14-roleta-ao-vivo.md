@@ -19,6 +19,10 @@ A decisão anterior continua valendo para o resto do app: não há controle de t
 
 O mesmo mecanismo vale para o **sorteio dos jogadores** (quem joga e quem vai para a fila) e para o **sorteio da vaga** (quem perde a vez). Em ambos, o servidor escolhe, avisa todos uma vez, e cada aparelho anima a revelação no mesmo horário. Ver `16`.
 
+## Visualização: carrossel ou estante
+
+Cada pessoa escolhe como ver o sorteio: **carrossel** de capas ou **estante 3D** (ver `13`). Todos veem o mesmo resultado no mesmo horário, cada um na sua visualização.
+
 ## Muitos jogos no sorteio
 
 O carrossel mostra sempre **cerca de 30 capas** passando, qualquer que seja o tamanho do conjunto sorteado. Elas são tiradas ao acaso do conjunto, e o jogo sorteado fica entre elas. Assim, com 9, 60 ou 200 jogos, o giro tem a mesma duração (cerca de 5 segundos) e a mesma velocidade, e continua legível. Nem toda capa do conjunto aparece durante o giro, mas o resultado é sorteado entre todas.
