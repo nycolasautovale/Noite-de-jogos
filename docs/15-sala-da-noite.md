@@ -27,6 +27,25 @@ Na tela inicial, a próxima noite é um **ticket** com picote. É assim que a pe
 
 O ticket vale para as direções B e C. A direção A mantém o cartão com botões. O ticket respeita "reduzir movimento": a animação fica curta e sem pedaços de papel.
 
+## Detalhes da noite (configuração)
+
+O anfitrião e os admins configuram cada noite na tela **Detalhes da noite**, aberta pelo botão "Editar detalhes da noite" no início e pelo cartão do local na sala. O que for salvo aparece na hora no ticket, na sala e nos lembretes. A tela tem uma pré-visualização que muda enquanto se digita.
+
+| Grupo | Campos |
+|---|---|
+| **Quando** | Data e horário |
+| **Onde** | Nome do local, endereço, link do mapa (gera o botão "Como chegar") e aviso para o grupo (exemplo: "Portão azul, levar bebida") |
+| **Anfitrião** | Quem recebe, escolhido entre os membros |
+| **Confirmação** | Prazo (dia e hora), lembrete para quem não respondeu (não lembrar, 1, 2 ou 3 dias antes, em um horário) e aviso no dia para quem vai (não avisar, 1, 2 ou 4 horas antes) |
+| **Repetição** | Não repetir, toda semana, a cada 15 dias ou todo mês, com a lista das próximas noites |
+
+Regras:
+- **Validações:** a data precisa ser hoje ou depois, o local precisa de nome, e o prazo precisa ser antes da noite.
+- **Aviso ao grupo:** mudanças em data, horário, local, endereço ou anfitrião avisam o grupo (push, na fase 2). A tela mostra "Atualizado hoje, 16h12 por Bruno".
+- **Os lembretes são calculados** a partir da data da noite e dos horários escolhidos (exemplo: noite no domingo e lembrete 3 dias antes cai na quinta).
+- **Cancelar a noite:** pede confirmação e avisa o grupo. O ticket recebe o carimbo "CANCELADA", a sala fica bloqueada, e as confirmações ficam guardadas. **Reativar** volta tudo ao normal.
+- **Permissão:** só o anfitrião e os admins editam (no protótipo, Bruno é admin).
+
 ## Abrir e fechar a sala
 
 - A sala começa **fechada**. O **anfitrião ou um admin** abre quando a noite começar e fecha ao terminar.
