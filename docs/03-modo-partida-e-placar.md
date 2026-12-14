@@ -24,7 +24,7 @@ O app fica fora do caminho. Estas ferramentas existem, mas ninguém é obrigado 
 - Bloco de notas da partida.
 - Tela sempre ligada, efeitos sonoros e vibração.
 
-**Não há tempo real.** O app não controla de quem é a vez e não atualiza o placar nos celulares dos outros. Uma pessoa opera o placar. Isso também permite usar offline e sincronizar depois.
+**Não há tempo real durante a partida.** (A roleta é a exceção: o giro é visto ao vivo por todos, ver `14`.) O app não controla de quem é a vez e não atualiza o placar nos celulares dos outros. Uma pessoa opera o placar. Isso também permite usar offline e sincronizar depois.
 
 ## Confirmação
 

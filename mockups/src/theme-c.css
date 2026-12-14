@@ -1,0 +1,16 @@
+/* Direção C: visual da B (impresso, tinta e adesivos), roleta da A e cor de feltro. Vem depois do theme-b.css. */
+:root{
+  --page:#0c100e; --bg:#15523F; --bg-dots:#0F4332; --bg-deep:#0A2A22; --bg-rays:#0F3B30;
+}
+html[data-cor="vinho"]{--bg:#5A2040; --bg-dots:#481833; --bg-deep:#2A0F1E; --bg-rays:#3A1428}
+html[data-cor="noite"]{--bg:#243059; --bg-dots:#1C2748; --bg-deep:#10172E; --bg-rays:#18213F}
+.bgfx{background-image:radial-gradient(var(--bg-dots) 2.2px,transparent 2.6px);background-size:14px 14px}
+.carousel .it{border:2.5px solid var(--ink);border-radius:16px}
+.carousel .it:not(.c){opacity:.7;filter:none}
+.carousel .ticks i{background:rgba(255,255,255,.55)}
+.carousel .ticks i.c{background:var(--tomato)}
+.unlock{background:var(--bg-deep)}
+.unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+.unlock .hint{color:#fff}
+.unlock .small{color:var(--ink)}
+.live b{font-weight:800}

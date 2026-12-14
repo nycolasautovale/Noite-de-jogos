@@ -32,7 +32,8 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [11-painel-do-admin.md](docs/11-painel-do-admin.md) | Regras configuráveis, admins e aprovação de mudanças |
 | [12-design-system.md](docs/12-design-system.md) | Sistema de design, telas, movimento e som (direção visual em revisão) |
 | [13-estante-3d.md](docs/13-estante-3d.md) | Ideia da estante 3D com caixas de jogos e mesa (em maturação) |
-| [mockups/](mockups/) | Dois protótipos clicáveis (`direcao-a.html` e `direcao-b.html`), responsivos e independentes. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Capturas em `mockups/capturas/` |
+| [14-roleta-ao-vivo.md](docs/14-roleta-ao-vivo.md) | Roleta vista ao vivo por todos os presentes |
+| [mockups/](mockups/) | Protótipos clicáveis (`direcao-a.html`, `direcao-b.html` e a escolhida `direcao-c.html`), responsivos e independentes. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Capturas em `mockups/capturas/` |
 
 ## Ordem de leitura sugerida
 

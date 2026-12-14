@@ -1,6 +1,8 @@
 # 12. Design system e temas
 
-**Status:** em revisão. O tema Neon descrito abaixo (roxo e ciano com brilho) foi considerado genérico e deve ser substituído. Duas novas direções estão em `mockups/` como protótipos clicáveis (A: Biblioteca, B: Caixa de jogo), aguardando escolha do dono do projeto. As seções de componentes, movimento, som e tecnologia continuam válidas. A diretriz de design está em `.kiro/steering/design.md`.
+**Status:** direção escolhida em dezembro de 2026, ver a seção "Decisão" no fim deste arquivo. O texto abaixo é a proposta original.
+
+**Status anterior:** em revisão. O tema Neon descrito abaixo (roxo e ciano com brilho) foi considerado genérico e deve ser substituído. Duas novas direções estão em `mockups/` como protótipos clicáveis (A: Biblioteca, B: Caixa de jogo), aguardando escolha do dono do projeto. As seções de componentes, movimento, som e tecnologia continuam válidas. A diretriz de design está em `.kiro/steering/design.md`.
 
 Meta: um app com acabamento de plataforma de jogos (inspiração em bibliotecas de jogos de PC e console, perfis com vitrines e conquistas, HUDs de jogos). Não é só trocar cores e fontes. Cada tema muda materiais, iluminação, movimento, som e a forma dos componentes.
 
@@ -226,3 +228,15 @@ Visual mais sóbrio e funcional (tabelas, formulários, pré-visualização), ma
 2. Sons: sintetizados em código ou bancos livres.
 3. Nome do projeto, que define o logotipo.
 4. Se Arcade retrô e Madeira entram depois (ver `05`).
+
+## Decisão (dezembro de 2026)
+
+O dono do projeto escolheu uma combinação, hoje em `mockups/direcao-c.html`:
+
+- **Roleta da Direção A** (carrossel de capas que desacelera), agora **ao vivo para todos** (ver `14`).
+- **Visual da Direção B** (papel, contorno de tinta, sombras sólidas, adesivos, fonte pesada), sem a cor azul-cobalto, que foi considerada forte demais.
+- **Cor de fundo: feltro verde** (a mesa de jogo), com **vinho** e **noite** (azul-marinho apagado) como alternativas escolhidas no perfil. Cada pessoa pode escolher.
+- **Medalha em 3D** que gira com o dedo (dois tipos: adesivo de acrílico e medalha de metal).
+- **Confete animado** na conquista desbloqueada.
+
+Pontos ainda em aberto: confirmar a cor padrão (feltro, vinho ou noite) e decidir a estante 3D no lugar do carrossel (ver `13`).
