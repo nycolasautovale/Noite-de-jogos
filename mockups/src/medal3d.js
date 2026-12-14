@@ -56,13 +56,13 @@ function toTexture(svg, size, onLoad) {
 export function mount(el, opts) {
   let renderer;
   try {
-    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    renderer = new WebGLRenderer({ antialias: !opts.pixel, alpha: true, powerPreference: "low-power" });
   } catch (e) { return null; }
   const size = opts.size, art = opts.style === "sticker" ? 2.24 : 2.12;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(opts.pixel || Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(size, size, false);
   renderer.toneMapping = opts.style === "sticker" ? NoToneMapping : ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.domElement.style.cssText = `width:${size}px;height:${size}px;display:block;touch-action:none;cursor:grab`;
+  renderer.domElement.style.cssText = `width:${size}px;height:${size}px;display:block;touch-action:none;cursor:grab${opts.pixel ? ";image-rendering:pixelated" : ""}`;
   el.appendChild(renderer.domElement);
 
   const scene = new Scene(); scene.environment = envTexture(renderer);

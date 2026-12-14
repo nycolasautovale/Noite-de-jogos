@@ -21,12 +21,12 @@ Cada pessoa escolhe o seu tema em Perfil, e a escolha fica salva (no protótipo,
 | Estilo | Visual | Situação |
 |---|---|---|
 | Papel | Papel, contorno de tinta, sombra dura, adesivos. Fontes Bowlby One e Figtree | Pronto, é o padrão |
-| Retrô | Quinas retas, fonte de pixel (Silkscreen), fundo escuro quente com linhas de tela, sombra em degrau, painéis cor de creme | Pronto no protótipo (`?tema=retro` ou Perfil > Estilo) |
+| Retrô | Console de bolso em pixel de verdade: quinas em degrau, relevo interno nos painéis, títulos em Silkscreen e texto em Jersey 15 (ambas OFL), capas e medalhas convertidas para pixel art com paleta limitada, ícones desenhados em pixel, medalha e estante 3D em baixa resolução, linhas de tela e vinheta, confete quadrado e sons de 8 bits (liga e desliga em Perfil > Sons) | Pronto no protótipo (`?tema=retro` ou Perfil > Estilo) |
 | Madeira / tabuleiro clássico | Tons quentes, estilo mesa de jogo | Ideia, não feito |
 
 Descartado: Neon (roxo e ciano), por parecer genérico.
 
-Como é feito: o estilo é um arquivo de variáveis de cor, fonte, raio e sombra (`mockups/src/theme-retro.css`) aplicado por `html[data-tema]`. Um estilo novo custa um arquivo de CSS, uma fonte e uns ajustes finos de componentes. O tema pode mudar as insígnias, mas por enquanto elas são as mesmas nos dois estilos.
+Como é feito: o estilo é um arquivo de variáveis e regras (`mockups/src/theme-retro.css`) aplicado por `html[data-tema]`. A parte que CSS sozinho não resolve fica em `mockups/src/retro.js`: converte as capas e medalhas em pixel art (reduz a resolução, limita a paleta, pequeno pontilhado), troca os ícones por versões de pixel e toca os sons (WebAudio, onda quadrada, volume baixo). No estilo Papel esse arquivo não faz nada. Um estilo novo completo custa isso: CSS, fonte, uma conversão de arte e ícones próprios.
 
 Inspiração: referências a jogos e apps são só inspiração (paleta, época, tipo de formas), nunca cópia de logotipo, personagem, nome, arte ou som. Isso vale mesmo sendo uso pessoal e sem fins comerciais.
 

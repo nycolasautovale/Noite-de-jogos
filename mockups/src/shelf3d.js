@@ -22,9 +22,9 @@ const loadImg = (svg) => new Promise((res) => { const i = new Image(); i.onload 
 export function mount(el, opts = {}) {
   const o = { interactive: true, mesa: true, onTap() {}, onMesa() {}, onDrag() {}, ...opts };
   let renderer;
-  try { renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" }); } catch (e) { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  const cv = renderer.domElement; cv.style.cssText = `position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:${o.interactive ? "none" : "auto"}`;
+  try { renderer = new WebGLRenderer({ antialias: !o.pixel, alpha: true, powerPreference: "low-power" }); } catch (e) { return null; }
+  renderer.setPixelRatio(o.pixel || Math.min(devicePixelRatio || 1, 2));
+  const cv = renderer.domElement; cv.style.cssText = `position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:${o.interactive ? "none" : "auto"}${o.pixel ? ";image-rendering:pixelated" : ""}`;
   el.appendChild(cv);
 
   const scene = new Scene(), cam = new PerspectiveCamera(38, 1, 0.1, 80);
