@@ -201,7 +201,7 @@ function renderHome() {
     card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" || canc ? "dim" : ""} ${canc ? "torn canc" : ""}" id="tkt">
       <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
       ${torn || canc ? "" : (() => { const piece = `<div class="perf2"></div><div class="stub2"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
-        return `<div class="stubwrap ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><div class="sp ghost" aria-hidden="true">${piece}</div><div class="sp l" aria-hidden="true">${piece}</div><div class="sp r" aria-hidden="true">${piece}</div><i class="notch nl"></i><i class="notch nr"></i><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>`; })()}
+        return `<div class="stubwrap ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><div class="sp ghost" aria-hidden="true">${piece}</div><div class="spall">${Array.from({ length: 18 }, () => `<div class="sp s" aria-hidden="true">${piece}</div>`).join("")}<div class="sp r" aria-hidden="true">${piece}</div></div><i class="notch nl"></i><i class="notch nr"></i><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>`; })()}
     </article>
     ${canc ? `<p class="tkn" style="color:#fff;font-weight:800">Noite cancelada. O grupo foi avisado.</p><div class="row2 tka"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-go="config">Editar detalhes</button></div>`
       : `<div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
@@ -223,7 +223,20 @@ function bindTicket() {
   const h = $("#tkH"), tk = $("#tkt"); if (!h || !tk) return;
   let p = 0, drag = false, sx = 0, moved = false, lastTick = 0;
   const wrap = $("#tkStub"), track = () => Math.max(40, wrap.clientWidth - 8 - h.offsetWidth);
-  const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p.toFixed(4)); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
+  const strips = $$(".sp.s", wrap), right = $(".sp.r", wrap);
+  /* o papel já cortado pende em curva contínua: cada tira se inclina um pouco mais que a vizinha, sem degrau no ponto do corte */
+  const layout = () => {
+    const W = wrap.clientWidth, f = p * W, w = 20, L = 130, tmax = 0.26, amp = Math.min(1, p * 3); let x = f, y = 0;
+    right.style.clipPath = `inset(0 0 0 ${f}px)`;
+    strips.forEach((el) => {
+      if (x <= 0.5) { el.style.display = "none"; return; }
+      const xl = Math.max(0, x - w), d = Math.min(1, (f - (x + xl) / 2) / L), slope = tmax * amp * d * d * (3 - 2 * d);
+      el.style.display = "block"; el.style.clipPath = `inset(0 ${Math.max(0, W - x - 1)}px 0 ${xl}px)`; el.style.transformOrigin = `${x}px 0`;
+      el.style.transform = `translateY(${y.toFixed(2)}px) skewY(${(-Math.atan(slope)).toFixed(4)}rad)`;
+      y += (x - xl) * slope; x = xl;
+    });
+  };
+  const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p.toFixed(4)); layout(); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
   const run = (to, ms, done) => { const from = p, t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setP(from + (to - from) * (to > from ? k * k : 1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); };
   const finish = () => tearTicket(tk, "vai");
   h.addEventListener("pointerdown", (e) => { if (tearing) return; drag = true; moved = false; sx = e.clientX - p * track(); h.setPointerCapture(e.pointerId); h.classList.add("holding"); });
