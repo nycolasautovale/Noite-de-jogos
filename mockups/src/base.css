@@ -320,3 +320,11 @@ input{font:inherit;color:inherit}
 .repcap{font-size:13px;margin:8px 2px 0;color:var(--tx2);line-height:1.4}
 .fld.flash input,.fld.flash select,.fld.flash textarea{animation:flash 1.3s ease-out}
 @keyframes flash{0%{background:var(--accent)}100%{background:var(--fld-bg)}}
+
+/* sem noite marcada */
+.emptyt{border:3px dashed var(--empty-bd);border-radius:22px;padding:26px 20px 22px;text-align:center;color:var(--empty-tx);margin-bottom:6px}
+.emptyt .ei{display:flex;justify-content:center;margin-bottom:10px;opacity:.85}
+.emptyt h2{margin-bottom:6px;font-size:26px;text-shadow:none}
+.emptyt p{font-size:14.5px;line-height:1.45;margin:0 auto 16px;max-width:300px;opacity:.9}
+.emptyt p.small{font-size:12.5px;margin:10px auto 0;opacity:.7}
+.endn{margin-top:10px}
