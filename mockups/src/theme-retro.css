@@ -95,7 +95,7 @@ html[data-tema="retro"] .carousel .ticks i{border-radius:0}
 html[data-tema="retro"] .shelfbox{background:linear-gradient(#2A1D14,#120C08);border:3px solid var(--ink)}
 html[data-tema="retro"] canvas.px,html[data-tema="retro"] .m3dwrap canvas,html[data-tema="retro"] .shelfbox canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 html[data-tema="retro"] canvas.px{display:block}
-html[data-tema="retro"] svg.art:not(.px-ok){visibility:hidden}
+html[data-tema="retro"]:not([data-arte="orig"]) svg.art:not(.px-ok){visibility:hidden}
 html[data-tema="retro"] .slot,html[data-tema="retro"] .acell{box-shadow:var(--bev)}
 html[data-tema="retro"] .acell.lock canvas.px,html[data-tema="retro"] .acell.lock svg{opacity:.75}
 /* ---------- navegação ---------- */

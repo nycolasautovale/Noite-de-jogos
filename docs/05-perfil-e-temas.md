@@ -21,10 +21,12 @@ Cada pessoa escolhe o seu tema em Perfil, e a escolha fica salva (no protótipo,
 | Estilo | Visual | Situação |
 |---|---|---|
 | Papel | Papel, contorno de tinta, sombra dura, adesivos. Fontes Bowlby One e Figtree | Pronto, é o padrão |
-| Retrô | Console de bolso em pixel de verdade: quinas em degrau, relevo interno nos painéis, títulos em Silkscreen e texto em Jersey 15 (ambas OFL), capas e medalhas convertidas para pixel art com paleta limitada, ícones desenhados em pixel, medalha e estante 3D em baixa resolução, linhas de tela e vinheta, confete quadrado e sons de 8 bits (liga e desliga em Perfil > Sons) | Pronto no protótipo (`?tema=retro` ou Perfil > Estilo) |
+| Retrô | Console de bolso em pixel de verdade: quinas em degrau, relevo interno nos painéis, títulos em Silkscreen e texto em Jersey 15 (ambas OFL), capas e medalhas convertidas para pixel art (grade fina, paleta de até 28 cores tirada da própria imagem, para manter as cores fiéis), ícones desenhados em pixel, medalha e estante 3D em baixa resolução, linhas de tela e vinheta, confete quadrado e sons de 8 bits (liga e desliga em Perfil > Sons) | Pronto no protótipo (`?tema=retro` ou Perfil > Estilo) |
 | Madeira / tabuleiro clássico | Tons quentes, estilo mesa de jogo | Ideia, não feito |
 
 Descartado: Neon (roxo e ciano), por parecer genérico.
+
+No Retrô, Perfil > "Arte dos jogos e medalhas" deixa escolher **Pixel** (padrão) ou **Original** (capas e medalhas como no estilo Papel, só com a moldura do menu em pixel). A escolha fica salva (`?arte=orig` também funciona).
 
 Como é feito: o estilo é um arquivo de variáveis e regras (`mockups/src/theme-retro.css`) aplicado por `html[data-tema]`. A parte que CSS sozinho não resolve fica em `mockups/src/retro.js`: converte as capas e medalhas em pixel art (reduz a resolução, limita a paleta, pequeno pontilhado), troca os ícones por versões de pixel e toca os sons (WebAudio, onda quadrada, volume baixo). No estilo Papel esse arquivo não faz nada. Um estilo novo completo custa isso: CSS, fonte, uma conversão de arte e ícones próprios.
 

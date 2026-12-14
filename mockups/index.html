@@ -644,7 +644,7 @@ html[data-tema="retro"] .carousel .ticks i{border-radius:0}
 html[data-tema="retro"] .shelfbox{background:linear-gradient(#2A1D14,#120C08);border:3px solid var(--ink)}
 html[data-tema="retro"] canvas.px,html[data-tema="retro"] .m3dwrap canvas,html[data-tema="retro"] .shelfbox canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 html[data-tema="retro"] canvas.px{display:block}
-html[data-tema="retro"] svg.art:not(.px-ok){visibility:hidden}
+html[data-tema="retro"]:not([data-arte="orig"]) svg.art:not(.px-ok){visibility:hidden}
 html[data-tema="retro"] .slot,html[data-tema="retro"] .acell{box-shadow:var(--bev)}
 html[data-tema="retro"] .acell.lock canvas.px,html[data-tema="retro"] .acell.lock svg{opacity:.75}
 /* ---------- navegação ---------- */
@@ -815,29 +815,31 @@ function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
 (() => {
 const root = document.documentElement;
 const on = () => root.dataset.tema === "retro";
+const art = () => on() && root.dataset.arte !== "orig";
 
-/* ---------- paleta (cores da interface + tons para a arte) ---------- */
-const PAL = ["#1A1410", "#2B1F1A", "#3E2C25", "#5A3F33", "#F1E6C8", "#D9CBA3", "#B8A77E", "#FFFFFF",
-  "#F4C430", "#FFE08A", "#B98A0B", "#7A5A08", "#E8442E", "#FF7A5C", "#A32A1C", "#6B1A12",
-  "#7BC47F", "#A8E08A", "#3E8E4F", "#24592F", "#1B3A2A", "#6FA8DC", "#9CD3F2", "#3B6EA8", "#21406E", "#12233F",
-  "#E58AA8", "#FFB8CC", "#B04C74", "#6A4C93", "#3B2A5E", "#F08A3C", "#B9561E", "#8C8C8C", "#4D4D4D"]
-  .map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function nearest(r, g, b) {
-  let best = 0, bd = 1e9;
-  for (let i = 0; i < PAL.length; i++) { const p = PAL[i], dr = r - p[0], dg = g - p[1], db = b - p[2], d = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11; if (d < bd) { bd = d; best = i; } }
-  return PAL[best];
+/* ---------- arte em pixel: grade fina e paleta própria de cada imagem (corte mediano) ---------- */
+function medianCut(px, k) {
+  let boxes = [px];
+  while (boxes.length < k) {
+    let bi = -1, br = -1;
+    boxes.forEach((bx, i) => { if (bx.length < 2) return; let mn = [255, 255, 255], mx = [0, 0, 0]; for (const p of bx) for (let c = 0; c < 3; c++) { if (p[c] < mn[c]) mn[c] = p[c]; if (p[c] > mx[c]) mx[c] = p[c]; } const rg = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) * Math.sqrt(bx.length); if (rg > br) { br = rg; bi = i; } });
+    if (bi < 0 || br <= 0) break;
+    const bx = boxes[bi]; let mn = [255, 255, 255], mx = [0, 0, 0];
+    for (const p of bx) for (let c = 0; c < 3; c++) { if (p[c] < mn[c]) mn[c] = p[c]; if (p[c] > mx[c]) mx[c] = p[c]; }
+    const ch = (mx[0] - mn[0] >= mx[1] - mn[1] && mx[0] - mn[0] >= mx[2] - mn[2]) ? 0 : (mx[1] - mn[1] >= mx[2] - mn[2] ? 1 : 2);
+    bx.sort((p, q) => p[ch] - q[ch]); const m = bx.length >> 1;
+    boxes.splice(bi, 1, bx.slice(0, m), bx.slice(m));
+  }
+  return boxes.map((bx) => { let r = 0, g = 0, b = 0; for (const p of bx) { r += p[0]; g += p[1]; b += p[2]; } const n = bx.length || 1; return [Math.round(r / n), Math.round(g / n), Math.round(b / n)]; });
 }
-
-/* ---------- arte em pixel ---------- */
 const cache = new Map();
 function pixelate(svg) {
   if (svg.dataset.px) return;
-  const r = svg.getBoundingClientRect(); let w = r.width, h = r.height;
-  if (!w || !h) { svg.dataset.px = "wait"; requestAnimationFrame(() => { delete svg.dataset.px; if (svg.isConnected && on()) pixelate(svg); }); return; }
+  const r = svg.getBoundingClientRect(); const w = r.width, h = r.height;
+  if (!w || !h) { svg.dataset.px = "wait"; requestAnimationFrame(() => { delete svg.dataset.px; if (svg.isConnected && art()) pixelate(svg); }); return; }
   svg.dataset.px = "1";
-  const stk = svg.classList.contains("stk"), N = stk ? 34 : 46, block = Math.max(2, Math.round(w / N));
-  const gw = Math.max(8, Math.round(w / block)), gh = Math.max(8, Math.round(h / block));
+  const stk = svg.classList.contains("stk"), block = stk && w <= 80 ? 1 : 2, K = stk ? 24 : 28;
+  const gw = Math.max(12, Math.round(w / block)), gh = Math.max(12, Math.round(h / block));
   const clone = svg.cloneNode(true); clone.removeAttribute("style"); clone.removeAttribute("class");
   const vb = (svg.getAttribute("viewBox") || "0 0 100 100").split(/\s+/).map(Number), iw = vb[2], ih = vb[3];
   clone.setAttribute("width", iw); clone.setAttribute("height", ih); clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -852,18 +854,19 @@ function pixelate(svg) {
     cv.getContext("2d").putImageData(data, 0, 0);
     svg.replaceWith(cv);
   };
-  if (cache.has(key)) { const c = cache.get(key); build(new ImageData(new Uint8ClampedArray(c), gw, gh)); return; }
+  if (cache.has(key)) { build(new ImageData(new Uint8ClampedArray(cache.get(key)), gw, gh)); return; }
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement("canvas"); c.width = gw; c.height = gh; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = true;
+    const c = document.createElement("canvas"); c.width = gw; c.height = gh; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
     const sc = stk ? Math.min(gw / iw, gh / ih) : Math.max(gw / iw, gh / ih);
     x.drawImage(img, (gw - iw * sc) / 2, (gh - ih * sc) / 2, iw * sc, ih * sc);
-    const d = x.getImageData(0, 0, gw, gh), a = d.data;
-    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-      const k = (j * gw + i) * 4;
-      if (a[k + 3] < 110) { a[k + 3] = 0; continue; }
-      const t = (BAYER[(j & 3) * 4 + (i & 3)] - 7.5) * 0.35, p = nearest(Math.max(0, Math.min(255, a[k] + t)), Math.max(0, Math.min(255, a[k + 1] + t)), Math.max(0, Math.min(255, a[k + 2] + t)));
-      a[k] = p[0]; a[k + 1] = p[1]; a[k + 2] = p[2]; a[k + 3] = 255;
+    const d = x.getImageData(0, 0, gw, gh), a = d.data, px = [];
+    for (let k = 0; k < a.length; k += 4) if (a[k + 3] >= 128) px.push([a[k], a[k + 1], a[k + 2]]);
+    const pal = px.length ? medianCut(px, K) : [[0, 0, 0]];
+    for (let k = 0; k < a.length; k += 4) {
+      if (a[k + 3] < 128) { a[k + 3] = 0; continue; }
+      let best = 0, bd = 1e9; for (let i = 0; i < pal.length; i++) { const p = pal[i], dr = a[k] - p[0], dg = a[k + 1] - p[1], db = a[k + 2] - p[2], dd = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11; if (dd < bd) { bd = dd; best = i; } }
+      a[k] = pal[best][0]; a[k + 1] = pal[best][1]; a[k + 2] = pal[best][2]; a[k + 3] = 255;
     }
     cache.set(key, new Uint8ClampedArray(a)); build(d);
   };
@@ -871,11 +874,11 @@ function pixelate(svg) {
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
 }
 function scan(node) {
-  if (!on() || !node || node.nodeType !== 1) return;
+  if (!art() || !node || node.nodeType !== 1) return;
   if (node.matches && node.matches("svg.art")) pixelate(node);
   node.querySelectorAll && node.querySelectorAll("svg.art").forEach(pixelate);
 }
-new MutationObserver((ms) => { if (!on()) return; for (const m of ms) m.addedNodes.forEach(scan); }).observe(document.documentElement, { childList: true, subtree: true });
+new MutationObserver((ms) => { if (!art()) return; for (const m of ms) m.addedNodes.forEach(scan); }).observe(document.documentElement, { childList: true, subtree: true });
 window.__retroScan = () => scan(document.body);
 
 /* ---------- ícones de pixel ---------- */
@@ -9402,7 +9405,7 @@ three/build/three.module.js:
 <script>
 /* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (t === "retro") document.documentElement.dataset.tema = "retro"; } } catch (e) {}
+try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; } { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (t === "retro") document.documentElement.dataset.tema = "retro"; } } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9545,6 +9548,7 @@ const ICO = {
   filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
 };
 const RETRO = () => document.documentElement.dataset.tema === "retro";
+const PIXART = () => RETRO() && document.documentElement.dataset.arte !== "orig";
 const icone = (k, extra) => (RETRO() && window.__pxIcon && window.__pxIcon(k, extra)) || `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 const sfx = (n) => { try { window.__sfx && window.__sfx[n](); } catch (e) {} };
 const TABS = [["home", "Início"], ["games", "Jogos"], ["night", "Noite"], ["rank", "Placar"], ["profile", "Perfil"]];
@@ -9838,7 +9842,7 @@ function fillShelf(L) {
   const box = $("#ggrid");
   if (!shJ || !shJ.el.isConnected) {
     box.innerHTML = `<div class="shelfbox" id="gsh"><div class="dz" id="gdz">Solte aqui para colocar na mesa</div></div><div class="shctl" id="gctl"></div>`;
-    shJ = Shelf3D.mount($("#gsh"), { pixel: RETRO() ? 0.42 : 0, interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
+    shJ = Shelf3D.mount($("#gsh"), { pixel: PIXART() ? 0.6 : 0, interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
     if (!shJ) { S.vw.games = "grade"; return fillGrid(); }
     S.mesaIds.forEach((id) => shJ.addMesa(id, gShelf(GAMES.find((g) => g.id === id))));
   }
@@ -9986,7 +9990,7 @@ function mountSpinShelf(sample, total) {
   const box = $("#sp");
   if (!shS || !shS.el.isConnected) {
     box.innerHTML = `<div class="shelfbox" id="ssh"></div><p class="hint" id="shnote" style="text-align:center"></p>`;
-    shS = Shelf3D.mount($("#ssh"), { pixel: RETRO() ? 0.42 : 0, interactive: false, mesa: false });
+    shS = Shelf3D.mount($("#ssh"), { pixel: PIXART() ? 0.6 : 0, interactive: false, mesa: false });
     if (!shS) { S.vw.spin = "carrossel"; return drawSpinner(); }
   }
   shS.clearTable(); shS.clearGlow(); shS.setGames(sample.map(gShelf), 0);
@@ -10271,6 +10275,7 @@ function renderProfile() {
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
     ${`<div class="sec-h"><h2>Estilo</h2></div><div class="chips" id="estilos">${[["papel", "Papel"], ["retro", "Retrô"]].map(([k, l]) => `<button class="chip ${(document.documentElement.dataset.tema || "papel") === k ? "on" : ""}" data-act="tema" data-id="${k}" aria-pressed="${(document.documentElement.dataset.tema || "papel") === k}">${l}</button>`).join("")}</div>`}
+    ${RETRO() ? `<div class="sec-h"><h2>Arte dos jogos e medalhas</h2></div><div class="chips" id="arte">${[["pixel", "Pixel"], ["orig", "Original"]].map(([k, l]) => `<button class="chip ${(PIXART() ? "pixel" : "orig") === k ? "on" : ""}" data-act="arte" data-id="${k}" aria-pressed="${(PIXART() ? "pixel" : "orig") === k}">${l}</button>`).join("")}</div>` : ""}
     ${RETRO() ? `<div class="sec-h"><h2>Sons</h2></div><div class="chips" id="sons">${[["on", "Ligados"], ["off", "Desligados"]].map(([k, l]) => `<button class="chip ${(window.__sfx.ligado() ? "on" : "off") === k ? "on" : ""}" data-act="som" data-id="${k}" aria-pressed="${(window.__sfx.ligado() ? "on" : "off") === k}">${l}</button>`).join("")}</div>` : ""}
     ${document.documentElement.dataset.tema === "retro" ? "" : `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
@@ -10304,7 +10309,7 @@ function stage3D(el, a, size, locked) {
   if (locked || !window.Medal3D) return fallback();
   el.style.height = size + "px";
   const svg = sticker(a.ic, a.r, 1024, false, 0);
-  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size, pixel: RETRO() ? 0.3 : 0 });
+  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size, pixel: PIXART() ? 0.5 : 0 });
   if (!m3) fallback();
 }
 function bindTilt(el) {
@@ -10433,6 +10438,7 @@ app.addEventListener("click", (e) => {
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
     case "tema": { if (id === "retro") document.documentElement.dataset.tema = "retro"; else delete document.documentElement.dataset.tema; try { localStorage.setItem("nj-tema", id); } catch (e) {} const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = id === "retro" ? "#1A1410" : "#243059"; buildNav(); renderProfile(); window.__retroScan && window.__retroScan(); sfx("coin"); break; }
+    case "arte": { if (id === "orig") document.documentElement.dataset.arte = "orig"; else delete document.documentElement.dataset.arte; try { localStorage.setItem("nj-arte", id); } catch (e) {} go(S.tab); window.__retroScan && window.__retroScan(); sfx("tap"); break; }
     case "som": { window.__sfx.set(id === "on"); renderProfile(); sfx("tap"); break; }
     case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
     case "uprof": layer("unlock", false); go("profile"); break;
