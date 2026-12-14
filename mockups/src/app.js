@@ -205,23 +205,27 @@ function bindTicket() {
   const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
   const run = (to, ms, done) => { const from = p, t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setP(from + (to - from) * (to > from ? k * k : 1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); };
   const finish = () => tearTicket(tk, "vai");
-  h.addEventListener("pointerdown", (e) => { if (tearing) return; drag = true; moved = false; sx = e.clientX - p * track(); h.setPointerCapture(e.pointerId); h.classList.add("grab"); });
+  h.addEventListener("pointerdown", (e) => { if (tearing) return; drag = true; moved = false; sx = e.clientX - p * track(); h.setPointerCapture(e.pointerId); h.classList.add("holding"); });
   h.addEventListener("pointermove", (e) => { if (!drag) return; const v = (e.clientX - sx) / track(); if (Math.abs(v - p) > 0.004) moved = true; setP(v); });
-  const end = () => { if (!drag) return; drag = false; h.classList.remove("grab"); if (p >= 0.78) run(1, reduce ? 10 : 160, finish); else run(0, reduce ? 10 : 260); };
+  const end = () => { if (!drag) return; drag = false; h.classList.remove("holding"); if (p >= 0.78) run(1, reduce ? 10 : 160, finish); else run(0, reduce ? 10 : 260); };
   h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
   h.addEventListener("click", () => { if (moved || tearing) { moved = false; return; } run(1, reduce ? 10 : 520, finish); });
 }
 function tearTicket(tk, to) {
   if (tearing) return; tearing = true; vib([30, 40, 90]);
   tk.classList.add("tearing"); const st = $("#tkStub"); st && st.classList.add("fall");
-  const main = $(".tmain", tk), stamp = document.createElement("div"); stamp.className = "stamp ok thump"; stamp.textContent = "VOU"; main.appendChild(stamp);
+  const main = $(".tmain", tk), old = $(".stamp", main), stamp = document.createElement("div");
+  stamp.className = "stamp ok thump"; stamp.textContent = "VOU";
+  if (old) { old.classList.add("out"); stamp.classList.add("late"); setTimeout(() => old.remove(), 240); }
+  tk.classList.remove("dim"); main.appendChild(stamp);
   const r = tk.getBoundingClientRect(), by = main.offsetHeight;
   for (let i = 0; i < 18; i++) { const b = document.createElement("i"); b.className = "tb"; const x = 8 + Math.random() * 84; b.style.cssText = `left:${x}%;top:${by}px;--bx:${(Math.random() - 0.5) * 120}px;--by:${-30 - Math.random() * 90}px;--rot:${Math.round(Math.random() * 540)}deg;width:${6 + Math.random() * 7}px;height:${4 + Math.random() * 6}px;background:${["#FBF7EE", "#FFC72C", "#6EE0B0", "#fff"][i % 4]}`; tk.appendChild(b); }
   setTimeout(() => { tearing = false; setMine(to); renderHome(); }, reduce ? 50 : 1000);
 }
 function shakeNo() {
   const tk = $("#tkt"); if (!tk || tearing) return; tearing = true; vib([60, 40, 60]);
-  tk.classList.add("shake"); const st = document.createElement("div"); st.className = "stamp no thump"; st.textContent = "NÃO VOU"; $(".tmain", tk).appendChild(st);
+  tk.classList.add("shake"); const old = $(".tmain .stamp", tk); old && old.remove();
+  const st = document.createElement("div"); st.className = "stamp no thump"; st.textContent = "NÃO VOU"; $(".tmain", tk).appendChild(st);
   setTimeout(() => { tearing = false; setMine("nao"); renderHome(); }, reduce ? 50 : 900);
 }
 function rankRow(id, pt, d, i) {
