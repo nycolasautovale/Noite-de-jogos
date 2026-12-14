@@ -3,29 +3,31 @@
 (() => {
 const root = document.documentElement;
 const on = () => root.dataset.tema === "retro";
+const art = () => on() && root.dataset.arte !== "orig";
 
-/* ---------- paleta (cores da interface + tons para a arte) ---------- */
-const PAL = ["#1A1410", "#2B1F1A", "#3E2C25", "#5A3F33", "#F1E6C8", "#D9CBA3", "#B8A77E", "#FFFFFF",
-  "#F4C430", "#FFE08A", "#B98A0B", "#7A5A08", "#E8442E", "#FF7A5C", "#A32A1C", "#6B1A12",
-  "#7BC47F", "#A8E08A", "#3E8E4F", "#24592F", "#1B3A2A", "#6FA8DC", "#9CD3F2", "#3B6EA8", "#21406E", "#12233F",
-  "#E58AA8", "#FFB8CC", "#B04C74", "#6A4C93", "#3B2A5E", "#F08A3C", "#B9561E", "#8C8C8C", "#4D4D4D"]
-  .map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function nearest(r, g, b) {
-  let best = 0, bd = 1e9;
-  for (let i = 0; i < PAL.length; i++) { const p = PAL[i], dr = r - p[0], dg = g - p[1], db = b - p[2], d = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11; if (d < bd) { bd = d; best = i; } }
-  return PAL[best];
+/* ---------- arte em pixel: grade fina e paleta própria de cada imagem (corte mediano) ---------- */
+function medianCut(px, k) {
+  let boxes = [px];
+  while (boxes.length < k) {
+    let bi = -1, br = -1;
+    boxes.forEach((bx, i) => { if (bx.length < 2) return; let mn = [255, 255, 255], mx = [0, 0, 0]; for (const p of bx) for (let c = 0; c < 3; c++) { if (p[c] < mn[c]) mn[c] = p[c]; if (p[c] > mx[c]) mx[c] = p[c]; } const rg = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) * Math.sqrt(bx.length); if (rg > br) { br = rg; bi = i; } });
+    if (bi < 0 || br <= 0) break;
+    const bx = boxes[bi]; let mn = [255, 255, 255], mx = [0, 0, 0];
+    for (const p of bx) for (let c = 0; c < 3; c++) { if (p[c] < mn[c]) mn[c] = p[c]; if (p[c] > mx[c]) mx[c] = p[c]; }
+    const ch = (mx[0] - mn[0] >= mx[1] - mn[1] && mx[0] - mn[0] >= mx[2] - mn[2]) ? 0 : (mx[1] - mn[1] >= mx[2] - mn[2] ? 1 : 2);
+    bx.sort((p, q) => p[ch] - q[ch]); const m = bx.length >> 1;
+    boxes.splice(bi, 1, bx.slice(0, m), bx.slice(m));
+  }
+  return boxes.map((bx) => { let r = 0, g = 0, b = 0; for (const p of bx) { r += p[0]; g += p[1]; b += p[2]; } const n = bx.length || 1; return [Math.round(r / n), Math.round(g / n), Math.round(b / n)]; });
 }
-
-/* ---------- arte em pixel ---------- */
 const cache = new Map();
 function pixelate(svg) {
   if (svg.dataset.px) return;
-  const r = svg.getBoundingClientRect(); let w = r.width, h = r.height;
-  if (!w || !h) { svg.dataset.px = "wait"; requestAnimationFrame(() => { delete svg.dataset.px; if (svg.isConnected && on()) pixelate(svg); }); return; }
+  const r = svg.getBoundingClientRect(); const w = r.width, h = r.height;
+  if (!w || !h) { svg.dataset.px = "wait"; requestAnimationFrame(() => { delete svg.dataset.px; if (svg.isConnected && art()) pixelate(svg); }); return; }
   svg.dataset.px = "1";
-  const stk = svg.classList.contains("stk"), N = stk ? 34 : 46, block = Math.max(2, Math.round(w / N));
-  const gw = Math.max(8, Math.round(w / block)), gh = Math.max(8, Math.round(h / block));
+  const stk = svg.classList.contains("stk"), block = stk && w <= 80 ? 1 : 2, K = stk ? 24 : 28;
+  const gw = Math.max(12, Math.round(w / block)), gh = Math.max(12, Math.round(h / block));
   const clone = svg.cloneNode(true); clone.removeAttribute("style"); clone.removeAttribute("class");
   const vb = (svg.getAttribute("viewBox") || "0 0 100 100").split(/\s+/).map(Number), iw = vb[2], ih = vb[3];
   clone.setAttribute("width", iw); clone.setAttribute("height", ih); clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -40,18 +42,19 @@ function pixelate(svg) {
     cv.getContext("2d").putImageData(data, 0, 0);
     svg.replaceWith(cv);
   };
-  if (cache.has(key)) { const c = cache.get(key); build(new ImageData(new Uint8ClampedArray(c), gw, gh)); return; }
+  if (cache.has(key)) { build(new ImageData(new Uint8ClampedArray(cache.get(key)), gw, gh)); return; }
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement("canvas"); c.width = gw; c.height = gh; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = true;
+    const c = document.createElement("canvas"); c.width = gw; c.height = gh; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
     const sc = stk ? Math.min(gw / iw, gh / ih) : Math.max(gw / iw, gh / ih);
     x.drawImage(img, (gw - iw * sc) / 2, (gh - ih * sc) / 2, iw * sc, ih * sc);
-    const d = x.getImageData(0, 0, gw, gh), a = d.data;
-    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-      const k = (j * gw + i) * 4;
-      if (a[k + 3] < 110) { a[k + 3] = 0; continue; }
-      const t = (BAYER[(j & 3) * 4 + (i & 3)] - 7.5) * 0.35, p = nearest(Math.max(0, Math.min(255, a[k] + t)), Math.max(0, Math.min(255, a[k + 1] + t)), Math.max(0, Math.min(255, a[k + 2] + t)));
-      a[k] = p[0]; a[k + 1] = p[1]; a[k + 2] = p[2]; a[k + 3] = 255;
+    const d = x.getImageData(0, 0, gw, gh), a = d.data, px = [];
+    for (let k = 0; k < a.length; k += 4) if (a[k + 3] >= 128) px.push([a[k], a[k + 1], a[k + 2]]);
+    const pal = px.length ? medianCut(px, K) : [[0, 0, 0]];
+    for (let k = 0; k < a.length; k += 4) {
+      if (a[k + 3] < 128) { a[k + 3] = 0; continue; }
+      let best = 0, bd = 1e9; for (let i = 0; i < pal.length; i++) { const p = pal[i], dr = a[k] - p[0], dg = a[k + 1] - p[1], db = a[k + 2] - p[2], dd = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11; if (dd < bd) { bd = dd; best = i; } }
+      a[k] = pal[best][0]; a[k + 1] = pal[best][1]; a[k + 2] = pal[best][2]; a[k + 3] = 255;
     }
     cache.set(key, new Uint8ClampedArray(a)); build(d);
   };
@@ -59,11 +62,11 @@ function pixelate(svg) {
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
 }
 function scan(node) {
-  if (!on() || !node || node.nodeType !== 1) return;
+  if (!art() || !node || node.nodeType !== 1) return;
   if (node.matches && node.matches("svg.art")) pixelate(node);
   node.querySelectorAll && node.querySelectorAll("svg.art").forEach(pixelate);
 }
-new MutationObserver((ms) => { if (!on()) return; for (const m of ms) m.addedNodes.forEach(scan); }).observe(document.documentElement, { childList: true, subtree: true });
+new MutationObserver((ms) => { if (!art()) return; for (const m of ms) m.addedNodes.forEach(scan); }).observe(document.documentElement, { childList: true, subtree: true });
 window.__retroScan = () => scan(document.body);
 
 /* ---------- ícones de pixel ---------- */

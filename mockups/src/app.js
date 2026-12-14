@@ -1,6 +1,6 @@
 /* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (t === "retro") document.documentElement.dataset.tema = "retro"; } } catch (e) {}
+try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; } { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (t === "retro") document.documentElement.dataset.tema = "retro"; } } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143,6 +143,7 @@ const ICO = {
   filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
 };
 const RETRO = () => document.documentElement.dataset.tema === "retro";
+const PIXART = () => RETRO() && document.documentElement.dataset.arte !== "orig";
 const icone = (k, extra) => (RETRO() && window.__pxIcon && window.__pxIcon(k, extra)) || `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 const sfx = (n) => { try { window.__sfx && window.__sfx[n](); } catch (e) {} };
 const TABS = [["home", "Início"], ["games", "Jogos"], ["night", "Noite"], ["rank", "Placar"], ["profile", "Perfil"]];
@@ -436,7 +437,7 @@ function fillShelf(L) {
   const box = $("#ggrid");
   if (!shJ || !shJ.el.isConnected) {
     box.innerHTML = `<div class="shelfbox" id="gsh"><div class="dz" id="gdz">Solte aqui para colocar na mesa</div></div><div class="shctl" id="gctl"></div>`;
-    shJ = Shelf3D.mount($("#gsh"), { pixel: RETRO() ? 0.42 : 0, interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
+    shJ = Shelf3D.mount($("#gsh"), { pixel: PIXART() ? 0.6 : 0, interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
     if (!shJ) { S.vw.games = "grade"; return fillGrid(); }
     S.mesaIds.forEach((id) => shJ.addMesa(id, gShelf(GAMES.find((g) => g.id === id))));
   }
@@ -584,7 +585,7 @@ function mountSpinShelf(sample, total) {
   const box = $("#sp");
   if (!shS || !shS.el.isConnected) {
     box.innerHTML = `<div class="shelfbox" id="ssh"></div><p class="hint" id="shnote" style="text-align:center"></p>`;
-    shS = Shelf3D.mount($("#ssh"), { pixel: RETRO() ? 0.42 : 0, interactive: false, mesa: false });
+    shS = Shelf3D.mount($("#ssh"), { pixel: PIXART() ? 0.6 : 0, interactive: false, mesa: false });
     if (!shS) { S.vw.spin = "carrossel"; return drawSpinner(); }
   }
   shS.clearTable(); shS.clearGlow(); shS.setGames(sample.map(gShelf), 0);
@@ -869,6 +870,7 @@ function renderProfile() {
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
     ${`<div class="sec-h"><h2>Estilo</h2></div><div class="chips" id="estilos">${[["papel", "Papel"], ["retro", "Retrô"]].map(([k, l]) => `<button class="chip ${(document.documentElement.dataset.tema || "papel") === k ? "on" : ""}" data-act="tema" data-id="${k}" aria-pressed="${(document.documentElement.dataset.tema || "papel") === k}">${l}</button>`).join("")}</div>`}
+    ${RETRO() ? `<div class="sec-h"><h2>Arte dos jogos e medalhas</h2></div><div class="chips" id="arte">${[["pixel", "Pixel"], ["orig", "Original"]].map(([k, l]) => `<button class="chip ${(PIXART() ? "pixel" : "orig") === k ? "on" : ""}" data-act="arte" data-id="${k}" aria-pressed="${(PIXART() ? "pixel" : "orig") === k}">${l}</button>`).join("")}</div>` : ""}
     ${RETRO() ? `<div class="sec-h"><h2>Sons</h2></div><div class="chips" id="sons">${[["on", "Ligados"], ["off", "Desligados"]].map(([k, l]) => `<button class="chip ${(window.__sfx.ligado() ? "on" : "off") === k ? "on" : ""}" data-act="som" data-id="${k}" aria-pressed="${(window.__sfx.ligado() ? "on" : "off") === k}">${l}</button>`).join("")}</div>` : ""}
     ${document.documentElement.dataset.tema === "retro" ? "" : `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
@@ -902,7 +904,7 @@ function stage3D(el, a, size, locked) {
   if (locked || !window.Medal3D) return fallback();
   el.style.height = size + "px";
   const svg = sticker(a.ic, a.r, 1024, false, 0);
-  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size, pixel: RETRO() ? 0.3 : 0 });
+  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size, pixel: PIXART() ? 0.5 : 0 });
   if (!m3) fallback();
 }
 function bindTilt(el) {
@@ -1031,6 +1033,7 @@ app.addEventListener("click", (e) => {
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
     case "tema": { if (id === "retro") document.documentElement.dataset.tema = "retro"; else delete document.documentElement.dataset.tema; try { localStorage.setItem("nj-tema", id); } catch (e) {} const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = id === "retro" ? "#1A1410" : "#243059"; buildNav(); renderProfile(); window.__retroScan && window.__retroScan(); sfx("coin"); break; }
+    case "arte": { if (id === "orig") document.documentElement.dataset.arte = "orig"; else delete document.documentElement.dataset.arte; try { localStorage.setItem("nj-arte", id); } catch (e) {} go(S.tab); window.__retroScan && window.__retroScan(); sfx("tap"); break; }
     case "som": { window.__sfx.set(id === "on"); renderProfile(); sfx("tap"); break; }
     case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
     case "uprof": layer("unlock", false); go("profile"); break;
