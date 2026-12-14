@@ -20,7 +20,7 @@ Confirmar presença antes só mudava um botão. A sala da noite é onde se vê *
 
 Na tela inicial, a próxima noite é um **ticket** com picote. É assim que a pessoa responde:
 
-- **Vou:** arrastar a tesoura pelo picote. A linha vai sendo cortada e o canhoto levanta. Soltar antes de 80% do caminho devolve a tesoura ao início. Ao rasgar por inteiro, o canhoto cai girando, a borda do ticket fica serrilhada, um carimbo "VOU" bate no ticket, saem pedaços de papel e o aparelho vibra. Tocar na tesoura rasga sozinho, para quem não quiser arrastar (também funciona por teclado).
+- **Vou:** arrastar a tesoura pelo picote. **Enquanto arrasta, o papel vai rasgando de verdade:** a parte já cortada se descola e se curva para baixo, a borda serrilhada aparece atrás da tesoura, e a parte à frente continua presa, com uma dobra no ponto do corte. Soltar antes de cerca de 78% do caminho devolve a tesoura ao início e o papel se fecha. Ao rasgar por inteiro, o canhoto cai girando, a borda do ticket fica serrilhada, um carimbo "VOU" bate no ticket, saem pedaços de papel e o aparelho vibra. Tocar na tesoura rasga sozinho, para quem não quiser arrastar (também funciona por teclado).
 - **Não vou:** o botão "Não vou" faz o ticket tremer e recebe um carimbo vermelho "NÃO VOU".
 - **Desfazer:** o canhoto volta ao lugar com uma animação, e o ticket fica intacto de novo.
 - **Mudar de ideia:** quem respondeu "não vou" vê o ticket esmaecido, com a tesoura "Mudar de ideia" para rasgar e confirmar.
@@ -37,7 +37,8 @@ O anfitrião e os admins configuram cada noite na tela **Detalhes da noite**, ab
 | **Onde** | Nome do local, endereço, link do mapa (gera o botão "Como chegar") e aviso para o grupo (exemplo: "Portão azul, levar bebida") |
 | **Anfitrião** | Quem recebe, escolhido entre os membros |
 | **Confirmação** | Prazo (dia e hora), lembrete para quem não respondeu (não lembrar, 1, 2 ou 3 dias antes, em um horário) e aviso no dia para quem vai (não avisar, 1, 2 ou 4 horas antes) |
-| **Repetição** | Não repetir, toda semana, a cada 15 dias ou todo mês, com a lista das próximas noites |
+
+**Repetir a última noite:** um botão no topo da tela copia local, endereço, link do mapa, anfitrião, horário, aviso e lembretes da noite anterior. A pessoa só escolhe a data, e o prazo para confirmar se ajusta sozinho (mesma distância da noite anterior). Os campos copiados piscam por um instante, e o app diz o que foi preenchido. Nada é salvo até tocar em "Salvar e avisar o grupo". Não há repetição automática: cada noite é criada pelo anfitrião ou por um admin.
 
 Regras:
 - **Validações:** a data precisa ser hoje ou depois, o local precisa de nome, e o prazo precisa ser antes da noite.
