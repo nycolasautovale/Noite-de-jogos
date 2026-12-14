@@ -120,9 +120,10 @@
 .tkt .stubwrap{position:relative}
 .tkt .sp{display:block}
 .tkt .sp.ghost{visibility:hidden}
-.tkt .sp.l,.tkt .sp.r{position:absolute;inset:0}
-.tkt .sp.l{clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0);transform-origin:calc(var(--p) * 100%) 0;transform:rotate(calc(var(--p) * -9deg)) translateY(calc(var(--p) * 7px))}
-.tkt .sp.r{clip-path:inset(0 0 0 calc(var(--p) * 100%))}
+.tkt .spall{position:absolute;inset:0}
+.tkt .sp.s,.tkt .sp.r{position:absolute;inset:0;will-change:transform,clip-path}
+.tkt .sp.s{display:none}
+.tkt .sp.r{clip-path:inset(0 0 0 0)}
 .tkt .perf2{height:30px;background:var(--panel);border-left:2.5px solid var(--ink);border-right:2.5px solid var(--ink);background-image:linear-gradient(90deg,var(--ink) 50%,transparent 0);background-size:12px 2.5px;background-repeat:repeat-x;background-position:0 50%}
 .tkt .stub2{background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-top:0;border-radius:0 0 20px 20px;padding:6px 18px 16px;text-align:center}
 .tkt .stub2 p{margin:0;font:800 14px var(--body)}
@@ -132,15 +133,13 @@
 @keyframes chev{0%,100%{opacity:.25}50%{opacity:1}}
 .tkt .notch{position:absolute;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink);z-index:3}
 .tkt .nl{left:-15px}.tkt .nr{right:-15px}
-/* dobra no ponto do corte */
-.tkt .stubwrap:before{content:"";position:absolute;z-index:2;left:calc(var(--p) * 100%);top:0;bottom:0;width:10px;margin-left:-1px;background:linear-gradient(90deg,rgba(18,19,31,.22),transparent);opacity:calc(var(--p) * 6);pointer-events:none}
 .tkt .tkH{position:absolute;z-index:4;left:4px;top:-3px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:99px;background:var(--ink);color:#fff;font:800 13px var(--body);touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--panel);white-space:nowrap}
 .tkt .tkH.holding{cursor:grabbing}
 .tkt .stubwrap.stubin{animation:stubin .6s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes stubin{from{transform:translateY(60px) rotate(18deg);opacity:0}to{transform:none;opacity:1}}
-.tkt .stubwrap.fall .sp.l{animation:stubfall .95s cubic-bezier(.5,0,.9,.6) forwards}
-.tkt .stubwrap.fall .sp.r,.tkt .stubwrap.fall .notch,.tkt .stubwrap.fall .tkH{opacity:0;transition:opacity .12s}
-@keyframes stubfall{0%{transform:rotate(-9deg) translateY(7px)}100%{transform:translate(80px,300px) rotate(30deg);opacity:0}}
+.tkt .stubwrap.fall .spall{animation:stubfall .95s cubic-bezier(.5,0,.9,.6) forwards;transform-origin:0 0}
+.tkt .stubwrap.fall .notch,.tkt .stubwrap.fall .tkH{opacity:0;transition:opacity .12s}
+@keyframes stubfall{0%{transform:none}100%{transform:translate(90px,320px) rotate(28deg);opacity:0}}
 .tkt.dim .tmain{filter:grayscale(.55)}
 .tkt .stamp{position:absolute;right:10px;top:8px;transform:rotate(-13deg);border:4px solid #1d9a5e;color:#1d9a5e;border-radius:14px;padding:0 10px;font:400 26px var(--disp);letter-spacing:1px;background:rgba(251,247,238,.85);mix-blend-mode:multiply}
 .tkt .stamp.no{border-color:#d6372b;color:#d6372b;font-size:19px;top:4px}
@@ -157,4 +156,4 @@
 .tka{margin-bottom:6px}
 .tkn{font-size:13.5px;margin:12px 2px 0;color:var(--tx2)}
 .cancel{color:#d6372b}
-@media (prefers-reduced-motion:reduce){.tkt .tb{display:none}.tkt .stubwrap:before{display:none}}
+@media (prefers-reduced-motion:reduce){.tkt .tb{display:none}}
