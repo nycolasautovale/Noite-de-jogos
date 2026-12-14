@@ -6,8 +6,8 @@
 2. **Convite ao grupo e papéis:** admin e membro.
 3. **Catálogo de jogos:** nome, tipo (tabuleiro, celular, trend, cartas, festa), mínimo e máximo de jogadores, duração, complexidade, dono, capa, link. Cadastro manual.
 4. **Regras por jogo:** texto em Markdown, resumo rápido e links (PDF, vídeo).
-5. **Encontros e presença:** criar a noite (data, local, anfitrião), confirmar presença, marcar quem chegou.
-6. **Roleta de jogos:** sorteio animado. Filtra pelos presentes, número de jogadores, duração e tipo. Exclui jogos já jogados na noite. Avisa se o dono do jogo não está.
+5. **Encontros e sala da noite:** criar a noite (data, local, anfitrião, prazo para confirmar), confirmar presença com data e hora, abrir e fechar a sala (anfitrião ou admin), ver quem vai (ver `15`).
+6. **Roleta de jogos:** sorteio animado, visto ao vivo por todos que vão. Filtros por número de pessoas, tempo, dificuldade, tipo e dono presente (ver `14`). Exclui jogos já jogados na noite.
 7. **Dados interativos:** d4, d6, d8, d10, d12, d20 e d100, vários ao mesmo tempo, com animação. Vibração e "sacudir para rolar" onde o aparelho permitir.
 8. **Jogo da noite e partidas:** iniciar um jogo, registrar cada partida, jogar de novo, encerrar, confirmação dos participantes e ranking da noite, mensal e anual. Detalhes em `03`.
 9. **Modo offline básico:** ler regras e rolar dados sem internet.
@@ -23,7 +23,8 @@
 - **Desafios e prendas** aleatórios. Qualquer pessoa adiciona desafios, e um botão sorteia um.
 - **Importação do BoardGameGeek:** busca por nome; copia os dados para o banco (ver `07`).
 - **Compartilhar** o placar da noite como imagem (WhatsApp e Instagram).
-- **Notificações push:** lembrete da noite e pedidos de aprovação.
+- **Notificações push:** lembrete da noite, aviso a quem não respondeu e pedidos de aprovação.
+- **Fila de espera:** sorteio de quem joga quando o jogo não comporta todos, e revezamento por vagas (ver `16`).
 
 ## Fase 3 (ideias)
 

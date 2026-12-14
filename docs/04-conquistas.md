@@ -40,7 +40,7 @@ Vale para conquistas por validação e personalizadas.
 ## Visual
 
 - **Camadas em SVG:** forma da base (escudo, hexágono, estrela, medalhão), moldura por raridade (bronze, prata, roxo brilhante, dourado com partículas), ícone central e efeitos de brilho.
-- **Interatividade:** a insígnia é um **objeto 3D com espessura** (WebGL), que a pessoa gira com o dedo e que reflete a luz. Em aparelhos sem WebGL, cai para uma inclinação simples em 2D.
+- **Interatividade:** a insígnia é um **objeto 3D com espessura** (WebGL), que a pessoa gira com o dedo e que reflete a luz. A rotação é livre em todas as direções, continua pela inércia e para onde o dedo deixou, sem voltar sozinha para a frente. O verso mostra a mesma arte. Dois toques voltam a medalha para a frente. Em aparelhos sem WebGL, cai para uma inclinação simples em 2D.
 - **Confete animado** na tela de desbloqueio: uma explosão a partir da medalha e uma chuva contínua.
 - **Desbloqueio:** animação de "Conquista desbloqueada", com queda, brilho, confete e som opcional.
 - **Bloqueadas:** aparecem em silhueta.
