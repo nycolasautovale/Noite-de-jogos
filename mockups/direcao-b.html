@@ -290,6 +290,7 @@ input{font:inherit;color:inherit}
 .lvbox{display:flex;justify-content:center;margin:16px 0 8px}
 .lvt{text-align:center;font-size:15px;margin:0 0 4px;color:var(--tx)}
 .sheet .live{margin-bottom:12px}
+.carry{padding:12px 14px}.carry p{margin:0 0 6px;font-size:15px}.carry p:last-child{margin:0}
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
@@ -580,7 +581,7 @@ const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;b
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
   tab: "home", gf: "todos", q: "", game: null, partida: 1, wins: {}, hist: [], sel: null, rank: "mes", rot: 0, spinning: false, winner: null, night: [],
-  open: false, deadline: "sexta, 19h", players: [], queue: [], played: [], draw: [], pick: [], rev: "vol", auto: true,
+  open: false, deadline: "sexta, 19h", players: [], queue: [], played: [], draw: [], pick: [], rev: "vol", auto: true, carry: null,
   m: {
     ana: { st: "vai", conf: "ontem, 19h42" },
     carla: { st: "vai", conf: "ontem, 21h05", host: true },
@@ -948,8 +949,25 @@ function startGame(id) {
   if (P.length < g.min) return toast(`${g.n} precisa de ${g.min} pessoas e só ${P.length} confirmaram`);
   closeSheet(); S.game = g; S.partida = 1; S.wins = {}; S.hist = []; S.sel = null;
   if (A) setAccent(g.col);
-  if (P.length > g.max) return openDraw();
-  beginPlay(P, []);
+  if (P.length <= g.max) { S.carry = null; return beginPlay(P, []); }
+  if (S.carry) return openCarry();
+  openDraw();
+}
+/* a fila é da noite: ao trocar de jogo, quem joga segue jogando e quem espera segue esperando */
+function carryOrder() {
+  const P = present(), c = S.carry, g = S.game;
+  const order = [...c.players, ...c.queue].filter((id) => P.includes(id));
+  P.forEach((id) => { if (!order.includes(id)) order.push(id); });
+  return { players: order.slice(0, g.max), queue: order.slice(g.max) };
+}
+function openCarry() {
+  const g = S.game, o = carryOrder(), names = (a) => list(a.map((id) => PPL[id].n));
+  openSheet(`
+    <h3 class="title t-m" style="margin-bottom:6px">A fila da noite continua</h3>
+    <p class="muted" style="font-size:14px;margin-bottom:12px">${g.n} comporta ${g.max}. Quem estava esperando segue esperando, na mesma ordem.</p>
+    <div class="card carry"><p><b>Jogam:</b> ${names(o.players)}</p><p><b>Esperam:</b> ${names(o.queue)}</p></div>
+    <p class="muted" style="font-size:13px;margin:10px 2px 14px">Quem está jogando pode ceder o lugar depois, em Abrir vaga.</p>
+    <div class="cmd1"><button class="btn pri" data-act="carryok">Manter como estava</button><button class="btn sec" data-act="draw">Sortear de novo</button><button class="btn sec" data-act="drawpick">Escolher na mão</button></div>`);
 }
 function beginPlay(players, queue) {
   S.players = [...players]; S.queue = [...queue]; S.played = [...players];
@@ -1223,7 +1241,7 @@ app.addEventListener("click", (e) => {
     case "rsvp": { const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
     case "rsvpno": setMine("nao"); rerender(); break;
     case "undo": setMine("pend"); rerender(); break;
-    case "room": S.open = !S.open; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
+    case "room": S.open = !S.open; if (!S.open) S.carry = null; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
     case "member": { const m = S.m[id]; openSheet(`<h3 class="title t-m" style="margin-bottom:6px">${PPL[id].n}</h3><p class="muted" style="font-size:14px;margin-bottom:12px">${stText(id)}. Como admin, você pode alterar a resposta dela.</p><div class="cmd1"><button class="btn pri" data-act="mset" data-id="${id}|vai">Marcar que vai</button><button class="btn sec" data-act="mset" data-id="${id}|nao">Marcar que não vai</button><button class="btn sec" data-act="mset" data-id="${id}|pend">Voltar para sem resposta</button></div>`); break; }
     case "mset": { const [pid, st] = id.split("|"); setStatus(pid, st); closeSheet(); rerender(); toast(`${PPL[pid].n}: ${{ vai: "vai", nao: "não vai", pend: "sem resposta" }[st]}`); break; }
     case "draw": runDraw(); break;
@@ -1231,6 +1249,7 @@ app.addEventListener("click", (e) => {
     case "dpick": S.pick = S.pick.includes(id) ? S.pick.filter((x) => x !== id) : S.pick.length < S.game.max ? [...S.pick, id] : S.pick; openPick(); break;
     case "dpickgo": { const P = present(); closeSheet(); beginPlay(S.pick, P.filter((x) => !S.pick.includes(x))); break; }
     case "dgo": { const g = S.game; closeSheet(); beginPlay(S.draw.slice(0, g.max), S.draw.slice(g.max)); break; }
+    case "carryok": { const o = carryOrder(); closeSheet(); beginPlay(o.players, o.queue); break; }
     case "vaga": openVaga(); break;
     case "rev": S.rev = id; renderPlay(); break;
     case "auto": S.auto = !S.auto; renderPlay(); break;
@@ -1257,7 +1276,7 @@ app.addEventListener("click", (e) => {
     case "exit": layer("play", false); break;
     case "end": if (!S.hist.length) return toast("Registre ao menos uma partida antes de encerrar"); renderSummary(); layer("summary", true); break;
     case "back": layer("summary", false); break;
-    case "confirm": { const st = standings(); S.night.push({ n: S.game.n, np: S.hist.length, top: PPL[st[0].id].n, pts: String(st[0].pts).replace(".", ",") }); layer("summary", false); layer("play", false); go("night"); toast("Resultado confirmado"); setTimeout(() => showUnlock("revanche"), 500); break; }
+    case "confirm": { S.carry = { players: [...S.players], queue: [...S.queue] }; const st = standings(); S.night.push({ n: S.game.n, np: S.hist.length, top: PPL[st[0].id].n, pts: String(st[0].pts).replace(".", ",") }); layer("summary", false); layer("play", false); go("night"); toast("Resultado confirmado"); setTimeout(() => showUnlock("revanche"), 500); break; }
     case "dice": openDice(); break;
     case "dside": D.sides = +id; $$("#dp .chip").forEach((c) => c.classList.toggle("on", +c.dataset.id === D.sides)); break;
     case "dq": D.qty = Math.min(6, Math.max(1, D.qty + +id)); $("#dqn").textContent = D.qty; break;

@@ -31,7 +31,7 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [10-lista-de-conquistas.md](docs/10-lista-de-conquistas.md) | Lista inicial de 36 conquistas (proposta) |
 | [11-painel-do-admin.md](docs/11-painel-do-admin.md) | Regras configuráveis, admins e aprovação de mudanças |
 | [12-design-system.md](docs/12-design-system.md) | Sistema de design, telas, movimento e som (direção visual em revisão) |
-| [13-estante-3d.md](docs/13-estante-3d.md) | Ideia da estante 3D com caixas de jogos e mesa (em maturação) |
+| [13-estante-3d.md](docs/13-estante-3d.md) | Estante 3D com caixas de jogos e mesa (experimento em `mockups/estante.html`) |
 | [14-roleta-ao-vivo.md](docs/14-roleta-ao-vivo.md) | Roleta vista ao vivo por todos os presentes, com filtros |
 | [15-sala-da-noite.md](docs/15-sala-da-noite.md) | Sala da noite: confirmação, abrir e fechar, prazo e lembretes |
 | [16-fila-de-espera.md](docs/16-fila-de-espera.md) | Sorteio de quem joga e fila de espera quando o jogo não comporta todos |

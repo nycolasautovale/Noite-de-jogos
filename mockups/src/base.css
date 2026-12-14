@@ -279,3 +279,4 @@ input{font:inherit;color:inherit}
 .lvbox{display:flex;justify-content:center;margin:16px 0 8px}
 .lvt{text-align:center;font-size:15px;margin:0 0 4px;color:var(--tx)}
 .sheet .live{margin-bottom:12px}
+.carry{padding:12px 14px}.carry p{margin:0 0 6px;font-size:15px}.carry p:last-child{margin:0}

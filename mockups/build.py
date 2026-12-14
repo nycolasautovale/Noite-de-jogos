@@ -61,6 +61,54 @@ def build(theme):
 """
     (root / f"direcao-{theme.lower()}.html").write_text(html, encoding="utf-8")
 
+def build_estante():
+    css = font_css("C") + "".join((src / f).read_text() for f in ("base.css", "theme-b.css", "theme-c.css", "estante.css"))
+    art = (src / "art.js").read_text(); data = (src / "estante-data.js").read_text(); bundle = (src / "estante3d.bundle.js").read_text()
+    chips = "".join(f'<button class="chip" data-f="{k}" aria-pressed="false">{l}</button>' for k, l in (("fit", "Cabem em 5"), ("short", "Até 45 min"), ("light", "Leves")))
+    html = f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#243059">
+<title>Estante 3D (protótipo)</title>
+<style>
+{css}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage" style="position:absolute;inset:0"><div id="gl"></div></div>
+  <div class="est-top">
+    <header class="hdr"><div><p class="hello">Estante</p><p class="sub"><a class="back" href="index.html">Voltar aos protótipos</a></p></div></header>
+    <div id="chips">{chips}</div>
+    <span id="count"></span>
+  </div>
+  <div id="dz">Solte aqui para colocar na mesa</div>
+  <div class="est-bottom">
+    <p id="mesaTxt"></p>
+    <div class="row2"><button class="btn sec" id="btnSort">Sortear</button><button class="btn pri" id="btnJogar" disabled>Jogar com a mesa</button></div>
+    <button class="back" id="clearMesa" style="text-align:center;color:#fff">Limpar a mesa</button>
+  </div>
+  <div id="scrim"></div>
+  <div id="info" role="dialog" aria-label="Detalhes do jogo"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+{art}
+</script>
+<script>
+{data}
+</script>
+<script>
+{bundle}
+</script>
+</body>
+</html>
+"""
+    (root / "estante.html").write_text(html, encoding="utf-8")
+
 for t in ("A", "B", "C"):
     build(t)
+build_estante()
 print("ok")
