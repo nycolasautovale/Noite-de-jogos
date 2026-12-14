@@ -2,7 +2,7 @@ import { chromium } from "./_base.mjs";
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/direcao-c.html?demo=noite#home"); await p.waitForTimeout(500);
+await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/index.html?demo=noite#home"); await p.waitForTimeout(500);
 const st = () => p.evaluate(() => ({ torn: document.querySelector("#tkt").classList.contains("torn"), p: document.querySelector("#tkt").style.getPropertyValue("--p") }));
 console.log("repouso:", JSON.stringify(await st()));
 await p.screenshot({ path: `${out}/rasgo-0-repouso.png` });

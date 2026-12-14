@@ -3,14 +3,14 @@
 Pacote de passagem de bastão para seguir polindo o protótipo (ainda sem app real).
 
 ## Resumo
-"Noite de Jogos" (nome provisório) é um PWA para um grupo fixo de amigos que se encontra a cada cerca de 15 dias para jogos de tabuleiro, celular e festa. Existem três protótipos clicáveis e responsivos; **a direção C é a escolhida**. A e B ficam só como referência.
+"Noite de Jogos" (nome provisório) é um PWA para um grupo fixo de amigos que se encontra a cada cerca de 15 dias para jogos de tabuleiro, celular e festa. Existe um protótipo clicável e responsivo (`mockups/index.html`, a antiga direção C). As direções A e B foram removidas.
 
 - Repositório: https://github.com/nycolasautovale/Noite-de-jogos
-- Branch padrão: `main`. PRs #1 a #15 já mergeados pelo dono. A branch `feat/direcao-c` foi mergeada e não deve ser reutilizada.
-- Protótipo: `mockups/direcao-c.html` (fonte em `mockups/src/`, montagem `python3 mockups/build.py`)
+- Branch padrão: `main`. Os PRs abertos até aqui já foram mergeados pelo dono. Cada tarefa nova usa branch nova a partir de `origin/main`.
+- Protótipo: `mockups/index.html` (fonte em `mockups/src/`, montagem `python3 mockups/build.py`)
 
-## Direção C
-Visual do B (papel, contorno de tinta, sombras duras, adesivos; fontes Bowlby One e Figtree) + roleta em carrossel do A + sorteio ao vivo + medalha 3D + confete animado. Descartados: neon roxo/ciano e "escuro com acento ácido" (cara de IA). Regras visuais em `.kiro/steering/design.md`.
+## Visual (direção C, a única que sobrou)
+Papel, contorno de tinta, sombras duras e adesivos (fontes Bowlby One e Figtree) + roleta em carrossel + sorteio ao vivo + medalha 3D + confete animado. As direções A e B foram removidas do repositório (ficam no histórico do git). Descartados: neon roxo/ciano e "escuro com acento ácido" (cara de IA). Regras visuais em `.kiro/steering/design.md`.
 
 Tema padrão **noite** (#243059); alternativas feltro (#15523F) e vinho (#5A2040), escolhidas no perfil.
 
@@ -89,8 +89,8 @@ HTTP 403 para criar repositório, renomear e ativar GitHub Pages. Se o usuário 
 - Recompilar 3D: `npm run bundles` em `mockups/dev` (esbuild; `--format=iife --global-name=Medal3D|Shelf3D --target=es2019`).
 
 ### Mapa do código
-- `mockups/src/`: `app.js` (estado em `S`: `S.ev` noite atual, `S.prevEv` anterior, `S.places` locais, `S.m` partida), `art.js`, `base.css`, `theme-a.css`, `theme-b.css`, `theme-c.css`, `medal3d.js`, `shelf3d.js` e seus `.bundle.js`, `fonts/`.
-- `mockups/build.py` gera `direcao-a|b|c.html` e `index.html` autônomos (fontes em base64). A direção C = base.css + theme-b.css + theme-c.css + bundles 3D (~1,3 MB).
+- `mockups/src/`: `app.js` (estado em `S`: `S.ev` noite atual, `S.prevEv` anterior, `S.places` locais, `S.m` partida), `art.js`, `base.css`, `theme-b.css`, `theme-c.css`, `medal3d.js`, `shelf3d.js` e seus `.bundle.js`, `fonts/`.
+- `mockups/build.py` gera só `mockups/index.html`, autônomo (fontes em base64) = base.css + theme-b.css + theme-c.css + bundles 3D (~1,3 MB).
 - Funções principais em `app.js`: renderHome/renderHomeEmpty, bindTicket/tearTicket/shakeNo, renderNight, renderConfig/saveCfg/repeatPrev/rememberPlace/suggestHost, endNight, startGame/openDraw/showDraw/openCarry, openVaga/drawLeaver/showLeaver, runSpin/runSpinShelf/seqFor/shelfSample, stage3D, fillShelf.
 - Sempre editar `src/` e remontar; nunca editar os HTMLs gerados.
 

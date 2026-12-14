@@ -30,14 +30,14 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [09-pendencias-e-proximos-passos.md](docs/09-pendencias-e-proximos-passos.md) | O que falta decidir e o que vem a seguir |
 | [10-lista-de-conquistas.md](docs/10-lista-de-conquistas.md) | Lista inicial de 36 conquistas (proposta) |
 | [11-painel-do-admin.md](docs/11-painel-do-admin.md) | Regras configuráveis, admins e aprovação de mudanças |
-| [12-design-system.md](docs/12-design-system.md) | Sistema de design, telas, movimento e som (direção visual em revisão) |
+| [12-design-system.md](docs/12-design-system.md) | Sistema de design, telas, movimento e som (direção visual escolhida: C) |
 | [13-estante-3d.md](docs/13-estante-3d.md) | Estante 3D como segunda forma de ver os jogos e o sorteio (escolha por pessoa) |
 | [14-roleta-ao-vivo.md](docs/14-roleta-ao-vivo.md) | Roleta vista ao vivo por todos os presentes, com filtros |
 | [15-sala-da-noite.md](docs/15-sala-da-noite.md) | Sala da noite: confirmação, abrir e fechar, prazo e lembretes |
 | [16-fila-de-espera.md](docs/16-fila-de-espera.md) | Sorteio de quem joga e fila de espera quando o jogo não comporta todos |
 | [17-continuar-em-nova-sessao.md](docs/17-continuar-em-nova-sessao.md) | Resumo, decisões, pendências e prompt para continuar em outra sessão |
 | [18-login-e-sessao.md](docs/18-login-e-sessao.md) | Login com Google por convite e sessão que continua conectada |
-| [mockups/](mockups/) | Protótipos clicáveis (`direcao-a.html`, `direcao-b.html` e a escolhida `direcao-c.html`). Abrem **sem noite marcada**; `direcao-c.html?demo=noite` carrega uma noite de exemplo, responsivos e independentes. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Capturas em `mockups/capturas/` |
+| [mockups/](mockups/) | Protótipo clicável (`mockups/index.html`, arquivo único, responsivo). Abre **sem noite marcada**; `index.html?demo=noite` carrega uma noite de exemplo. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Ferramentas e testes em `mockups/dev/` |
 
 ## Ordem de leitura sugerida
 

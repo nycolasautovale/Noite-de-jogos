@@ -1,6 +1,6 @@
 # 13. Estante 3D e mesa
 
-**Status:** decidido e integrado ao protótipo da Direção C. A estante é **uma segunda forma de ver**, e cada pessoa escolhe a sua.
+**Status:** decidido e integrado ao protótipo. A estante é **uma segunda forma de ver**, e cada pessoa escolhe a sua.
 
 ## Decisão
 

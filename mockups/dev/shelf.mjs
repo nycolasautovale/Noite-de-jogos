@@ -1,7 +1,7 @@
 import { chromium } from "./_base.mjs"; import http from "http"; import fs from "fs"; import path from "path";
 const root = "/projects/sandbox/noite-de-jogos/mockups", out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0].replace(/^\//, "")); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(d); } }); }).listen(0);
-const port = srv.address().port, url = (q) => `http://127.0.0.1:${port}/direcao-c.html${q.startsWith("?") ? q.replace("?", "?demo=noite&") : "?demo=noite" + q}`;
+const port = srv.address().port, url = (q) => `http://127.0.0.1:${port}/index.html${q.startsWith("?") ? q.replace("?", "?demo=noite&") : "?demo=noite" + q}`;
 const b = await chromium.launch({ args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let SHARED = null;
 const mk = async (q, share) => { const c = share && SHARED ? SHARED : await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); if (share) SHARED = c; const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); await p.goto(url(q)); await p.waitForTimeout(500); return p; };

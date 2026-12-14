@@ -2,7 +2,7 @@ import { chromium } from "./_base.mjs";
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 let falhas = 0; const ok = (c, m) => { console.log(c ? "OK   " : "FALHA", m); if (!c) falhas++; };
-for (const d of ["direcao-c", "direcao-b"]) {
+for (const d of ["index"]) {
   console.log("=====", d);
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(`file:///projects/sandbox/noite-de-jogos/mockups/${d}.html?demo=noite#home`); await p.waitForTimeout(500);

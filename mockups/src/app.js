@@ -1,6 +1,5 @@
-/* Protótipo clicável. Dados de exemplo, sem servidor. A direção vem de window.__THEME ("A", "B" ou "C"). */
+/* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-const TH = window.__THEME, A = TH === "A", C = TH === "C", CAR = TH !== "B";
 try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,13 +16,13 @@ const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 /* ---------- Dados de exemplo ---------- */
 const PPL = {
-  ana: { n: "Ana", l: "A", c: A ? "#7FB4D9" : "#8FB4FF" },
-  bruno: { n: "Bruno", l: "B", c: A ? "#F2B134" : "#FFC72C" },
-  carla: { n: "Carla", l: "C", c: A ? "#9BD36D" : "#6EE0B0" },
-  diego: { n: "Diego", l: "D", c: A ? "#E5706A" : "#FF8FB8" },
-  eva: { n: "Eva", l: "E", c: A ? "#C79BF0" : "#FF5238" },
-  fabio: { n: "Fábio", l: "F", c: A ? "#6FD6C8" : "#B9A4FF" },
-  gabi: { n: "Gabi", l: "G", c: A ? "#F08FAE" : "#9FE870" },
+  ana: { n: "Ana", l: "A", c: "#8FB4FF" },
+  bruno: { n: "Bruno", l: "B", c: "#FFC72C" },
+  carla: { n: "Carla", l: "C", c: "#6EE0B0" },
+  diego: { n: "Diego", l: "D", c: "#FF8FB8" },
+  eva: { n: "Eva", l: "E", c: "#FF5238" },
+  fabio: { n: "Fábio", l: "F", c: "#B9A4FF" },
+  gabi: { n: "Gabi", l: "G", c: "#9FE870" },
 };
 const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${PPL[id].c};font-size:${Math.round(s * 0.46)}px">${PPL[id].l}</span>`;
 /* presença: pend = sem resposta, vai = confirmou, nao = não vai */
@@ -132,7 +131,7 @@ const ACH = [
 ];
 const RARN = { common: "Comum", rare: "Rara", epic: "Épica", legend: "Lendária" };
 const ach = (id) => ACH.find((a) => a.id === id);
-const M = (a, size, locked = false, rot = 0) => A ? medal(a.ic, a.r, size, locked) : sticker(a.ic, a.r, size, locked, rot);
+const M = (a, size, locked = false, rot = 0) => sticker(a.ic, a.r, size, locked, rot);
 
 const ICO = {
   home: '<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
@@ -145,7 +144,6 @@ const ICO = {
 };
 const TABS = [["home", "Início"], ["games", "Jogos"], ["night", "Noite"], ["rank", "Placar"], ["profile", "Perfil"]];
 const VIEWS = ["home", "games", "night", "spin", "rank", "profile", "config"];
-const DEF_ACCENT = A ? "#F2B134" : "#FFC72C";
 const app = $("#app");
 
 app.innerHTML = `
@@ -160,7 +158,6 @@ app.innerHTML = `
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
   <div class="toast" id="toast" role="status"></div>`;
 
-const setAccent = (c) => app.style.setProperty("--accent", c || DEF_ACCENT);
 let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
 
@@ -174,7 +171,6 @@ function go(tab) {
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
   const navTab = tab === "spin" ? "night" : tab === "config" ? "home" : tab;
   $$("#nav button").forEach((b) => { const on = b.dataset.go === navTab; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
-  if (A) setAccent(tab === "profile" ? "#3DD6C0" : DEF_ACCENT);
   RENDER[tab]();
   $("#v-" + tab).scrollTop = 0;
   history.replaceState(null, "", "#" + tab);
@@ -209,7 +205,7 @@ function homeTail() {
 }
 function renderHomeEmpty() {
   $("#v-home").innerHTML = `
-    <header class="hdr"><div><p class="hello">${A ? "Boa noite, Bruno" : "Olá,<br>Bruno"}</p><p class="sub">${gsub()}</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", A ? 44 : 48)}</button></header>
+    <header class="hdr"><div><p class="hello">Olá,<br>Bruno</p><p class="sub">${gsub()}</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", 48)}</button></header>
     ${emptyNight("home")}
     ${homeTail()}`;
 }
@@ -222,31 +218,26 @@ function renderHome() {
   const when = `<div class="when"><div class="bignum">${ed.getDate()}</div><div><b>${WDS[ed.getDay()]}</b><span>${MO[ed.getMonth()]}, ${hT(e.time)}</span></div></div><p class="where"><b>${e.place}</b>${e.address ? ", " + e.address : ""}</p>${e.notes ? `<p class="aviso"><b>Aviso:</b> ${e.notes}</p>` : ""}`;
   const top = RANK.mes.slice(0, 3).map(([id, pt, d], i) => rankRow(id, pt, d, i)).join("");
   let card;
-  if (A) {
-    const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
-    card = canc ? `<article class="next card">${when}<p class="cancel">Noite cancelada. O grupo foi avisado.</p><div class="row2"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-act="another">Marcar outra noite</button></div></article>` : `<article class="next card">${when}<div class="who">${who}</div><div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div><button class="chip sm editev" data-go="config">Editar detalhes da noite</button></article>`;
-  } else {
-    const torn = mine === "vai", fx = S.fx; S.fx = null;
-    const stamp = canc ? `<div class="stamp no">CANCELADA</div>` : torn ? `<div class="stamp ok">VOU</div>` : mine === "nao" ? `<div class="stamp no">NÃO VOU</div>` : "";
-    const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
-    card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" || canc ? "dim" : ""} ${canc ? "torn canc" : ""}" id="tkt">
-      <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
-      ${torn || canc ? "" : (() => { const piece = `<div class="perf2"></div><div class="stub2"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
-        return `<div class="stubwrap ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><div class="sp ghost" aria-hidden="true">${piece}</div><div class="spall">${Array.from({ length: 18 }, () => `<div class="sp s" aria-hidden="true">${piece}</div>`).join("")}<div class="sp r" aria-hidden="true">${piece}</div></div><i class="notch nl"></i><i class="notch nr"></i><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>`; })()}
-    </article>
-    ${canc ? `<p class="tkn" style="color:#fff;font-weight:800">Noite cancelada. O grupo foi avisado.</p><div class="row2 tka"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-act="another">Marcar outra noite</button></div>`
-      : `<div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
-    ${torn ? `<p class="tkn">Presença confirmada ${S.m.bruno.conf}.</p>` : ""}
-    <div class="editrow"><button class="chip sm" data-go="config">Editar detalhes da noite</button>${e.updated ? `<span>Atualizado ${e.updated}</span>` : ""}</div>`}`;
-  }
+  const torn = mine === "vai", fx = S.fx; S.fx = null;
+  const stamp = canc ? `<div class="stamp no">CANCELADA</div>` : torn ? `<div class="stamp ok">VOU</div>` : mine === "nao" ? `<div class="stamp no">NÃO VOU</div>` : "";
+  const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
+  card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" || canc ? "dim" : ""} ${canc ? "torn canc" : ""}" id="tkt">
+    <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
+    ${torn || canc ? "" : (() => { const piece = `<div class="perf2"></div><div class="stub2"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+      return `<div class="stubwrap ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><div class="sp ghost" aria-hidden="true">${piece}</div><div class="spall">${Array.from({ length: 18 }, () => `<div class="sp s" aria-hidden="true">${piece}</div>`).join("")}<div class="sp r" aria-hidden="true">${piece}</div></div><i class="notch nl"></i><i class="notch nr"></i><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>`; })()}
+  </article>
+  ${canc ? `<p class="tkn" style="color:#fff;font-weight:800">Noite cancelada. O grupo foi avisado.</p><div class="row2 tka"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-act="another">Marcar outra noite</button></div>`
+    : `<div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
+  ${torn ? `<p class="tkn">Presença confirmada ${S.m.bruno.conf}.</p>` : ""}
+  <div class="editrow"><button class="chip sm" data-go="config">Editar detalhes da noite</button>${e.updated ? `<span>Atualizado ${e.updated}</span>` : ""}</div>`}`;
   $("#v-home").innerHTML = `
-    <header class="hdr"><div>${A ? `<p class="hello">Boa noite, Bruno</p>` : `<p class="hello">${EV().cancelled ? "Noite<br>cancelada" : WDS[evDate().getDay()] + "<br>tem jogo"}</p>`}<p class="sub">${gsub()}</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", A ? 44 : 48)}</button></header>
+    <header class="hdr"><div><p class="hello">${EV().cancelled ? "Noite<br>cancelada" : WDS[evDate().getDay()] + "<br>tem jogo"}</p><p class="sub">${gsub()}</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", 48)}</button></header>
     ${card}
     <div class="sec-h"><h2>Placar de dezembro</h2><button data-go="rank">Ver tudo</button></div>
     <div class="list">${top}</div>
     <div class="sec-h"><h2>Agora há pouco</h2></div>
     <button class="feed card" data-act="medal" data-id="emalta"><span style="flex:none;display:flex">${M(ach("emalta"), 44)}</span><div><b>Ana desbloqueou Em Alta</b><span class="s">há 12 minutos, 3 vitórias seguidas no UNO</span></div></button>`;
-  if (!A) bindTicket();
+  bindTicket();
 }
 /* rasgar o ticket: arrastar a tesoura pelo picote (ou tocar nela) */
 let tearing = false;
@@ -520,13 +511,13 @@ function openFilters() {
 function renderSpin() {
   const mesa = present();
   $("#v-spin").innerHTML = `
-    <header class="hdr"><div><p class="hello">${A ? "Sortear jogo" : "A roleta<br>decide"}</p><p class="sub"><button class="back" data-go="night">Voltar à sala da noite</button></p></div></header>
-    ${CAR && HAS3D() ? `<div class="seg two" role="group" aria-label="Como ver o sorteio"><button class="${S.vw.spin === "carrossel" ? "on" : ""}" data-act="vws" data-id="carrossel" aria-pressed="${S.vw.spin === "carrossel"}">Carrossel</button><button class="${S.vw.spin === "estante" ? "on" : ""}" data-act="vws" data-id="estante" aria-pressed="${S.vw.spin === "estante"}">Estante</button></div>` : ""}
+    <header class="hdr"><div><p class="hello">A roleta<br>decide</p><p class="sub"><button class="back" data-go="night">Voltar à sala da noite</button></p></div></header>
+    ${HAS3D() ? `<div class="seg two" role="group" aria-label="Como ver o sorteio"><button class="${S.vw.spin === "carrossel" ? "on" : ""}" data-act="vws" data-id="carrossel" aria-pressed="${S.vw.spin === "carrossel"}">Carrossel</button><button class="${S.vw.spin === "estante" ? "on" : ""}" data-act="vws" data-id="estante" aria-pressed="${S.vw.spin === "estante"}">Estante</button></div>` : ""}
     <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>Filtros</button></div><p class="fsum" id="fsum"></p></div>
-    ${CAR ? `<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas que vão</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>` : ""}
+    ${`<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas que vão</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>`}
     <div id="sp"></div>
     <button class="btn pri" id="spinBtn" data-act="spin">Girar</button>
-    ${CAR ? `<p class="hint" style="text-align:center">Protótipo: abra esta página em duas abas e gire em uma delas para ver as duas sincronizadas.</p>` : ""}
+    ${`<p class="hint" style="text-align:center">Protótipo: abra esta página em duas abas e gire em uma delas para ver as duas sincronizadas.</p>`}
     <div class="card res" id="res"></div>`;
   $("#fsum").textContent = filterSummary();
   $("#pn").textContent = pool().length;
@@ -539,23 +530,11 @@ function drawSpinner() {
   $("#res").classList.remove("on"); $("#spinBtn").textContent = "Girar";
   if (!P.length) { box.innerHTML = `<p class="empty">Nenhum jogo passa nesses filtros. Abra os filtros e tire alguma restrição.</p>`; return; }
   if (P.length === 1) { box.innerHTML = `<p class="empty">Só um jogo passa nesses filtros: ${P[0].n}. Abra os filtros para sortear entre mais jogos.</p>`; return; }
-  if (CAR && S.vw.spin === "estante" && HAS3D()) { drawShelfSpin(P); }
-  else if (CAR) {
+  if (S.vw.spin === "estante" && HAS3D()) { drawShelfSpin(P); }
+  else {
     killSpinShelf();
     const seq = seqFor(P, 7, P[0]);
     box.innerHTML = carouselHTML(seq); centerStrip(Math.min(2, seq.length - 1));
-  } else {
-    const n = P.length, step = 360 / n, cols = ["#FF5238", "#FFC72C", "#6EE0B0", "#FFFFFF"], c = 170, R = 138;
-    const pt = (a, r) => [c + r * Math.sin(a * Math.PI / 180), c - r * Math.cos(a * Math.PI / 180)];
-    let seg = "", txt = "";
-    P.forEach((g, i) => {
-      const a0 = i * step, a1 = (i + 1) * step, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), mid = (a0 + a1) / 2;
-      seg += `<path d="M${c} ${c} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${cols[i === n - 1 && i % 4 === 0 && n > 1 ? 2 : i % 4]}" stroke="#12131F" stroke-width="3"/>`;
-      txt += `<text transform="translate(${c} ${c}) rotate(${mid - 90})" x="40" y="6" font-family="Figtree" font-weight="800" font-size="${g.n.length > 9 ? 12 : n > 6 ? 15 : 17}" fill="#12131F">${g.n}</text>`;
-    });
-    let lights = ""; for (let i = 0; i < 24; i++) { const [x, y] = pt(i * 15, R + 17); lights += `<circle cx="${x}" cy="${y}" r="5" fill="${i % 2 ? "#fff" : "#FFC72C"}" stroke="#12131F" stroke-width="2"/>`; }
-    S.rot = 0; S.wp = P;
-    box.innerHTML = `<div class="wheelbox"><svg viewBox="0 0 340 340" aria-label="Roda de jogos"><circle cx="${c}" cy="${c}" r="${R + 26}" fill="#12131F" transform="translate(5 6)"/><circle cx="${c}" cy="${c}" r="${R + 26}" fill="#fff" stroke="#12131F" stroke-width="3"/><g id="wg" style="transform-origin:${c}px ${c}px">${seg}${txt}</g>${lights}<circle cx="${c}" cy="${c}" r="28" fill="#12131F"/><circle cx="${c}" cy="${c}" r="23" fill="#FF5238" stroke="#fff" stroke-width="3"/><circle cx="${c}" cy="${c}" r="7" fill="#fff"/></svg><svg class="ptr" viewBox="0 0 40 46"><path d="M20 44 L5 8 Q20 -4 35 8 Z" fill="#FF5238" stroke="#12131F" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="14" r="4" fill="#fff" stroke="#12131F" stroke-width="2"/></svg></div>`;
   }
 }
 function centerStrip(idx) {
@@ -578,12 +557,11 @@ function carouselHTML(seq) {
   return `<div class="stageSpin"><div class="carousel" id="car"><div class="ticks">${Array.from({ length: 31 }, (_, i) => `<i class="${i === 15 ? "c" : ""}"></i>`).join("")}</div><div class="strip" id="strip">${seq.map((g) => `<div class="it" data-id="${g.id}">${g.cv()}</div>`).join("")}</div></div></div>`;
 }
 let bc = null;
-try { if ("BroadcastChannel" in window) { bc = new BroadcastChannel("noite-de-jogos"); bc.onmessage = (e) => { const d = e.data; if (!d) return; if (d.t === "spin" && CAR && !S.spinning && S.ev) runSpin(d, false); else if (d.t === "draw") showDraw(d, false); else if (d.t === "leaver") showLeaver(d, false); }; } } catch (e) { bc = null; }
+try { if ("BroadcastChannel" in window) { bc = new BroadcastChannel("noite-de-jogos"); bc.onmessage = (e) => { const d = e.data; if (!d) return; if (d.t === "spin" && !S.spinning && S.ev) runSpin(d, false); else if (d.t === "draw") showDraw(d, false); else if (d.t === "leaver") showLeaver(d, false); }; } } catch (e) { bc = null; }
 
 function spin() {
   if (S.spinning) return;
   const P = pool(); if (P.length < 2) return;
-  if (!CAR) return spinWheel(P);
   const win = P[Math.floor(Math.random() * P.length)];
   const ev = { t: "spin", pool: P.map((g) => g.id), win: win.id, seed: Math.floor(Math.random() * 1e9), start: Date.now() + 500, dur: reduce ? 500 : 4600 };
   try { bc && bc.postMessage(ev); } catch (e) {}
@@ -624,7 +602,7 @@ function runSpinShelf(ev, mine) {
   setTimeout(() => { if (!shS) return finishSpin(win); shS.highlight(prev, false); shS.clearGlow(); setTimeout(() => { if (shS) shS.showOnTable(win.id); finishSpin(win); }, reduce ? 50 : 300); }, Math.max(0, ev.start + ev.dur - Date.now()) + (reduce ? 0 : 650));
 }
 function runSpin(ev, mine) {
-  if (CAR && S.vw.spin === "estante" && HAS3D()) return runSpinShelf(ev, mine);
+  if (S.vw.spin === "estante" && HAS3D()) return runSpinShelf(ev, mine);
   const P = ev.pool.map((id) => GAMES.find((g) => g.id === id)), win = GAMES.find((g) => g.id === ev.win);
   if (S.tab !== "spin") go("spin");
   S.spinning = true; $("#spinBtn").disabled = true; $("#res").classList.remove("on"); vib(15);
@@ -649,28 +627,12 @@ function runSpin(ev, mine) {
   requestAnimationFrame(tick);
   an.onfinish = () => { st.style.transform = `translateX(${x1}px)`; an.cancel(); finishSpin(win); };
 }
-function spinWheel(P) {
-  S.spinning = true; $("#spinBtn").disabled = true; $("#res").classList.remove("on"); vib(15);
-  const dur = reduce ? 500 : 5000, g = $("#wg"), n = P.length, step = 360 / n, t = Math.floor(Math.random() * n), win = S.wp[t];
-  const final = Math.ceil(S.rot / 360) * 360 + 360 * 6 - (t * step + step / 2) + (Math.random() - .5) * step * .5;
-  const an = g.animate([{ transform: `rotate(${S.rot}deg)` }, { transform: `rotate(${final}deg)` }], { duration: dur, easing: "cubic-bezier(.12,.6,.1,1)", fill: "forwards" });
-  let last = -1;
-  const tick = () => {
-    const m = new DOMMatrix(getComputedStyle(g).transform), ang = ((Math.atan2(m.m12, m.m11) * 180) / Math.PI + 360) % 360, idx = Math.floor((((360 - ang) % 360)) / step);
-    if (idx !== last) { last = idx; vib(6); }
-    if (S.spinning) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-  S.rot = final;
-  an.onfinish = () => { g.style.transform = `rotate(${final}deg)`; an.cancel(); finishSpin(win); };
-}
 function finishSpin(g) {
   S.spinning = false; S.winner = g; vib([30, 40, 60]);
-  if (A) setAccent(g.col);
   $("#spinBtn").disabled = false; $("#spinBtn").textContent = "Girar de novo";
   const r = $("#res");
   r.innerHTML = `<div class="r1"><div class="cover">${g.cv()}</div><div><h3 class="title">${g.n}</h3><p>${g.sub}</p></div></div>
-    ${A ? `<div class="kv"><div><b>${g.min === g.max ? g.min : g.min + " a " + g.max}</b><span>jogadores</span></div><div><b>${g.dur} min</b><span>duração</span></div><div><b>${LV[levelOf(g)]}</b><span>dificuldade</span></div></div>` : `<div class="chips k"><span>${g.min} a ${g.max} jogadores</span><span>${g.dur} min</span><span>${LV[levelOf(g)]}</span></div>`}
+    ${`<div class="chips k"><span>${g.min} a ${g.max} jogadores</span><span>${g.dur} min</span><span>${LV[levelOf(g)]}</span></div>`}
     <p class="muted" style="font-size:13px;margin:12px 2px 14px;opacity:.85">Dono: ${g.dono}, ${ownerHere(g) ? "vai" : "não vai"}.${present().length > g.max ? ` Cabem ${g.max} e vocês são ${present().length}: quem não jogar primeiro entra na fila.` : ""}</p>
     <div class="row2"><button class="btn pri" data-act="play" data-id="${g.id}">Jogar este</button><button class="btn sec" data-act="spin">Sortear outro</button></div>`;
   r.classList.add("on");
@@ -685,7 +647,6 @@ function startGame(id) {
   if (!S.open) return toast("Abra a sala da noite para iniciar um jogo");
   if (P.length < g.min) return toast(`${g.n} precisa de ${g.min} pessoas e só ${P.length} confirmaram`);
   closeSheet(); S.game = g; S.partida = 1; S.wins = {}; S.hist = []; S.sel = null;
-  if (A) setAccent(g.col);
   if (P.length <= g.max) { S.carry = null; return beginPlay(P, []); }
   if (S.carry) return openCarry();
   openDraw();
@@ -875,11 +836,11 @@ function roll() {
 /* ---------- Ranking ---------- */
 function renderRank() {
   const L = RANK[S.rank], seg = (k, l) => `<button class="${S.rank === k ? "on" : ""}" data-act="rk" data-id="${k}" aria-pressed="${S.rank === k}">${l}</button>`;
-  const pod = !A ? (() => {
+  const pod = (() => {
     const [a, b, c] = L, h = [104, 136, 92], o = [b, a, c], col = ["var(--mint)", "var(--sun)", "var(--tomato)"], n = ["2", "1", "3"];
     return `<div class="podium">${o.map(([id, pt], i) => `<div class="c">${av(id, i === 1 ? 52 : 44)}<div class="bar" style="background:${col[i]};height:${h[i]}px;${i === 2 ? "color:#fff" : ""}">${n[i]}<small>${pt} pts</small></div><span class="nmx">${PPL[id].n}</span></div>`).join("")}</div>`;
-  })() : "";
-  const rows = (A ? L : L.slice(3)).map(([id, pt, d], i) => rankRow(id, pt, d, A ? i : i + 3)).join("");
+  })();
+  const rows = L.slice(3).map(([id, pt, d], i) => rankRow(id, pt, d, i + 3)).join("");
   $("#v-rank").innerHTML = `
     <header class="hdr"><div><p class="hello">Placar</p><p class="sub">${S.rank === "noite" ? "Noite de 12/12" : S.rank === "mes" ? "Dezembro de 2026" : "Temporada 2026"}</p></div></header>
     <div class="seg" role="group" aria-label="Período">${seg("noite", "Noite")}${seg("mes", "Mês")}${seg("ano", "Ano")}</div>
@@ -891,8 +852,8 @@ function renderRank() {
 function renderProfile() {
   const slots = ["ano", "trinca", "fogo", "dez"].map((id) => `<button class="slot" data-act="medal" data-id="${id}" aria-label="${ach(id).n}">${M(ach(id), 100)}</button>`).join("");
   $("#v-profile").innerHTML = `
-    <div class="me"><div class="avwrap"><span class="av big" style="background:${A ? "#3DD6C0" : "#FFC72C"}">B</span><span class="lvl">12</span></div>
-      <div><h1 class="title t-l ${A ? "" : "sh"}" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
+    <div class="me"><div class="avwrap"><span class="av big" style="background:${"#FFC72C"}">B</span><span class="lvl">12</span></div>
+      <div><h1 class="title t-l sh" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
     <p class="muted" style="font-size:14px;margin:6px 2px 0">@brunodados</p>
     <div class="xp"><div class="bar"><i></i></div><small><span>2.840 de 3.500 XP</span><span>Nível 13 em 660 XP</span></small></div>
     <div class="stats"><div><b>84</b><span>partidas</span></div><div><b>31</b><span>vitórias</span></div><div><b>37%</b><span>aproveitamento</span></div></div>
@@ -900,14 +861,13 @@ function renderProfile() {
     <div class="slots">${slots}</div>
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
-    ${C ? `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}
+    ${`<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
     <div class="card cfgcard"><label class="fld"><span>Aparece no início, ao lado da temporada</span><input id="gnome" type="text" maxlength="30" value="${gname().replace(/"/g, "&quot;")}" placeholder="${GN_PAD}" autocomplete="off"></label><button class="btn sec" data-act="gsave">Salvar nome</button><p class="note" style="margin:8px 0 0">No app real, só os admins editam.</p></div>
     ${(sessao() || CONTAS[0]).id === "bruno" ? convCard() : ""}
     <div class="sec-h"><h2>Conta</h2></div>
     <div class="card cfgcard"><div class="lg-conta static"><span class="lg-av">${(sessao() || CONTAS[0]).nome[0]}</span><span><b>${(sessao() || CONTAS[0]).nome}</b><small>${(sessao() || CONTAS[0]).email}</small></span></div><p class="note" style="margin:10px 0 12px">Conectado com Google. Você continua conectado neste aparelho até sair.</p><button class="btn sec" data-act="lgsair">Sair da conta</button></div>
-    <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>
-    <p class="hist" style="text-align:center"><a class="pro" style="color:var(--tx2)" href="index.html">Ver as outras direções</a></p>`;
+    <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>`;
 }
 function allAch() {
   openSheet(`<h3 class="title t-m" style="margin-bottom:12px">Conquistas</h3><div class="agrid">${ACH.map((a) => `<button class="acell ${a.own ? "" : "lock"}" data-act="medal" data-id="${a.id}">${M(a, 64, !a.own)}<span>${a.n}</span><small>${a.own ? RARN[a.r] : a.prog ? a.prog[0] + " de " + a.prog[1] : RARN[a.r]}</small></button>`).join("")}</div>`);
@@ -932,8 +892,8 @@ function stage3D(el, a, size, locked) {
   const fallback = () => { el.className = "tilt"; el.style.height = ""; el.innerHTML = `<div class="in">${M(a, size, locked)}<div class="glare"></div></div>`; bindTilt(el); };
   if (locked || !window.Medal3D) return fallback();
   el.style.height = size + "px";
-  const svg = A ? medal(a.ic, a.r, 1024) : sticker(a.ic, a.r, 1024, false, 0);
-  m3 = window.Medal3D.mount(el, { svg, shape: A ? "hex" : SHAPE[a.r], rarity: a.r, style: A ? "metal" : "sticker", size });
+  const svg = sticker(a.ic, a.r, 1024, false, 0);
+  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size });
   if (!m3) fallback();
 }
 function bindTilt(el) {
@@ -949,23 +909,23 @@ function bindTilt(el) {
 /* ---------- Desbloqueio ---------- */
 function showUnlock(id) {
   const a = ach(id);
-  const confetti = !A ? (() => {
+  const confetti = (() => {
     const c = ["#FFC72C", "#6EE0B0", "#fff", "#FF5238", "#FF8FB8", "#8FB4FF"]; let s0 = 11; const r = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647); let h = "";
     const shape = (z, col, t) => t === 0 ? `width:${z}px;height:${z * .5}px;background:${col};border-radius:2px` : t === 1 ? `width:${z * .8}px;height:${z * .8}px;background:${col};border-radius:50%` : `width:${z * .7}px;height:${z * .7}px;background:${col};clip-path:polygon(50% 0,100% 100%,0 100%)`;
     for (let i = 0; i < 28; i++) { const ang = (i / 28) * Math.PI * 2 + r() * .3, d = 110 + r() * 150, z = 9 + r() * 10, col = c[Math.floor(r() * c.length)];
       h += `<i class="bu" style="${shape(z, col, i % 3)};--bx:${Math.cos(ang) * d}px;--by:${Math.sin(ang) * d - 30}px;--rot:${Math.round(r() * 720)}deg"></i>`; }
     for (let i = 0; i < 44; i++) { const z = 8 + r() * 10, col = c[Math.floor(r() * c.length)];
       h += `<i class="fa" style="${shape(z, col, i % 3)};left:${(r() * 100).toFixed(1)}%;--dx:${Math.round((r() - .5) * 90)}px;--rot:${Math.round(360 + r() * 700)}deg;animation-duration:${(3.4 + r() * 3).toFixed(2)}s;animation-delay:-${(r() * 6).toFixed(2)}s"></i>`; }
-    return `<div class="conf" aria-hidden="true">${h}</div>`; })() : "";
+    return `<div class="conf" aria-hidden="true">${h}</div>`; })();
   const big = a.r === "legend" ? 250 : 210;
   const info = `<p class="small">Conquista desbloqueada</p><h2 class="title">${a.n}</h2><p>${a.d}</p>
     <div class="meta"><span class="gem"></span><span><b>${RARN[a.r]}.</b> ${a.pct}</span></div>
     <div class="appr">${a.by.length ? `<span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span>Aprovada por ${list(a.by.map((p) => PPL[p].n))}</span>` : `<span>Concedida automaticamente pelo sistema.</span>`}</div>`;
   $("#unlock").innerHTML = `<div class="rays"></div>${confetti}
     <div class="scroll"><div id="ut" class="m3dwrap"></div>
-    ${A ? info : `<div class="card">${info}</div>`}<p class="hint">Arraste a medalha para girar.</p></div>
+    <div class="card">${info}</div><p class="hint">Arraste a medalha para girar.</p></div>
     <div class="foot"><button class="btn pri" data-act="uprof">Ver no perfil</button><button class="btn sec" data-act="ushare">Compartilhar</button></div>`;
-  $("#toast").classList.remove("on"); if (A) setAccent(); layer("unlock", true); stage3D($("#ut"), a, big, false); vib(a.r === "legend" ? [60, 40, 60, 40, 120] : [40, 30, 40]);
+  $("#toast").classList.remove("on"); layer("unlock", true); stage3D($("#ut"), a, big, false); vib(a.r === "legend" ? [60, 40, 60, 40, 120] : [40, 30, 40]);
 }
 
 /* ---------- Folha e eventos ---------- */
@@ -988,9 +948,9 @@ app.addEventListener("click", (e) => {
   if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
   const id = t.dataset.id, F = S.F;
   switch (t.dataset.act) {
-    case "rsvp": { if (S.tab === "home" && !A) { const t = $("#tkH"); t && t.click(); break; } const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
-    case "rsvpno": if (S.tab === "home" && !A) shakeNo(); else { setMine("nao"); rerender(); } break;
-    case "undo": if (S.tab === "home" && !A) S.fx = "stubin"; setMine("pend"); rerender(); break;
+    case "rsvp": { if (S.tab === "home") { const t = $("#tkH"); t && t.click(); break; } const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
+    case "rsvpno": if (S.tab === "home") shakeNo(); else { setMine("nao"); rerender(); } break;
+    case "undo": if (S.tab === "home") S.fx = "stubin"; setMine("pend"); rerender(); break;
     case "room": if (EV().cancelled) break; S.open = !S.open; if (!S.open) S.carry = null; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
     case "member": { const m = S.m[id]; openSheet(`<h3 class="title t-m" style="margin-bottom:6px">${PPL[id].n}</h3><p class="muted" style="font-size:14px;margin-bottom:12px">${stText(id)}. Como admin, você pode alterar a resposta dela.</p><div class="cmd1"><button class="btn pri" data-act="mset" data-id="${id}|vai">Marcar que vai</button><button class="btn sec" data-act="mset" data-id="${id}|nao">Marcar que não vai</button><button class="btn sec" data-act="mset" data-id="${id}|pend">Voltar para sem resposta</button></div>`); break; }
     case "mset": { const [pid, st] = id.split("|"); setStatus(pid, st); closeSheet(); rerender(); toast(`${PPL[pid].n}: ${{ vai: "vai", nao: "não vai", pend: "sem resposta" }[st]}`); break; }

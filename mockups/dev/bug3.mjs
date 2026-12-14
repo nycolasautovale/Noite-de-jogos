@@ -4,7 +4,7 @@ const b = await chromium.launch({ args: ["--no-sandbox"] });
 let falhas = 0; const ok = (c, m) => { console.log(c ? "OK   " : "FALHA", m); if (!c) falhas++; };
 for (const [nome, o] of [["desktop", { viewport: { width: 1440, height: 900 } }], ["celular", { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }]]) {
   const p = await (await b.newContext(o)).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/direcao-c.html?demo=noite#home"); await p.waitForTimeout(500);
+  await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/index.html?demo=noite#home"); await p.waitForTimeout(500);
   const geo = () => p.evaluate(() => { const h = document.querySelector("#tkH"), r = h.getBoundingClientRect(), pr = document.querySelector("#tkStub").getBoundingClientRect(); return { left: Math.round(r.left - pr.left), w: Math.round(r.width) }; });
   const rest = await geo(); const bb = await (await p.$("#tkH")).boundingBox();
   await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(600);

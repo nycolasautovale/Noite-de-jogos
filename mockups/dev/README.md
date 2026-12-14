@@ -8,11 +8,11 @@ Não fazem parte do app final. Servem para recompilar o 3D e rodar os testes no 
     npm run chromium      # baixa o Chromium para ./pw
 
 ## Recompilar
-    npm run bundles       # recompila medalha e estante 3D e remonta os HTMLs
-    npm run build         # só remonta os HTMLs (python3 ../build.py)
+    npm run bundles       # recompila medalha e estante 3D e remonta o HTML
+    npm run build         # só remonta o HTML (python3 ../build.py)
 
 ## Testes
-Cada `.mjs` é um roteiro Playwright (vazio, cfg, locais, tkt, rasgo, bug3, flow3, flow4, carry, shelf, many, rt, 3d2, cores).
+Cada `.mjs` é um roteiro Playwright (login, convite, convite2, grupo, vazio, cfg, locais, tkt, rasgo, bug3, flow4, carry, shelf, many, rt, 3d2, cores).
 
     PLAYWRIGHT_BROWSERS_PATH=./pw node vazio.mjs
 
