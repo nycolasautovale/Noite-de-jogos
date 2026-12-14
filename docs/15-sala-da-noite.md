@@ -16,6 +16,17 @@ Confirmar presença antes só mudava um botão. A sala da noite é onde se vê *
 
 **Não existe marcação de chegada.** Quem confirmou que vai já entra no sorteio e nas partidas. Se alguém confirmar e faltar, o anfitrião ou um admin muda a resposta dela para "não vai".
 
+## Confirmar presença: o ticket que rasga
+
+Na tela inicial, a próxima noite é um **ticket** com picote. É assim que a pessoa responde:
+
+- **Vou:** arrastar a tesoura pelo picote. A linha vai sendo cortada e o canhoto levanta. Soltar antes de 80% do caminho devolve a tesoura ao início. Ao rasgar por inteiro, o canhoto cai girando, a borda do ticket fica serrilhada, um carimbo "VOU" bate no ticket, saem pedaços de papel e o aparelho vibra. Tocar na tesoura rasga sozinho, para quem não quiser arrastar (também funciona por teclado).
+- **Não vou:** o botão "Não vou" faz o ticket tremer e recebe um carimbo vermelho "NÃO VOU".
+- **Desfazer:** o canhoto volta ao lugar com uma animação, e o ticket fica intacto de novo.
+- **Mudar de ideia:** quem respondeu "não vou" vê o ticket esmaecido, com a tesoura "Mudar de ideia" para rasgar e confirmar.
+
+O ticket vale para as direções B e C. A direção A mantém o cartão com botões. O ticket respeita "reduzir movimento": a animação fica curta e sem pedaços de papel.
+
 ## Abrir e fechar a sala
 
 - A sala começa **fechada**. O **anfitrião ou um admin** abre quando a noite começar e fecha ao terminar.
