@@ -227,3 +227,31 @@ input{font:inherit;color:inherit}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),980px) rotate(var(--rot))}}
 @keyframes burst{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1) rotate(var(--rot));opacity:0}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
+
+/* sala da noite */
+.kv4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kv4 div{border-radius:calc(var(--r) - 6px);padding:10px 4px;text-align:center;background:var(--kv-bg);color:var(--card-tx);border:var(--kv-bd)}
+.kv4 b{display:block;font:var(--num-f);font-size:30px;line-height:1}
+.kv4 span{font-size:11.5px;opacity:.8}
+.mine{padding:14px 16px}
+.mine h3{font:var(--h2);font-size:16px;margin-bottom:6px;text-shadow:none}
+.mrow{min-height:64px;padding:8px 12px}
+.mrow .mi{flex:1;min-width:0}
+.mrow .mi b{display:block;font-size:15.5px}
+.mrow .mi span{display:block;font-size:12.5px;opacity:.75;margin-top:1px}
+.host{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:5px;background:var(--tag-bg);color:var(--tag-tx);margin-left:4px;vertical-align:1px}
+.pill{font:800 12px var(--body);padding:4px 10px;border-radius:99px;white-space:nowrap;border:var(--pill-bd,0)}
+.pill.mesa{background:#58C98B;color:#06241a}
+.pill.vai{background:#FFC72C;color:#2a2000}
+.pill.pend{background:transparent;color:inherit;border:1.5px dashed currentColor;opacity:.85}
+.pill.nao{background:#E5706A;color:#2a0b09}
+.chip.sm{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap}
+.cmd1{display:grid;gap:10px}
+/* roleta: filtros */
+.pool .pl1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pool .pl1 p{margin:0;opacity:1;font-size:15px}
+.pool .pl1 .chip{flex:none}
+.fsum{margin:10px 0 0!important;font-size:13.5px;opacity:.85}
+.back{font-size:13.5px;color:var(--tx2);text-decoration:underline;text-underline-offset:3px;min-height:28px}
+.fgroup{margin:16px 0}
+.fgroup h4{font:var(--h2);font-size:15px;margin-bottom:8px;text-shadow:none}

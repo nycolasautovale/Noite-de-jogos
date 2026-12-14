@@ -6,8 +6,8 @@
 2. **Convite ao grupo e papéis:** admin e membro.
 3. **Catálogo de jogos:** nome, tipo (tabuleiro, celular, trend, cartas, festa), mínimo e máximo de jogadores, duração, complexidade, dono, capa, link. Cadastro manual.
 4. **Regras por jogo:** texto em Markdown, resumo rápido e links (PDF, vídeo).
-5. **Encontros e presença:** criar a noite (data, local, anfitrião), confirmar presença, marcar quem chegou.
-6. **Roleta de jogos:** sorteio animado. Filtra pelos presentes, número de jogadores, duração e tipo. Exclui jogos já jogados na noite. Avisa se o dono do jogo não está.
+5. **Encontros e sala da noite:** criar a noite (data, local, anfitrião), confirmar presença com data e hora, marcar quem chegou, ver quem está na mesa (ver `15`).
+6. **Roleta de jogos:** sorteio animado, visto ao vivo por todos na mesa. Filtros por número de pessoas, tempo, dificuldade, tipo e dono presente (ver `14`). Exclui jogos já jogados na noite.
 7. **Dados interativos:** d4, d6, d8, d10, d12, d20 e d100, vários ao mesmo tempo, com animação. Vibração e "sacudir para rolar" onde o aparelho permitir.
 8. **Jogo da noite e partidas:** iniciar um jogo, registrar cada partida, jogar de novo, encerrar, confirmação dos participantes e ranking da noite, mensal e anual. Detalhes em `03`.
 9. **Modo offline básico:** ler regras e rolar dados sem internet.

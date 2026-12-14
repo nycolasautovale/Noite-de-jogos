@@ -1,4 +1,4 @@
-/* Protótipo clicável. Dados de exemplo, sem servidor. A direção vem de window.__THEME ("A" ou "B"). */
+/* Protótipo clicável. Dados de exemplo, sem servidor. A direção vem de window.__THEME ("A", "B" ou "C"). */
 (() => {
 const TH = window.__THEME, A = TH === "A", C = TH === "C", CAR = TH !== "B";
 try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "feltro"; } catch (e) {}
@@ -7,6 +7,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hm = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + "h" + String(d.getMinutes()).padStart(2, "0"); };
+const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 /* ---------- Dados de exemplo ---------- */
 const PPL = {
@@ -15,9 +17,28 @@ const PPL = {
   carla: { n: "Carla", l: "C", c: A ? "#9BD36D" : "#6EE0B0" },
   diego: { n: "Diego", l: "D", c: A ? "#E5706A" : "#FF8FB8" },
   eva: { n: "Eva", l: "E", c: A ? "#C79BF0" : "#FF5238" },
+  fabio: { n: "Fábio", l: "F", c: A ? "#6FD6C8" : "#B9A4FF" },
+  gabi: { n: "Gabi", l: "G", c: A ? "#F08FAE" : "#9FE870" },
 };
-const PRESENT = ["ana", "bruno", "carla", "diego", "eva"];
 const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${PPL[id].c};font-size:${Math.round(s * 0.46)}px">${PPL[id].l}</span>`;
+/* presença: pend = sem resposta, vai = confirmou, mesa = já chegou, nao = não vai */
+const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
+const S = {
+  tab: "home", gf: "todos", q: "", game: null, partida: 1, wins: {}, hist: [], sel: null, rank: "mes", rot: 0, spinning: false, winner: null, night: [],
+  m: {
+    ana: { st: "mesa", conf: "ontem, 19h42", arr: "20h12" },
+    carla: { st: "mesa", conf: "ontem, 21h05", arr: "19h50", host: true },
+    diego: { st: "vai", conf: "hoje, 08h12" },
+    eva: { st: "vai", conf: "hoje, 10h30" },
+    bruno: { st: "pend" },
+    fabio: { st: "pend" },
+    gabi: { st: "nao", conf: "hoje, 09h01" },
+  },
+  F: { players: null, dur: 0, diff: [], cat: [], owner: false },
+};
+const present = () => MEMBERS.filter((id) => S.m[id].st === "mesa");
+const going = () => MEMBERS.filter((id) => S.m[id].st === "vai" || S.m[id].st === "mesa");
+const pending = () => MEMBERS.filter((id) => S.m[id].st === "pend");
 
 const GAMES = [
   { id: "catan", n: "Catan", sub: "Negociação e construção de rotas", min: 3, max: 4, dur: 90, cx: 2.3, tipo: "Estratégia", dono: "Diego", col: "#FF6B4A", cv: () => coverIsland(),
@@ -36,8 +57,15 @@ const GAMES = [
     rules: ["Dois times, cada um com um mestre que conhece as palavras certas.", "O mestre dá uma pista de uma palavra e um número.", "O time que descobrir todas as suas palavras primeiro vence."] },
   { id: "munchkin", n: "Munchkin", sub: "Cartas, humor e traições", min: 3, max: 6, dur: 60, cx: 1.8, tipo: "Cartas", dono: "Gabi", col: "#E5706A", cv: () => coverAbstract(31, ["#3B1F4A", "#E5706A", "#F2C14E", "#5AC8A8"]),
     rules: ["Abra portas, enfrente monstros e pegue tesouros.", "Os outros jogadores podem atrapalhar ou ajudar.", "Vence quem chegar primeiro ao nível 10."] },
+  { id: "terraforming", n: "Terraforming Mars", sub: "Construir um império em Marte", min: 1, max: 5, dur: 120, cx: 3.2, tipo: "Estratégia", dono: "Eva", col: "#D9653B", cv: () => coverAbstract(41, ["#3A1A12", "#D9653B", "#F2A65A", "#8C3B2B"]),
+    rules: ["Cada jogador comanda uma corporação e eleva temperatura, oxigênio e oceanos.", "Jogue cartas de projeto e produza recursos a cada geração.", "Quando Marte estiver terraformado, vence quem tiver mais pontos."] },
 ];
-const ABSENT = ["Fábio", "Gabi"];
+const levelOf = (g) => (g.cx <= 1.5 ? "leve" : g.cx <= 2.5 ? "media" : "pesada");
+const LV = { leve: "Leve", media: "Média", pesada: "Pesada" };
+const catOf = (g) => ({ Estratégia: "tabuleiro", Peças: "tabuleiro", Abstrato: "tabuleiro", Cartas: "cartas", Narrativa: "festa", Palavras: "festa", Destreza: "destreza" }[g.tipo]);
+const CT = { tabuleiro: "Tabuleiro", cartas: "Cartas", festa: "Festa", destreza: "Destreza" };
+const ownerHere = (g) => present().some((id) => PPL[id].n === g.dono);
+
 const RANK = {
   noite: [["bruno", 20, "+3"], ["ana", 17, "0"], ["diego", 12, "-1"], ["carla", 10, "+1"], ["eva", 7, "-2"]],
   mes: [["ana", 48, "+2"], ["diego", 41, "0"], ["bruno", 39, "-1"], ["carla", 33, "+1"], ["eva", 27, "-2"]],
@@ -64,23 +92,20 @@ const M = (a, size, locked = false, rot = 0) => A ? medal(a.ic, a.r, size, locke
 const ICO = {
   home: '<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   games: '<rect x="4" y="6" width="9" height="14" rx="1.5"/><path d="M16 5.2l4 .9-2.6 13.7-3.6-.8"/><path d="M7 10h3"/>',
-  spin: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/><circle cx="12" cy="12" r="2"/>',
+  night: '<path d="M6 20V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15M3.5 20h17"/><circle cx="14.6" cy="12.4" r=".9" fill="currentColor"/>',
   rank: '<path d="M4 20V13h4.5v7M9.8 20V6h4.4v14M15.5 20V10H20v10"/>',
   profile: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
 };
-const TABS = [["home", "Início"], ["games", "Jogos"], ["spin", "Roleta"], ["rank", "Placar"], ["profile", "Perfil"]];
-
-/* ---------- Estado ---------- */
-const S = { tab: "home", rsvp: false, f: { fit: true, short: false, light: false }, gf: "todos", q: "", game: null, partida: 1, wins: {}, hist: [], sel: null, rank: "mes", rot: 0, spinning: false, winner: null };
+const TABS = [["home", "Início"], ["games", "Jogos"], ["night", "Noite"], ["rank", "Placar"], ["profile", "Perfil"]];
+const VIEWS = ["home", "games", "night", "spin", "rank", "profile"];
 const DEF_ACCENT = A ? "#F2B134" : "#FFC72C";
 const app = $("#app");
 
 app.innerHTML = `
   <div class="bgfx"></div>
-  <div class="stage" id="stage">
-    ${TABS.map(([k]) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}
-  </div>
+  <div class="stage" id="stage">${VIEWS.map((k) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}</div>
   <nav class="nav" id="nav" aria-label="Navegação principal">${TABS.map(([k, l]) => `<button data-go="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="lb">${l}</span></button>`).join("")}</nav>
   <section class="layer" id="play"></section>
   <section class="layer" id="summary"></section>
@@ -94,23 +119,38 @@ let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
 
 /* ---------- Navegação ---------- */
+const RENDER = { home: () => renderHome(), games: () => renderGames(), night: () => renderNight(), spin: () => renderSpin(), rank: () => renderRank(), profile: () => renderProfile() };
 function go(tab) {
+  if (!RENDER[tab]) tab = "home";
   S.tab = tab; $("#toast").classList.remove("on");
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
-  $$("#nav button").forEach((b) => { const on = b.dataset.go === tab; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+  const navTab = tab === "spin" ? "night" : tab;
+  $$("#nav button").forEach((b) => { const on = b.dataset.go === navTab; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   if (A) setAccent(tab === "profile" ? "#3DD6C0" : DEF_ACCENT);
-  ({ home: renderHome, games: renderGames, spin: renderSpin, rank: renderRank, profile: renderProfile })[tab]();
+  RENDER[tab]();
   $("#v-" + tab).scrollTop = 0;
   history.replaceState(null, "", "#" + tab);
 }
 const layer = (id, on) => { if (!on && id === "unlock") kill3D(); $("#" + id).classList.toggle("on", on); };
 
+/* ---------- Presença ---------- */
+function setMine(st) {
+  const m = S.m.bruno;
+  if (st === "vai") { m.st = "vai"; m.conf = `hoje, ${hm()}`; toast("Presença confirmada para sábado"); }
+  else if (st === "nao") { m.st = "nao"; m.conf = `hoje, ${hm()}`; toast("Você avisou que não vai"); }
+  else if (st === "pend") { m.st = "pend"; delete m.conf; toast("Confirmação desfeita"); }
+}
+function arrive(id) { const m = S.m[id]; if (m.st !== "vai") return; m.st = "mesa"; m.arr = hm(); toast(`${PPL[id].n} está na mesa`); vib(20); }
+const stText = (id) => { const m = S.m[id]; return m.st === "mesa" ? `Na mesa desde ${m.arr}` : m.st === "vai" ? `Confirmou ${m.conf}` : m.st === "nao" ? `Não vai, avisou ${m.conf}` : "Sem resposta"; };
+const pill = (st) => `<span class="pill ${st}">${{ mesa: "Na mesa", vai: "Vai", pend: "Pendente", nao: "Não vai" }[st]}</span>`;
+
 /* ---------- Início ---------- */
 function renderHome() {
-  const conf = ["ana", "carla", "diego", "eva"].concat(S.rsvp ? ["bruno"] : []);
-  const miss = ["Fábio", "Gabi"].concat(S.rsvp ? [] : ["você"]);
-  const who = `<div class="stack">${conf.map((p) => av(p, 38)).join("")}</div><small><b>${conf.length} de 7 confirmaram</b><br>faltam ${miss.join(", ").replace(/, ([^,]*)$/, " e $1")}</small>`;
-  const acts = `<div class="row2"><button class="btn pri" data-go="spin">Sortear jogo</button><button class="btn sec" data-act="rsvp" aria-pressed="${S.rsvp}">${S.rsvp ? "Confirmado" : "Estou dentro"}</button></div>`;
+  const g = going(), mesa = present(), pend = pending().map((id) => (id === "bruno" ? "você" : PPL[id].n));
+  const mine = S.m.bruno.st;
+  const who = `<div class="stack">${g.slice(0, 5).map((p) => av(p, 38)).join("")}${g.length > 5 ? `<span class="av ghost" style="width:38px;height:38px;font-size:15px">+${g.length - 5}</span>` : ""}</div><small><b>${g.length} de 7 vão</b>, ${mesa.length} na mesa${pend.length ? `<br>sem resposta: ${list(pend)}` : ""}</small>`;
+  const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
+  const acts = `<div class="row2"><button class="btn pri" data-go="night">Abrir sala da noite</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai" || mine === "mesa"}">${rsvpLabel}</button></div>`;
   const when = `<div class="when"><div class="bignum">20</div><div><b>Sábado</b><span>dezembro, 20h30</span></div></div><p class="where"><b>Casa da Carla</b>, Rua das Acácias 112</p>`;
   const card = A
     ? `<article class="next card">${when}<div class="who">${who}</div>${acts}</article>`
@@ -129,8 +169,38 @@ function rankRow(id, pt, d, i) {
   return `<div class="row ${i === 0 ? "first" : ""}"><span class="pos">${i + 1}</span>${av(id, 34)}<span class="nm">${PPL[id].n}</span><span class="pt">${pt}</span><span class="dl ${cls}">${d}</span></div>`;
 }
 
+/* ---------- Sala da noite ---------- */
+function renderNight() {
+  const cnt = (f) => MEMBERS.filter((id) => f(S.m[id].st)).length, mesa = present().length;
+  const mine = S.m.bruno;
+  const mineCard = mine.st === "pend"
+    ? `<p>Você ainda não respondeu.</p><div class="row2" style="margin-top:12px"><button class="btn pri" data-act="rsvp">Vou</button><button class="btn sec" data-act="rsvpno">Não vou</button></div>`
+    : mine.st === "vai"
+    ? `<p>Você confirmou ${mine.conf}.</p><div class="row2" style="margin-top:12px"><button class="btn pri" data-act="arrive" data-id="bruno">Cheguei</button><button class="btn sec" data-act="undo">Desfazer</button></div>`
+    : mine.st === "nao"
+    ? `<p>Você avisou que não vai.</p><div style="margin-top:12px"><button class="btn sec" data-act="rsvp">Mudar para vou</button></div>`
+    : `<p>Você está na mesa desde ${mine.arr}.</p>`;
+  const rows = [...MEMBERS].sort((a, b) => ["mesa", "vai", "pend", "nao"].indexOf(S.m[a].st) - ["mesa", "vai", "pend", "nao"].indexOf(S.m[b].st)).map((id) => {
+    const m = S.m[id];
+    return `<div class="row mrow">${av(id, 40)}<div class="mi"><b>${PPL[id].n}${m.host ? ' <em class="host">anfitriã</em>' : ""}${id === "bruno" ? ' <em class="host">você</em>' : ""}</b><span>${stText(id)}</span></div>${m.st === "vai" && id !== "bruno" ? `<button class="chip sm" data-act="arrive" data-id="${id}">Marcar chegada</button>` : pill(m.st)}</div>`;
+  }).join("");
+  const log = S.night.length
+    ? `<div class="list">${S.night.map((n) => `<div class="row"><span class="nm">${n.n}<span class="muted" style="display:block;font-weight:500;font-size:12.5px">${n.np} ${n.np === 1 ? "partida" : "partidas"}, venceu ${n.top}</span></span><span class="pt">+${n.pts}</span></div>`).join("")}</div>`
+    : `<p class="muted" style="margin:0 2px;font-size:14px">Nenhum jogo ainda. Sorteie o primeiro quando todos estiverem na mesa.</p>`;
+  $("#v-night").innerHTML = `
+    <header class="hdr"><div><p class="hello">Sala da noite</p><p class="sub">Sábado, 20 de dezembro, 20h30, na Casa da Carla</p></div></header>
+    <div class="kv4"><div><b>${mesa}</b><span>na mesa</span></div><div><b>${cnt((s) => s === "vai" || s === "mesa")}</b><span>vão</span></div><div><b>${cnt((s) => s === "pend")}</b><span>sem resposta</span></div><div><b>${cnt((s) => s === "nao")}</b><span>não vão</span></div></div>
+    <div class="card mine"><h3>Sua presença</h3>${mineCard}</div>
+    <div class="sec-h"><h2>Quem vem</h2></div>
+    <div class="list">${rows}</div>
+    <div class="sec-h"><h2>Escolher o jogo</h2></div>
+    <div class="cmd1"><button class="btn pri" data-go="spin" ${mesa < 2 ? "disabled" : ""}>Sortear jogo</button><button class="btn sec" data-go="games">Escolher na estante</button></div>
+    ${mesa < 2 ? `<p class="hint">Precisa de pelo menos 2 pessoas na mesa para sortear.</p>` : `<p class="hint">O sorteio considera as ${mesa} pessoas na mesa e aparece ao vivo para todas.</p>`}
+    <div class="sec-h"><h2>Jogos desta noite</h2></div>${log}`;
+}
+
 /* ---------- Jogos ---------- */
-const fits = (g) => PRESENT.length >= g.min && PRESENT.length <= g.max;
+const fits = (g) => present().length >= g.min && present().length <= g.max;
 function gameList() {
   const q = S.q.trim().toLowerCase();
   return GAMES.filter((g) => (!q || g.n.toLowerCase().includes(q)) && (S.gf === "todos" || (S.gf === "fit" && fits(g)) || (S.gf === "short" && g.dur <= 45) || (S.gf === "light" && g.cx <= 1.5)));
@@ -138,9 +208,9 @@ function gameList() {
 function renderGames() {
   const chip = (k, l) => `<button class="chip ${S.gf === k ? "on" : ""}" data-act="gf" data-id="${k}">${l}</button>`;
   $("#v-games").innerHTML = `
-    <header class="hdr"><div><p class="hello">Jogos do grupo</p><p class="sub">${GAMES.length} jogos, ${GAMES.filter((g) => ABSENT.includes(g.dono)).length} com dono ausente hoje</p></div></header>
+    <header class="hdr"><div><p class="hello">Jogos do grupo</p><p class="sub">${GAMES.length} jogos, ${GAMES.filter((g) => !ownerHere(g)).length} com dono fora da mesa</p></div></header>
     <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.search}</svg><input id="q" type="search" placeholder="Buscar jogo" value="${S.q.replace(/"/g, "")}" aria-label="Buscar jogo"></label>
-    <div class="chips">${chip("todos", "Todos")}${chip("fit", "Cabem em 5")}${chip("short", "Até 45 min")}${chip("light", "Leves")}</div>
+    <div class="chips">${chip("todos", "Todos")}${chip("fit", `Cabem em ${present().length}`)}${chip("short", "Até 45 min")}${chip("light", "Leves")}</div>
     <div id="ggrid"></div>`;
   fillGrid();
   $("#q").addEventListener("input", (e) => { S.q = e.target.value; fillGrid(); });
@@ -148,46 +218,79 @@ function renderGames() {
 function fillGrid() {
   const L = gameList();
   $("#ggrid").innerHTML = L.length
-    ? `<div class="grid2">${L.map((g) => `<button class="gcard" data-act="game" data-id="${g.id}"><div class="cover">${g.cv()}</div><div class="inf"><b>${g.n}</b><span>${g.min === g.max ? g.min : g.min + " a " + g.max} jogadores, ${g.dur} min</span>${ABSENT.includes(g.dono) ? '<em class="tag" style="font-style:normal">Dono ausente</em>' : ""}</div></button>`).join("")}</div>`
+    ? `<div class="grid2">${L.map((g) => `<button class="gcard" data-act="game" data-id="${g.id}"><div class="cover">${g.cv()}</div><div class="inf"><b>${g.n}</b><span>${g.min === g.max ? g.min : g.min + " a " + g.max} jogadores, ${g.dur} min</span>${ownerHere(g) ? "" : '<em class="tag" style="font-style:normal">Dono fora da mesa</em>'}</div></button>`).join("")}</div>`
     : `<p class="empty">Nenhum jogo com esses filtros. Tire um filtro ou mude a busca.</p>`;
 }
 function openGame(id) {
-  const g = GAMES.find((x) => x.id === id), ausente = ABSENT.includes(g.dono);
+  const g = GAMES.find((x) => x.id === id);
   openSheet(`
     <div class="gd"><div class="cover">${g.cv()}</div><div><h3 class="title">${g.n}</h3><p class="muted" style="margin-top:6px">${g.sub}</p></div></div>
-    <div class="kv"><div><b>${g.min === g.max ? g.min : g.min + " a " + g.max}</b><span>jogadores</span></div><div><b>${g.dur} min</b><span>duração</span></div><div><b>${String(g.cx).replace(".", ",")} / 5</b><span>complexidade</span></div></div>
-    <p class="muted" style="margin:12px 2px 0;font-size:14px">Dono: ${g.dono}, ${ausente ? "ausente nesta noite" : "presente"}. ${fits(g) ? "Cabe nas 5 pessoas presentes." : "Não cabe nas 5 pessoas presentes."}</p>
+    <div class="kv"><div><b>${g.min === g.max ? g.min : g.min + " a " + g.max}</b><span>jogadores</span></div><div><b>${g.dur} min</b><span>duração</span></div><div><b>${LV[levelOf(g)]}</b><span>dificuldade</span></div></div>
+    <p class="muted" style="margin:12px 2px 0;font-size:14px">Dono: ${g.dono}, ${ownerHere(g) ? "na mesa" : "fora da mesa"}. ${fits(g) ? `Cabe nas ${present().length} pessoas na mesa.` : `Não cabe nas ${present().length} pessoas na mesa.`}</p>
     <div class="tabs"><span class="chip on" style="flex:1;justify-content:center">Regras resumidas</span></div>
     <ol class="rules">${g.rules.map((r) => `<li>${r}</li>`).join("")}</ol>
     <div style="margin-top:16px"><button class="btn pri" data-act="play" data-id="${g.id}">Iniciar jogo</button></div>`);
 }
 
+/* ---------- Roleta: filtros ---------- */
+const nPlayers = () => (S.F.players == null ? present().length : S.F.players);
+const pool = () => GAMES.filter((g) => {
+  const n = nPlayers(), F = S.F;
+  return n >= g.min && n <= g.max && (!F.dur || g.dur <= F.dur) && (!F.diff.length || F.diff.includes(levelOf(g))) && (!F.cat.length || F.cat.includes(catOf(g))) && (!F.owner || ownerHere(g));
+});
+function filterSummary() {
+  const F = S.F, p = [`${nPlayers()} ${nPlayers() === 1 ? "pessoa" : "pessoas"}`];
+  if (F.dur) p.push(`até ${F.dur} min`);
+  if (F.diff.length) p.push(F.diff.map((d) => LV[d].toLowerCase()).join(" ou "));
+  if (F.cat.length) p.push(F.cat.map((c) => CT[c].toLowerCase()).join(" ou "));
+  if (F.owner) p.push("dono na mesa");
+  return p.join(", ");
+}
+function refreshPool() {
+  const P = pool();
+  if ($("#pn")) { $("#pn").textContent = P.length; $("#pt").textContent = P.length === 1 ? "jogo no sorteio" : "jogos no sorteio"; $("#fsum").textContent = filterSummary(); drawSpinner(); }
+  if ($("#fdone")) $("#fdone").textContent = P.length === 1 ? "Ver 1 jogo" : `Ver ${P.length} jogos`;
+}
+function openFilters() {
+  const F = S.F, y = $("#sheet").scrollTop, P = pool();
+  const ch = (act, id, label, on) => `<button class="chip ${on ? "on" : ""}" data-act="${act}" data-id="${id}" aria-pressed="${on}">${label}</button>`;
+  openSheet(`
+    <h3 class="title t-m" style="margin-bottom:4px">Filtros do sorteio</h3>
+    <p class="muted" style="font-size:13.5px;margin-bottom:6px">Escolha o que serve para esta noite. A roleta sorteia só entre os jogos que passam.</p>
+    <div class="fgroup"><h4>Quantas pessoas vão jogar</h4><div class="qty"><button data-act="fp" data-id="-1" aria-label="Menos uma pessoa">−</button><b>${nPlayers()}</b><button data-act="fp" data-id="1" aria-label="Mais uma pessoa">+</button><span class="muted">${present().length} na mesa agora</span></div></div>
+    <div class="fgroup"><h4>Tempo máximo</h4><div class="chips">${[[0, "Qualquer"], [20, "20 min"], [45, "45 min"], [90, "90 min"]].map(([v, l]) => ch("fd", v, l, F.dur === v)).join("")}</div></div>
+    <div class="fgroup"><h4>Dificuldade</h4><div class="chips">${Object.keys(LV).map((k) => ch("fl", k, LV[k], F.diff.includes(k))).join("")}</div></div>
+    <div class="fgroup"><h4>Tipo de jogo</h4><div class="chips">${Object.keys(CT).map((k) => ch("fc", k, CT[k], F.cat.includes(k))).join("")}</div></div>
+    <div class="fgroup"><h4>Dono</h4><div class="chips">${ch("fo", 1, "Só jogos de quem está na mesa", F.owner)}</div></div>
+    <div class="row2" style="margin-top:18px"><button class="btn sec" data-act="fclear">Limpar</button><button class="btn pri" id="fdone" data-act="fdone">${P.length === 1 ? "Ver 1 jogo" : `Ver ${P.length} jogos`}</button></div>`);
+  $("#sheet").scrollTop = y;
+}
+
 /* ---------- Roleta ---------- */
-const pool = () => GAMES.filter((g) => (!S.f.fit || fits(g)) && (!S.f.short || g.dur <= 45) && (!S.f.light || g.cx <= 1.5));
 function renderSpin() {
-  const chip = (k, l) => `<button class="chip ${S.f[k] ? "on" : ""}" data-act="flt" data-id="${k}" aria-pressed="${S.f[k]}">${l}</button>`;
+  const mesa = present();
   $("#v-spin").innerHTML = `
-    <header class="hdr"><div><p class="hello">${A ? "Sortear jogo" : "A roleta<br>decide"}</p><p class="sub">Entre os jogos que servem para hoje</p></div></header>
-    <div class="card pool"><p><span class="n" id="pn"></span> <span id="pt"></span></p><div class="chips">${chip("fit", "Cabem em 5")}${chip("short", "Até 45 min")}${chip("light", "Só leves")}</div></div>
-    ${CAR ? `<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para os 5 presentes</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${PRESENT.map((p) => av(p, 26)).join("")}</div></div>` : ""}
+    <header class="hdr"><div><p class="hello">${A ? "Sortear jogo" : "A roleta<br>decide"}</p><p class="sub"><button class="back" data-go="night">Voltar à sala da noite</button></p></div></header>
+    <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>Filtros</button></div><p class="fsum" id="fsum"></p></div>
+    ${CAR ? `<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas na mesa</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>` : ""}
     <div id="sp"></div>
     <button class="btn pri" id="spinBtn" data-act="spin">Girar</button>
     ${CAR ? `<p class="hint" style="text-align:center">Protótipo: abra esta página em duas abas e gire em uma delas para ver as duas sincronizadas.</p>` : ""}
     <div class="card res" id="res"></div>`;
+  $("#fsum").textContent = filterSummary();
+  $("#pn").textContent = pool().length;
   drawSpinner();
 }
 function drawSpinner() {
-  const P = pool(), box = $("#sp");
-  $("#pn").textContent = P.length;
-  $("#pt").textContent = P.length === 1 ? "jogo no sorteio" : "jogos no sorteio";
+  const P = pool(), box = $("#sp"); if (!box) return;
+  $("#pn").textContent = P.length; $("#pt").textContent = P.length === 1 ? "jogo no sorteio" : "jogos no sorteio";
   $("#spinBtn").disabled = P.length < 2 || S.spinning;
-  $("#res").classList.remove("on");
-  if (!P.length) { box.innerHTML = `<p class="empty">Nenhum jogo cabe com esses filtros. Tire um filtro para sortear.</p>`; return; }
-  if (P.length === 1) { box.innerHTML = `<p class="empty">Só um jogo serve com esses filtros: ${P[0].n}. Tire um filtro para sortear entre mais jogos.</p>`; return; }
+  $("#res").classList.remove("on"); $("#spinBtn").textContent = "Girar";
+  if (!P.length) { box.innerHTML = `<p class="empty">Nenhum jogo passa nesses filtros. Abra os filtros e tire alguma restrição.</p>`; return; }
+  if (P.length === 1) { box.innerHTML = `<p class="empty">Só um jogo passa nesses filtros: ${P[0].n}. Abra os filtros para sortear entre mais jogos.</p>`; return; }
   if (CAR) {
     const seq = []; while (seq.length < 30) seq.push(...shuffle(P));
-    box.innerHTML = carouselHTML(seq);
-    centerStrip(Math.min(2, seq.length - 1));
+    box.innerHTML = carouselHTML(seq); centerStrip(Math.min(2, seq.length - 1));
   } else {
     const n = P.length, step = 360 / n, cols = ["#FF5238", "#FFC72C", "#6EE0B0", "#FFFFFF"], c = 170, R = 138;
     const pt = (a, r) => [c + r * Math.sin(a * Math.PI / 180), c - r * Math.cos(a * Math.PI / 180)];
@@ -195,7 +298,7 @@ function drawSpinner() {
     P.forEach((g, i) => {
       const a0 = i * step, a1 = (i + 1) * step, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), mid = (a0 + a1) / 2;
       seg += `<path d="M${c} ${c} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${cols[i === n - 1 && i % 4 === 0 && n > 1 ? 2 : i % 4]}" stroke="#12131F" stroke-width="3"/>`;
-      txt += `<text transform="translate(${c} ${c}) rotate(${mid - 90})" x="40" y="6" font-family="Figtree" font-weight="800" font-size="${g.n.length > 9 ? 13 : n > 6 ? 15 : 17}" fill="#12131F">${g.n}</text>`;
+      txt += `<text transform="translate(${c} ${c}) rotate(${mid - 90})" x="40" y="6" font-family="Figtree" font-weight="800" font-size="${g.n.length > 9 ? 12 : n > 6 ? 15 : 17}" fill="#12131F">${g.n}</text>`;
     });
     let lights = ""; for (let i = 0; i < 24; i++) { const [x, y] = pt(i * 15, R + 17); lights += `<circle cx="${x}" cy="${y}" r="5" fill="${i % 2 ? "#fff" : "#FFC72C"}" stroke="#12131F" stroke-width="2"/>`; }
     S.rot = 0; S.wp = P;
@@ -275,8 +378,8 @@ function finishSpin(g) {
   $("#spinBtn").disabled = false; $("#spinBtn").textContent = "Girar de novo";
   const r = $("#res");
   r.innerHTML = `<div class="r1"><div class="cover">${g.cv()}</div><div><h3 class="title">${g.n}</h3><p>${g.sub}</p></div></div>
-    ${A ? `<div class="kv"><div><b>${g.min === g.max ? g.min : g.min + " a " + g.max}</b><span>jogadores</span></div><div><b>${g.dur} min</b><span>duração</span></div><div><b>${String(g.cx).replace(".", ",")} / 5</b><span>complexidade</span></div></div>` : `<div class="chips k"><span>${g.min} a ${g.max} jogadores</span><span>${g.dur} min</span><span>${g.cx <= 1.5 ? "Leve" : "Médio"}</span></div>`}
-    <p class="muted" style="font-size:13px;margin:12px 2px 14px;opacity:.75">Dono: ${g.dono}, ${ABSENT.includes(g.dono) ? "ausente" : "presente"}.</p>
+    ${A ? `<div class="kv"><div><b>${g.min === g.max ? g.min : g.min + " a " + g.max}</b><span>jogadores</span></div><div><b>${g.dur} min</b><span>duração</span></div><div><b>${LV[levelOf(g)]}</b><span>dificuldade</span></div></div>` : `<div class="chips k"><span>${g.min} a ${g.max} jogadores</span><span>${g.dur} min</span><span>${LV[levelOf(g)]}</span></div>`}
+    <p class="muted" style="font-size:13px;margin:12px 2px 14px;opacity:.75">Dono: ${g.dono}, ${ownerHere(g) ? "na mesa" : "fora da mesa"}.</p>
     <div class="row2"><button class="btn pri" data-act="play" data-id="${g.id}">Jogar este</button><button class="btn sec" data-act="spin">Sortear outro</button></div>`;
   r.classList.add("on");
   setTimeout(() => { const v = $("#v-spin"), y = r.offsetTop + r.offsetHeight - v.clientHeight + 24; if (y > v.scrollTop) v.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); }, 60);
@@ -284,6 +387,7 @@ function finishSpin(g) {
 
 /* ---------- Partida ---------- */
 function startGame(id) {
+  if (present().length < 1) return toast("Ninguém está na mesa ainda");
   S.game = GAMES.find((g) => g.id === id); S.partida = 1; S.wins = {}; S.hist = []; S.sel = null;
   if (A) setAccent(S.game.col);
   closeSheet(); renderPlay(); layer("summary", false); layer("play", true);
@@ -294,7 +398,7 @@ function renderPlay() {
     <div class="scroll">
       <header class="hdr"><div><p class="sub">Jogo da noite</p><p class="hello">${g.n}</p></div><button class="chip" data-act="exit">Sair</button></header>
       <p class="muted" style="margin:0 2px 12px;font-size:14px">Partida ${S.partida}. Toque em quem venceu.</p>
-      <div class="list">${PRESENT.map((p) => `<button class="who-row ${S.sel === p ? "sel" : ""}" data-act="sel" data-id="${p}" aria-pressed="${S.sel === p}">${av(p, 38)}<span class="nm">${PPL[p].n}</span><span class="w">${S.wins[p] || 0}</span></button>`).join("")}</div>
+      <div class="list">${present().map((p) => `<button class="who-row ${S.sel === p ? "sel" : ""}" data-act="sel" data-id="${p}" aria-pressed="${S.sel === p}">${av(p, 38)}<span class="nm">${PPL[p].n}</span><span class="w">${S.wins[p] || 0}</span></button>`).join("")}</div>
       ${S.hist.length ? `<p class="hist"><b>Partidas registradas</b><br>${S.hist.map((h, i) => `${i + 1}. ${PPL[h].n} venceu`).join("<br>")}</p>` : `<p class="hist">Nenhuma partida registrada ainda.</p>`}
       <div class="cmd"><button class="btn sec" data-act="dice">Dados</button><button class="btn sec" data-act="end">Encerrar jogo</button></div>
     </div>
@@ -302,7 +406,7 @@ function renderPlay() {
 }
 const PTS = [10, 7, 5, 3, 2, 1];
 function standings() {
-  const arr = PRESENT.map((p) => [p, S.wins[p] || 0]).sort((a, b) => b[1] - a[1] || PPL[a[0]].n.localeCompare(PPL[b[0]].n));
+  const arr = present().map((p) => [p, S.wins[p] || 0]).sort((a, b) => b[1] - a[1] || PPL[a[0]].n.localeCompare(PPL[b[0]].n));
   const out = []; let i = 0;
   while (i < arr.length) {
     let j = i; while (j + 1 < arr.length && arr[j + 1][1] === arr[i][1]) j++;
@@ -313,13 +417,13 @@ function standings() {
   return out;
 }
 function renderSummary() {
-  const st = standings();
+  const st = standings(), n = present().length;
   $("#summary").innerHTML = `
     <div class="scroll">
       <header class="hdr"><div><p class="sub">Resumo do jogo</p><p class="hello">${S.game.n}</p></div></header>
       <p class="muted" style="margin:0 2px 14px;font-size:14px">${S.hist.length} ${S.hist.length === 1 ? "partida jogada" : "partidas jogadas"}. A colocação final vale pontos no ranking da noite.</p>
       <div class="list">${st.map((r) => `<div class="row ${r.pos === 1 ? "first" : ""}"><span class="pos">${r.pos}</span>${av(r.id, 34)}<span class="nm">${PPL[r.id].n}${r.tie ? ' <span class="muted" style="font-weight:500;font-size:12.5px">empate</span>' : ""}</span><span class="muted" style="font-size:13px">${r.w} ${r.w === 1 ? "vitória" : "vitórias"}</span><span class="pt">+${String(r.pts).replace(".", ",")}</span></div>`).join("")}</div>
-      <p class="hist">Os 5 participantes confirmam o resultado antes de ele valer para o ranking.</p>
+      <p class="hist">Os ${n} participantes confirmam o resultado antes de ele valer para o ranking.</p>
     </div>
     <div class="foot"><button class="btn pri" data-act="confirm">Confirmar resultado</button><button class="btn sec" data-act="back">Voltar à partida</button></div>`;
 }
@@ -330,7 +434,7 @@ function openDice() {
   openSheet(`
     <h3 class="title t-m" style="margin-bottom:12px">Dados</h3>
     <div class="dice-pick" id="dp">${[4, 6, 8, 10, 12, 20, 100].map((s) => `<button class="chip ${D.sides === s ? "on" : ""}" data-act="dside" data-id="${s}">d${s}</button>`).join("")}</div>
-    <div class="qty"><button data-act="dq" data-id="-1" aria-label="Menos um dado">−</button><b id="dqn">${D.qty}</b><button data-act="dq" data-id="1" aria-label="Mais um dado">+</button><span class="muted">${"dados"}</span></div>
+    <div class="qty"><button data-act="dq" data-id="-1" aria-label="Menos um dado">−</button><b id="dqn">${D.qty}</b><button data-act="dq" data-id="1" aria-label="Mais um dado">+</button><span class="muted">dados</span></div>
     <div class="dice-out" id="dout" aria-live="polite"></div>
     <div class="total" id="dtot"></div>
     <button class="btn pri" data-act="droll">Rolar</button>`);
@@ -359,13 +463,13 @@ function roll() {
 function renderRank() {
   const L = RANK[S.rank], seg = (k, l) => `<button class="${S.rank === k ? "on" : ""}" data-act="rk" data-id="${k}" aria-pressed="${S.rank === k}">${l}</button>`;
   const pod = !A ? (() => {
-    const [a, b, c] = L, h = [92, 124, 80], o = [b, a, c], col = ["var(--mint)", "var(--sun)", "var(--tomato)"], n = ["2", "1", "3"];
+    const [a, b, c] = L, h = [104, 136, 92], o = [b, a, c], col = ["var(--mint)", "var(--sun)", "var(--tomato)"], n = ["2", "1", "3"];
     return `<div class="podium">${o.map(([id, pt], i) => `<div class="c">${av(id, i === 1 ? 52 : 44)}<div class="bar" style="background:${col[i]};height:${h[i]}px;${i === 2 ? "color:#fff" : ""}">${n[i]}<small>${pt} pts</small></div><span class="nmx">${PPL[id].n}</span></div>`).join("")}</div>`;
   })() : "";
   const rows = (A ? L : L.slice(3)).map(([id, pt, d], i) => rankRow(id, pt, d, A ? i : i + 3)).join("");
   $("#v-rank").innerHTML = `
     <header class="hdr"><div><p class="hello">Placar</p><p class="sub">${S.rank === "noite" ? "Noite de 12/12" : S.rank === "mes" ? "Dezembro de 2026" : "Temporada 2026"}</p></div></header>
-    <div class="seg" role="group">${seg("noite", "Noite")}${seg("mes", "Mês")}${seg("ano", "Ano")}</div>
+    <div class="seg" role="group" aria-label="Período">${seg("noite", "Noite")}${seg("mes", "Mês")}${seg("ano", "Ano")}</div>
     ${pod}<div class="list">${rows}</div>
     <p class="hist">O ranking usa a colocação final de cada jogo da noite. Empates dividem os pontos.</p>`;
 }
@@ -397,9 +501,9 @@ function openMedal(id) {
     <h3 class="title t-m" style="text-align:center;margin:12px 0 6px">${a.n}</h3>
     <p style="text-align:center;font-size:15px">${a.d}</p>
     <p class="muted" style="text-align:center;font-size:13.5px;margin-top:10px"><b style="color:var(--tx)">${RARN[a.r]}.</b> ${a.pct}</p>
-    ${a.own ? (a.by.length ? `<div class="appr" style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px;font-size:13px"><span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span class="muted">Aprovada por ${a.by.map((p) => PPL[p].n).join(", ").replace(/, ([^,]*)$/, " e $1")}</span></div>` : `<p class="muted" style="text-align:center;font-size:13px;margin-top:8px">Concedida automaticamente pelo sistema.</p>`)
+    ${a.own ? (a.by.length ? `<div class="appr" style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px;font-size:13px"><span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span class="muted">Aprovada por ${list(a.by.map((p) => PPL[p].n))}</span></div>` : `<p class="muted" style="text-align:center;font-size:13px;margin-top:8px">Concedida automaticamente pelo sistema.</p>`)
       : a.prog ? `<div class="xp" style="margin:14px 0 0"><div class="bar"><i style="width:${(a.prog[0] / a.prog[1]) * 100}%"></i></div><small><span>${a.prog[0]} de ${a.prog[1]}</span><span>Faltam ${a.prog[1] - a.prog[0]}</span></small></div>` : `<p class="muted" style="text-align:center;font-size:13px;margin-top:8px">Precisa da aprovação dos jogadores presentes.</p>`}
-    <p class="hint" style="text-align:center">Arraste a medalha para girar.</p>`);
+    <p class="hint" style="text-align:center">Arraste a medalha para girar. Toque duas vezes para voltar à frente.</p>`);
   stage3D($("#tl"), a, 230, !a.own);
 }
 let m3 = null;
@@ -407,12 +511,12 @@ function kill3D() { if (m3) { m3.dispose(); m3 = null; } }
 const SHAPE = { common: "circle", rare: "shield", epic: "hex", legend: "burst" };
 function stage3D(el, a, size, locked) {
   kill3D();
-  const fallback = () => { el.className = "tilt"; el.innerHTML = `<div class="in">${M(a, size, locked)}<div class="glare"></div></div>`; bindTilt(el); };
+  const fallback = () => { el.className = "tilt"; el.style.height = ""; el.innerHTML = `<div class="in">${M(a, size, locked)}<div class="glare"></div></div>`; bindTilt(el); };
   if (locked || !window.Medal3D) return fallback();
   el.style.height = size + "px";
   const svg = A ? medal(a.ic, a.r, 1024) : sticker(a.ic, a.r, 1024, false, 0);
   m3 = window.Medal3D.mount(el, { svg, shape: A ? "hex" : SHAPE[a.r], rarity: a.r, style: A ? "metal" : "sticker", size });
-  if (!m3) { el.style.height = ""; fallback(); }
+  if (!m3) fallback();
 }
 function bindTilt(el) {
   if (!el) return;
@@ -438,7 +542,7 @@ function showUnlock(id) {
   const big = a.r === "legend" ? 250 : 210;
   const info = `<p class="small">Conquista desbloqueada</p><h2 class="title">${a.n}</h2><p>${a.d}</p>
     <div class="meta"><span class="gem"></span><span><b>${RARN[a.r]}.</b> ${a.pct}</span></div>
-    <div class="appr">${a.by.length ? `<span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span>Aprovada por ${a.by.map((p) => PPL[p].n).join(", ").replace(/, ([^,]*)$/, " e $1")}</span>` : `<span>Concedida automaticamente pelo sistema.</span>`}</div>`;
+    <div class="appr">${a.by.length ? `<span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span>Aprovada por ${list(a.by.map((p) => PPL[p].n))}</span>` : `<span>Concedida automaticamente pelo sistema.</span>`}</div>`;
   $("#unlock").innerHTML = `<div class="rays"></div>${confetti}
     <div class="scroll"><div id="ut" class="m3dwrap"></div>
     ${A ? info : `<div class="card">${info}</div>`}<p class="hint">Arraste a medalha para girar.</p></div>
@@ -449,18 +553,29 @@ function showUnlock(id) {
 /* ---------- Folha e eventos ---------- */
 function openSheet(html) { $("#sheet").innerHTML = `<div class="grab"></div>${html}`; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0; }
 function closeSheet() { kill3D(); $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
-$("#scrim").addEventListener("click", closeSheet);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+$("#scrim").addEventListener("click", () => { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); } });
+const rerender = () => { RENDER[S.tab](); };
 
 app.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go],[data-act]"); if (!t) return;
   if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
-  const id = t.dataset.id;
+  const id = t.dataset.id, F = S.F;
   switch (t.dataset.act) {
-    case "rsvp": S.rsvp = !S.rsvp; renderHome(); toast(S.rsvp ? "Presença confirmada para sábado" : "Presença removida"); break;
+    case "rsvp": { const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else if (st !== "mesa") setMine("vai"); rerender(); break; }
+    case "rsvpno": setMine("nao"); rerender(); break;
+    case "undo": setMine("pend"); rerender(); break;
+    case "arrive": arrive(id); rerender(); break;
     case "gf": S.gf = id; renderGames(); break;
     case "game": openGame(id); break;
-    case "flt": S.f[id] = !S.f[id]; $$("[data-act=flt]").forEach((b) => { b.classList.toggle("on", S.f[b.dataset.id]); b.setAttribute("aria-pressed", S.f[b.dataset.id]); }); $("#spinBtn").textContent = "Girar"; drawSpinner(); if (A) setAccent(); break;
+    case "filters": openFilters(); break;
+    case "fp": F.players = Math.min(10, Math.max(1, nPlayers() + +id)); refreshPool(); openFilters(); break;
+    case "fd": F.dur = +id; refreshPool(); openFilters(); break;
+    case "fl": F.diff = F.diff.includes(id) ? F.diff.filter((x) => x !== id) : [...F.diff, id]; refreshPool(); openFilters(); break;
+    case "fc": F.cat = F.cat.includes(id) ? F.cat.filter((x) => x !== id) : [...F.cat, id]; refreshPool(); openFilters(); break;
+    case "fo": F.owner = !F.owner; refreshPool(); openFilters(); break;
+    case "fclear": S.F = { players: null, dur: 0, diff: [], cat: [], owner: false }; refreshPool(); openFilters(); break;
+    case "fdone": closeSheet(); refreshPool(); break;
     case "spin": spin(); break;
     case "play": startGame(id); break;
     case "sel": S.sel = id; renderPlay(); break;
@@ -468,7 +583,7 @@ app.addEventListener("click", (e) => {
     case "exit": layer("play", false); break;
     case "end": if (!S.hist.length) return toast("Registre ao menos uma partida antes de encerrar"); renderSummary(); layer("summary", true); break;
     case "back": layer("summary", false); break;
-    case "confirm": layer("summary", false); layer("play", false); toast("Resultado confirmado"); setTimeout(() => showUnlock("revanche"), 500); break;
+    case "confirm": { const st = standings(); S.night.push({ n: S.game.n, np: S.hist.length, top: PPL[st[0].id].n, pts: String(st[0].pts).replace(".", ",") }); layer("summary", false); layer("play", false); go("night"); toast("Resultado confirmado"); setTimeout(() => showUnlock("revanche"), 500); break; }
     case "dice": openDice(); break;
     case "dside": D.sides = +id; $$("#dp .chip").forEach((c) => c.classList.toggle("on", +c.dataset.id === D.sides)); break;
     case "dq": D.qty = Math.min(6, Math.max(1, D.qty + +id)); $("#dqn").textContent = D.qty; break;
@@ -484,5 +599,5 @@ app.addEventListener("click", (e) => {
 });
 
 const h0 = location.hash.slice(1);
-go(/^(home|games|spin|rank|profile)$/.test(h0) ? h0 : "home");
+go(VIEWS.includes(h0) ? h0 : "home");
 })();

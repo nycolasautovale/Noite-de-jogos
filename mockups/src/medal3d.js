@@ -2,7 +2,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Shape, ExtrudeGeometry, MeshStandardMaterial, Mesh,
   PlaneGeometry, CanvasTexture, SRGBColorSpace, PMREMGenerator, DirectionalLight, AmbientLight,
-  BoxGeometry, MeshBasicMaterial, BackSide, ACESFilmicToneMapping, NoToneMapping, Color,
+  BoxGeometry, MeshBasicMaterial, BackSide, Vector3, Quaternion, Euler, ACESFilmicToneMapping, NoToneMapping, Color,
 } from "three";
 
 const TAU = Math.PI * 2;
@@ -52,15 +52,6 @@ function toTexture(svg, size, onLoad) {
   return tex;
 }
 
-function backTexture(rarity, style) {
-  const s = 512, cv = document.createElement("canvas"); cv.width = cv.height = s;
-  const c = cv.getContext("2d"), base = "#" + METAL[rarity].toString(16).padStart(6, "0");
-  c.fillStyle = style === "sticker" ? "#f4efe2" : base; c.fillRect(0, 0, s, s);
-  c.strokeStyle = style === "sticker" ? "#12131f" : "rgba(0,0,0,.35)"; c.lineWidth = 8;
-  for (const r of [200, 150, 100]) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i - Math.PI / 2; c.lineTo(s / 2 + r * Math.cos(a), s / 2 + r * Math.sin(a)); } c.closePath(); c.stroke(); }
-  const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; return t;
-}
-
 /* opts: { svg, shape, rarity, style: "metal" | "sticker", size } */
 export function mount(el, opts) {
   let renderer;
@@ -90,32 +81,41 @@ export function mount(el, opts) {
   const front = toTexture(opts.svg, 1024, () => { dirty = true; });
   const fm = new MeshStandardMaterial({ map: front, transparent: true, alphaTest: 0.04, metalness: opts.style === "sticker" ? 0 : 0.35, roughness: opts.style === "sticker" ? 0.55 : 0.42, emissive: 0xffffff, emissiveMap: front, emissiveIntensity: opts.style === "sticker" ? 0.62 : 0.5 });
   const fp = new Mesh(new PlaneGeometry(art, art), fm); fp.position.z = depth / 2 + 0.036; grp.add(fp);
-  const bm = new MeshStandardMaterial({ map: backTexture(opts.rarity, opts.style), metalness: opts.style === "sticker" ? 0 : 0.8, roughness: 0.4 });
-  const bp = new Mesh(new PlaneGeometry(art * 0.78, art * 0.78), bm); bp.position.z = -depth / 2 - 0.036; bp.rotation.y = Math.PI; bp.visible = false; grp.add(bp);
-  // o verso é o mesmo corpo; a placa traseira só desenha o relevo
-  bp.visible = true; bp.scale.set(1, 1, 1);
+  const bm = new MeshStandardMaterial({ map: front, transparent: true, alphaTest: 0.04, metalness: opts.style === "sticker" ? 0 : 0.35, roughness: opts.style === "sticker" ? 0.55 : 0.42, emissive: 0xffffff, emissiveMap: front, emissiveIntensity: opts.style === "sticker" ? 0.62 : 0.5 });
+  const bp = new Mesh(new PlaneGeometry(art, art), bm); bp.position.z = -(depth / 2 + 0.036); bp.rotation.y = Math.PI; grp.add(bp);
 
-  let rx = 0.12, ry = -0.5, vx = 0, vy = 0, drag = false, lx = 0, ly = 0, t0 = performance.now(), dirty = true, alive = true;
+  let vx = 0, vy = 0, lastMove = 0, drag = false, lx = 0, ly = 0, lastTap = 0, moved = false, touched = false, reset = false, t0 = performance.now(), dirty = true, alive = true;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const AX = new Vector3(1, 0, 0), AY = new Vector3(0, 1, 0), HOME = new Quaternion().setFromEuler(new Euler(0.1, 0, 0));
+  grp.rotation.set(0.1, -0.5, 0);
   const cv = renderer.domElement;
-  const down = (e) => { drag = true; lx = e.clientX; ly = e.clientY; vx = vy = 0; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
-  const move = (e) => { if (!drag) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; vy = dx * 0.012; vx = dy * 0.012; ry += vy; rx = Math.max(-0.9, Math.min(0.9, rx + vx)); };
-  const up = () => { drag = false; cv.style.cursor = "grab"; };
+  const down = (e) => {
+    const now = performance.now(); drag = true; moved = false; touched = true; reset = false; lx = e.clientX; ly = e.clientY; vx = vy = 0;
+    if (now - lastTap < 320) { reset = true; drag = false; } lastTap = now;
+    cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing";
+  };
+  const move = (e) => {
+    if (!drag) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+    vy = dx * 0.012; vx = dy * 0.012; lastMove = performance.now();
+    grp.rotateOnWorldAxis(AY, vy); grp.rotateOnWorldAxis(AX, vx);
+  };
+  const up = () => { drag = false; cv.style.cursor = "grab"; if (moved) lastTap = 0; if (performance.now() - lastMove > 90) { vx = vy = 0; } };
   cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 
   function frame(now) {
     if (!alive) return;
     if (!el.isConnected) return api.dispose();
     const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-    if (!drag) {
-      ry += vy; vy *= 0.94;
-      if (Math.abs(vy) < 0.012) { // volta suavemente para a frente, com leve balanço
-        const home = Math.round(ry / TAU) * TAU + (reduce ? 0 : Math.sin(now / 900) * 0.32);
-        ry += (home - ry) * Math.min(1, dt * 3);
-      }
-      rx += ((reduce ? 0.1 : 0.1 + Math.sin(now / 1300) * 0.07) - rx) * Math.min(1, dt * 3);
+    if (reset) { grp.quaternion.slerp(HOME, Math.min(1, dt * 7)); if (grp.quaternion.angleTo(HOME) < 0.01) reset = false; }
+    else if (!drag && touched) {
+      // continua girando pela inércia e para onde parar, sem voltar para a frente
+      const k = dt * 60;
+      if (Math.abs(vx) + Math.abs(vy) > 0.0006) { grp.rotateOnWorldAxis(AY, vy * k); grp.rotateOnWorldAxis(AX, vx * k); const f = Math.exp(-dt * 3.4); vx *= f; vy *= f; }
+    } else if (!touched && !reduce) {
+      grp.rotation.set(0.1 + Math.sin(now / 1300) * 0.06, Math.sin(now / 900) * 0.34, 0); // balanço leve só até o primeiro toque
     }
-    grp.rotation.set(rx, ry, 0);
     renderer.render(scene, cam);
     requestAnimationFrame(frame);
   }

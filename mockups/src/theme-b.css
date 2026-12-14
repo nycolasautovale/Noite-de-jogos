@@ -92,3 +92,9 @@
 .hdr .hello{line-height:1.08}
 .unlock .hint{color:#fff;opacity:.95;font-weight:800}
 .unlock .card{--tx:var(--ink);--tx2:#4a4b5c}
+.seg button{color:var(--ink)}
+.seg button.on{color:var(--ink)}
+.back{color:#fff}
+:root{--pill-bd:2px solid var(--ink)}
+.pill.pend{color:var(--ink);background:#fff;border:2px dashed var(--ink);opacity:1}
+.mine h3,.fgroup h4{text-shadow:none;color:var(--ink)}

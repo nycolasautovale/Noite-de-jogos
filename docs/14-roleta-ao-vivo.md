@@ -15,6 +15,18 @@ A decisão anterior continua valendo para o resto do app: não há controle de t
 5. Quem abre o app no meio do giro entra na posição certa (a animação pula para o ponto em que o giro está). Quem está em outra tela é levado à roleta.
 6. No fim, todos veem o mesmo resultado. Quem girou (ou o admin) toca em **Jogar este**.
 
+## Filtros do sorteio
+
+A tela da roleta mostra quantos jogos estão no sorteio e um resumo (por exemplo, "4 pessoas, até 45 min, leve"). O botão **Filtros** abre uma folha com:
+
+- **Quantas pessoas vão jogar:** começa igual ao número na mesa e pode ser ajustado.
+- **Tempo máximo:** qualquer, 20, 45 ou 90 minutos.
+- **Dificuldade:** leve, média ou pesada (várias podem ser escolhidas).
+- **Tipo de jogo:** tabuleiro, cartas, festa ou destreza (várias podem ser escolhidas).
+- **Dono:** só jogos de quem está na mesa.
+
+O botão da folha mostra na hora quantos jogos passam ("Ver 4 jogos"). Se nenhum jogo passar, a tela diz isso e orienta a tirar um filtro.
+
 ## Proposta técnica
 
 - **Supabase Realtime (canal de broadcast)** para o aviso único, com a escolha do jogo feita em uma função no servidor.
