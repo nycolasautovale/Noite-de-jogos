@@ -41,6 +41,6 @@ O sorteio é o mesmo para todos (ver `14`): servidor escolhe, avisa uma vez, e c
 
 ## Em aberto
 
-1. Qual é o modo padrão para quem nunca escolheu.
-2. Se a estante também aparece na tela "Escolher na estante" da sala da noite.
+1. Modo padrão para quem nunca escolheu: grade e carrossel (decidido).
+2. Se o botão "Escolher manualmente" da sala da noite deve abrir sempre a visualização que a pessoa escolheu (decidido: sim).
 3. Caixa por foto enviada pelo dono ou capa padrão em caixa genérica.
