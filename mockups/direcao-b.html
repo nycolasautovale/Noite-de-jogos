@@ -779,7 +779,7 @@ function renderNight() {
     <div class="sec-h"><h2>Quem vem</h2></div>
     <div class="list">${rows}</div>
     <div class="sec-h"><h2>Escolher o jogo</h2></div>
-    <div class="cmd1"><button class="btn pri" data-go="spin" ${!S.open || n < 2 ? "disabled" : ""}>Sortear jogo</button><button class="btn sec" data-go="games">Escolher na estante</button></div>
+    <div class="cmd1"><button class="btn pri" data-go="spin" ${!S.open || n < 2 ? "disabled" : ""}>Sortear jogo</button><button class="btn sec" data-go="games">Escolher manualmente</button></div>
     ${!S.open ? `<p class="hint">Abra a sala para sortear.</p>` : n < 2 ? `<p class="hint">Precisa de pelo menos 2 pessoas confirmadas para sortear.</p>` : `<p class="hint">O sorteio considera as ${n} pessoas que vão e aparece ao vivo para todas.</p>`}
     <div class="sec-h"><h2>Jogos desta noite</h2></div>${log}`;
 }

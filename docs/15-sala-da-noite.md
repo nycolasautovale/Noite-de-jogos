@@ -29,7 +29,7 @@ Confirmar presença antes só mudava um botão. A sala da noite é onde se vê *
 - "Sua presença": responder (Vou, Não vou) ou desfazer.
 - Prazo para confirmar e os lembretes automáticos.
 - Lista de todos os membros com resposta, horário e etiquetas (anfitrião, admin, você).
-- **Sortear jogo** (precisa de sala aberta e pelo menos 2 pessoas que vão) e **Escolher na estante**.
+- **Sortear jogo** (precisa de sala aberta e pelo menos 2 pessoas que vão) e **Escolher manualmente**.
 - "Jogos desta noite": cada jogo encerrado e confirmado, com número de partidas e quem venceu.
 
 ## Prazo e lembretes
