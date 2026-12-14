@@ -30,11 +30,11 @@ function coverIsland() {
       k++;
     }
   });
-  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#1E4E79"/>${out}</svg>`;
+  return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="#1E4E79"/>${out}</svg>`;
 }
 
 function coverMoon() {
-  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
   <rect width="300" height="400" fill="#27325A"/>
   <circle cx="190" cy="140" r="96" fill="#F5D061"/>
   <circle cx="110" cy="230" r="84" fill="#F08FAE"/>
@@ -51,7 +51,7 @@ function coverTiles() {
     const i = (r * 3 + c * 2) % 5, x = c * 100, y = r * 100;
     out += `<g transform="translate(${x} ${y})"><rect width="100" height="100" fill="${bg[(r + c) % 5]}" stroke="#4b6f2c" stroke-width="2"/><path d="${roads[i]}" stroke="#EBDDAE" stroke-width="12" fill="none"/>${(r + c) % 3 === 0 ? '<rect x="62" y="14" width="24" height="22" fill="#B5442E"/><path d="M58 14 L74 0 L90 14Z" fill="#7d2a1b"/>' : ""}</g>`;
   }
-  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
+  return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
 }
 
 function coverCards() {
@@ -60,7 +60,7 @@ function coverCards() {
   cs.forEach(([c, a], i) => {
     out += `<g transform="translate(150 360) rotate(${a}) translate(-62 -250)"><rect width="124" height="190" rx="14" fill="${c}"/><rect x="9" y="9" width="106" height="172" rx="9" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><text x="62" y="118" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="84" fill="#fff">${i + 3}</text></g>`;
   });
-  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
+  return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
 }
 
 /* ---------- Ícones de medalha (caixa 100 x 100) ---------- */
@@ -85,7 +85,7 @@ function coverAbstract(seed, pal) {
     else if (t === 1) out += `<rect x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z * 0.6}" fill="${c}" transform="rotate(${Math.floor(r() * 90)} ${x} ${y})"/>`;
     else out += `<polygon points="${x},${y - z / 2} ${x + z / 2},${y + z / 2} ${x - z / 2},${y + z / 2}" fill="${c}"/>`;
   }
-  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
+  return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
 }
 
 /* ---------- Adesivo (direção B) ---------- */
@@ -107,7 +107,7 @@ function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
     : k.shape === "hex" ? `<polygon points="${hexPts(100, 100, 88)}"/>`
     : `<circle cx="100" cy="100" r="84"/>`;
   const fill = locked ? "#d9d3c2" : k.f, st = locked ? "#8e8977" : ink;
-  return `<svg viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
+  return `<svg class="art stk" viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
   <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${body}</g>
   <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round">${body}</g>
   <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${ICONS[icon]}</g>

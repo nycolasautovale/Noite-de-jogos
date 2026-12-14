@@ -9,17 +9,19 @@ FONTS = [("Bowlby One", 400, "bowlby-one-latin-400-normal.woff2"),
          ("Figtree", 600, "figtree-latin-600-normal.woff2"),
          ("Figtree", 800, "figtree-latin-800-normal.woff2"),
          ("Silkscreen", 400, "silkscreen-latin-400-normal.woff2"),
-         ("Silkscreen", 700, "silkscreen-latin-700-normal.woff2")]
+         ("Silkscreen", 700, "silkscreen-latin-700-normal.woff2"),
+         ("Jersey 15", 400, "jersey-15-latin-400-normal.woff2")]
 
 def font_css():
     out = []
     for fam, w, f in FONTS:
         b64 = base64.b64encode((src / "fonts" / f).read_bytes()).decode()
-        out.append(f'@font-face{{font-family:"{fam}";font-weight:{w};font-display:block;src:url(data:font/woff2;base64,{b64}) format("woff2")}}')
+        adj = "size-adjust:128%;" if fam == "Jersey 15" else ""
+        out.append(f'@font-face{{font-family:"{fam}";font-weight:{w};font-display:block;{adj}src:url(data:font/woff2;base64,{b64}) format("woff2")}}')
     return "\n".join(out)
 
 css = font_css() + "".join((src / n).read_text() for n in ("base.css", "theme-b.css", "theme-c.css", "theme-retro.css"))
-parts = {k: (src / f).read_text() for k, f in (("art", "art.js"), ("medal", "medal3d.bundle.js"), ("shelf", "shelf3d.bundle.js"), ("app", "app.js"))}
+parts = {k: (src / f).read_text() for k, f in (("art", "art.js"), ("retro", "retro.js"), ("medal", "medal3d.bundle.js"), ("shelf", "shelf3d.bundle.js"), ("app", "app.js"))}
 html = f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -35,6 +37,9 @@ html = f"""<!doctype html>
 <div class="app" id="app"></div>
 <script>
 {parts['art']}
+</script>
+<script>
+{parts['retro']}
 </script>
 <script>
 {parts['medal']}

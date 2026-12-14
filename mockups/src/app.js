@@ -142,6 +142,9 @@ const ICO = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
   filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
 };
+const RETRO = () => document.documentElement.dataset.tema === "retro";
+const icone = (k, extra) => (RETRO() && window.__pxIcon && window.__pxIcon(k, extra)) || `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const sfx = (n) => { try { window.__sfx && window.__sfx[n](); } catch (e) {} };
 const TABS = [["home", "Início"], ["games", "Jogos"], ["night", "Noite"], ["rank", "Placar"], ["profile", "Perfil"]];
 const VIEWS = ["home", "games", "night", "spin", "rank", "profile", "config"];
 const app = $("#app");
@@ -149,7 +152,7 @@ const app = $("#app");
 app.innerHTML = `
   <div class="bgfx"></div>
   <div class="stage" id="stage">${VIEWS.map((k) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}</div>
-  <nav class="nav" id="nav" aria-label="Navegação principal">${TABS.map(([k, l]) => `<button data-go="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="lb">${l}</span></button>`).join("")}</nav>
+  <nav class="nav" id="nav" aria-label="Navegação principal"></nav>
   <section class="layer" id="play"></section>
   <section class="layer" id="summary"></section>
   <section class="layer unlock" id="unlock"></section>
@@ -163,14 +166,18 @@ function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("o
 
 /* ---------- Navegação ---------- */
 const RENDER = { home: () => renderHome(), games: () => renderGames(), night: () => renderNight(), spin: () => renderSpin(), rank: () => renderRank(), profile: () => renderProfile(), config: () => renderConfig() };
+function buildNav() { $("#nav").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" aria-label="${l}">${icone(k)}<span class="lb">${l}</span></button>`).join(""); markNav(S.tab || "home"); }
+function markNav(tab) {
+  const navTab = tab === "spin" ? "night" : tab === "config" ? "home" : tab;
+  $$("#nav button").forEach((b) => { const on = b.dataset.go === navTab; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+}
 function go(tab) {
   killShelves();
   if (tab === "spin" && !S.ev) tab = "night";
   if (!RENDER[tab]) tab = "home";
   S.tab = tab; $("#toast").classList.remove("on");
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
-  const navTab = tab === "spin" ? "night" : tab === "config" ? "home" : tab;
-  $$("#nav button").forEach((b) => { const on = b.dataset.go === navTab; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+  markNav(tab);
   RENDER[tab]();
   $("#v-" + tab).scrollTop = 0;
   history.replaceState(null, "", "#" + tab);
@@ -268,7 +275,7 @@ function bindTicket() {
   h.addEventListener("click", () => { if (moved || tearing) { moved = false; return; } run(1, reduce ? 10 : 520, finish); });
 }
 function tearTicket(tk, to) {
-  if (tearing) return; tearing = true; vib([30, 40, 90]);
+  if (tearing) return; tearing = true; vib([30, 40, 90]); sfx("ok");
   tk.classList.add("tearing"); tk.style.setProperty("--p", 1); const st = $("#tkStub"); st && st.classList.add("fall");
   const main = $(".tmain", tk), old = $(".stamp", main), stamp = document.createElement("div");
   stamp.className = "stamp ok thump"; stamp.textContent = "VOU";
@@ -279,7 +286,7 @@ function tearTicket(tk, to) {
   setTimeout(() => { tearing = false; setMine(to); renderHome(); }, reduce ? 50 : 1000);
 }
 function shakeNo() {
-  const tk = $("#tkt"); if (!tk || tearing) return; tearing = true; vib([60, 40, 60]);
+  const tk = $("#tkt"); if (!tk || tearing) return; tearing = true; vib([60, 40, 60]); sfx("no");
   tk.classList.add("shake"); const old = $(".tmain .stamp", tk); old && old.remove();
   const st = document.createElement("div"); st.className = "stamp no thump"; st.textContent = "NÃO VOU"; $(".tmain", tk).appendChild(st);
   setTimeout(() => { tearing = false; setMine("nao"); renderHome(); }, reduce ? 50 : 900);
@@ -419,7 +426,7 @@ function renderGames() {
   $("#v-games").innerHTML = `
     <header class="hdr"><div><p class="hello">Jogos do grupo</p><p class="sub">${GAMES.length} jogos${S.ev && present().length ? `, ${GAMES.filter((g) => !ownerHere(g)).length} com dono que não vai` : ""}</p></div></header>
     ${HAS3D() ? `<div class="seg two" role="group" aria-label="Como ver os jogos"><button class="${S.vw.games === "grade" ? "on" : ""}" data-act="vwg" data-id="grade" aria-pressed="${S.vw.games === "grade"}">Grade</button><button class="${S.vw.games === "estante" ? "on" : ""}" data-act="vwg" data-id="estante" aria-pressed="${S.vw.games === "estante"}">Estante</button></div>` : ""}
-    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.search}</svg><input id="q" type="search" placeholder="Buscar jogo" value="${S.q.replace(/"/g, "")}" aria-label="Buscar jogo"></label>
+    <label class="search">${icone("search")}<input id="q" type="search" placeholder="Buscar jogo" value="${S.q.replace(/"/g, "")}" aria-label="Buscar jogo"></label>
     <div class="chips">${chip("todos", "Todos")}${chip("fit", present().length ? `Cabem em ${present().length}` : "Cabem na noite")}${chip("short", "Até 45 min")}${chip("light", "Leves")}</div>
     <div id="ggrid"></div>`;
   fillGrid();
@@ -429,7 +436,7 @@ function fillShelf(L) {
   const box = $("#ggrid");
   if (!shJ || !shJ.el.isConnected) {
     box.innerHTML = `<div class="shelfbox" id="gsh"><div class="dz" id="gdz">Solte aqui para colocar na mesa</div></div><div class="shctl" id="gctl"></div>`;
-    shJ = Shelf3D.mount($("#gsh"), { interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
+    shJ = Shelf3D.mount($("#gsh"), { pixel: RETRO() ? 0.42 : 0, interactive: true, mesa: true, onTap: (id) => id && openShelfCard(id), onMesa: (ids) => { S.mesaIds = ids; shCtl(); }, onDrag: (on) => { const z = $("#gdz"); z && z.classList.toggle("on", on); } });
     if (!shJ) { S.vw.games = "grade"; return fillGrid(); }
     S.mesaIds.forEach((id) => shJ.addMesa(id, gShelf(GAMES.find((g) => g.id === id))));
   }
@@ -513,7 +520,7 @@ function renderSpin() {
   $("#v-spin").innerHTML = `
     <header class="hdr"><div><p class="hello">A roleta<br>decide</p><p class="sub"><button class="back" data-go="night">Voltar à sala da noite</button></p></div></header>
     ${HAS3D() ? `<div class="seg two" role="group" aria-label="Como ver o sorteio"><button class="${S.vw.spin === "carrossel" ? "on" : ""}" data-act="vws" data-id="carrossel" aria-pressed="${S.vw.spin === "carrossel"}">Carrossel</button><button class="${S.vw.spin === "estante" ? "on" : ""}" data-act="vws" data-id="estante" aria-pressed="${S.vw.spin === "estante"}">Estante</button></div>` : ""}
-    <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>Filtros</button></div><p class="fsum" id="fsum"></p></div>
+    <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros">${RETRO() ? icone("filter", "fx") : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>`}Filtros</button></div><p class="fsum" id="fsum"></p></div>
     ${`<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas que vão</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>`}
     <div id="sp"></div>
     <button class="btn pri" id="spinBtn" data-act="spin">Girar</button>
@@ -577,7 +584,7 @@ function mountSpinShelf(sample, total) {
   const box = $("#sp");
   if (!shS || !shS.el.isConnected) {
     box.innerHTML = `<div class="shelfbox" id="ssh"></div><p class="hint" id="shnote" style="text-align:center"></p>`;
-    shS = Shelf3D.mount($("#ssh"), { interactive: false, mesa: false });
+    shS = Shelf3D.mount($("#ssh"), { pixel: RETRO() ? 0.42 : 0, interactive: false, mesa: false });
     if (!shS) { S.vw.spin = "carrossel"; return drawSpinner(); }
   }
   shS.clearTable(); shS.clearGlow(); shS.setGames(sample.map(gShelf), 0);
@@ -628,7 +635,7 @@ function runSpin(ev, mine) {
   an.onfinish = () => { st.style.transform = `translateX(${x1}px)`; an.cancel(); finishSpin(win); };
 }
 function finishSpin(g) {
-  S.spinning = false; S.winner = g; vib([30, 40, 60]);
+  S.spinning = false; S.winner = g; vib([30, 40, 60]); sfx("coin");
   $("#spinBtn").disabled = false; $("#spinBtn").textContent = "Girar de novo";
   const r = $("#res");
   r.innerHTML = `<div class="r1"><div class="cover">${g.cv()}</div><div><h3 class="title">${g.n}</h3><p>${g.sub}</p></div></div>
@@ -862,6 +869,7 @@ function renderProfile() {
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
     ${`<div class="sec-h"><h2>Estilo</h2></div><div class="chips" id="estilos">${[["papel", "Papel"], ["retro", "Retrô"]].map(([k, l]) => `<button class="chip ${(document.documentElement.dataset.tema || "papel") === k ? "on" : ""}" data-act="tema" data-id="${k}" aria-pressed="${(document.documentElement.dataset.tema || "papel") === k}">${l}</button>`).join("")}</div>`}
+    ${RETRO() ? `<div class="sec-h"><h2>Sons</h2></div><div class="chips" id="sons">${[["on", "Ligados"], ["off", "Desligados"]].map(([k, l]) => `<button class="chip ${(window.__sfx.ligado() ? "on" : "off") === k ? "on" : ""}" data-act="som" data-id="${k}" aria-pressed="${(window.__sfx.ligado() ? "on" : "off") === k}">${l}</button>`).join("")}</div>` : ""}
     ${document.documentElement.dataset.tema === "retro" ? "" : `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
     <div class="card cfgcard"><label class="fld"><span>Aparece no início, ao lado da temporada</span><input id="gnome" type="text" maxlength="30" value="${gname().replace(/"/g, "&quot;")}" placeholder="${GN_PAD}" autocomplete="off"></label><button class="btn sec" data-act="gsave">Salvar nome</button><p class="note" style="margin:8px 0 0">No app real, só os admins editam.</p></div>
@@ -894,7 +902,7 @@ function stage3D(el, a, size, locked) {
   if (locked || !window.Medal3D) return fallback();
   el.style.height = size + "px";
   const svg = sticker(a.ic, a.r, 1024, false, 0);
-  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size });
+  m3 = window.Medal3D.mount(el, { svg, shape: SHAPE[a.r], rarity: a.r, style: "sticker", size, pixel: RETRO() ? 0.3 : 0 });
   if (!m3) fallback();
 }
 function bindTilt(el) {
@@ -926,7 +934,7 @@ function showUnlock(id) {
     <div class="scroll"><div id="ut" class="m3dwrap"></div>
     <div class="card">${info}</div><p class="hint">Arraste a medalha para girar.</p></div>
     <div class="foot"><button class="btn pri" data-act="uprof">Ver no perfil</button><button class="btn sec" data-act="ushare">Compartilhar</button></div>`;
-  $("#toast").classList.remove("on"); layer("unlock", true); stage3D($("#ut"), a, big, false); vib(a.r === "legend" ? [60, 40, 60, 40, 120] : [40, 30, 40]);
+  $("#toast").classList.remove("on"); layer("unlock", true); sfx("win"); stage3D($("#ut"), a, big, false); vib(a.r === "legend" ? [60, 40, 60, 40, 120] : [40, 30, 40]);
 }
 
 /* ---------- Folha e eventos ---------- */
@@ -1022,13 +1030,15 @@ app.addEventListener("click", (e) => {
     case "lgsair": lgSair(); break;
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
-    case "tema": { if (id === "retro") document.documentElement.dataset.tema = "retro"; else delete document.documentElement.dataset.tema; try { localStorage.setItem("nj-tema", id); } catch (e) {} renderProfile(); break; }
+    case "tema": { if (id === "retro") document.documentElement.dataset.tema = "retro"; else delete document.documentElement.dataset.tema; try { localStorage.setItem("nj-tema", id); } catch (e) {} const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = id === "retro" ? "#1A1410" : "#243059"; buildNav(); renderProfile(); window.__retroScan && window.__retroScan(); sfx("coin"); break; }
+    case "som": { window.__sfx.set(id === "on"); renderProfile(); sfx("tap"); break; }
     case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
     case "uprof": layer("unlock", false); go("profile"); break;
     case "ushare": toast("Imagem do resultado pronta para compartilhar"); break;
   }
 });
 
+buildNav();
 window.__sh = { J: () => shJ, S: () => shS };
 
 /* ---------- Login (simulado: não fala com o Google) ---------- */

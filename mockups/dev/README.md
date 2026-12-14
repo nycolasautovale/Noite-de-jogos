@@ -19,3 +19,6 @@ Cada `.mjs` é um roteiro Playwright (tema, login, convite, convite2, grupo, vaz
 Alguns scripts têm caminhos absolutos `/projects/sandbox/...`; ajuste se o repositório estiver em outro lugar.
 O WebGL no ambiente sem GPU precisa dos flags `--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`.
 O teste `rt.mjs` (tempo real) precisa de servidor http e contexto compartilhado (BroadcastChannel).
+
+## Revisão visual do estilo Retrô
+`node tour.mjs retro` percorre as telas e salva capturas em `/projects/sandbox/.work/tour-retro`; `node folhas.mjs retro 4` monta folhas de contato com 4 telas cada. `troca.mjs` testa a troca Papel/Retrô.
