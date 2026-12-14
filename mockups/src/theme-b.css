@@ -30,6 +30,8 @@
   --bar-bg:#fff; --bar-bd:2.5px solid var(--ink); --bar-fill:var(--mint);
   --stat-bg:#fff; --stat-tx:var(--ink); --stat-bd:2.5px solid var(--ink); --stat-sh:3px 3px 0 var(--ink);
   --ic-w:2.3;
+  --live-bg:#fff; --live-tx:var(--ink); --live-bd:2.5px solid var(--ink);
+  --it-sh:4px 4px 0 var(--ink); --it-sh-c:6px 6px 0 var(--ink);
 }
 .bgfx{background-image:radial-gradient(#2336BC 2.2px,transparent 2.6px);background-size:14px 14px}
 .hdr .hello,.sec-h h2,.title.sh{text-shadow:3px 3px 0 var(--ink)}

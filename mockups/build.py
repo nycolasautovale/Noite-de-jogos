@@ -10,13 +10,15 @@ FONTS = {
           ("Schibsted Grotesk", 400, "schibsted-grotesk-latin-400-normal.woff2"),
           ("Schibsted Grotesk", 500, "schibsted-grotesk-latin-500-normal.woff2"),
           ("Schibsted Grotesk", 700, "schibsted-grotesk-latin-700-normal.woff2")],
+    "C": None,
     "B": [("Bowlby One", 400, "bowlby-one-latin-400-normal.woff2"),
           ("Figtree", 400, "figtree-latin-400-normal.woff2"),
           ("Figtree", 600, "figtree-latin-600-normal.woff2"),
           ("Figtree", 800, "figtree-latin-800-normal.woff2")],
 }
-TITLE = {"A": "Direção A: Biblioteca", "B": "Direção B: Caixa de jogo"}
-COLOR = {"A": "#11151C", "B": "#2A3FD6"}
+FONTS["C"] = FONTS["B"]
+TITLE = {"A": "Direção A: Biblioteca", "B": "Direção B: Caixa de jogo", "C": "Direção C: Caixa de jogo com carrossel"}
+COLOR = {"A": "#11151C", "B": "#2A3FD6", "C": "#15523F"}
 
 def font_css(theme):
     out = []
@@ -26,8 +28,10 @@ def font_css(theme):
     return "\n".join(out)
 
 def build(theme):
-    css = font_css(theme) + (src / "base.css").read_text() + (src / f"theme-{theme.lower()}.css").read_text()
+    themes = {"A": ["theme-a.css"], "B": ["theme-b.css"], "C": ["theme-b.css", "theme-c.css"]}[theme]
+    css = font_css(theme) + (src / "base.css").read_text() + "".join((src / t).read_text() for t in themes)
     art = (src / "art.js").read_text()
+    m3d = (src / "medal3d.bundle.js").read_text() if theme != "B" else ""
     app = (src / "app.js").read_text()
     html = f"""<!doctype html>
 <html lang="pt-BR">
@@ -47,6 +51,9 @@ def build(theme):
 {art}
 </script>
 <script>
+{m3d}
+</script>
+<script>
 {app}
 </script>
 </body>
@@ -54,6 +61,6 @@ def build(theme):
 """
     (root / f"direcao-{theme.lower()}.html").write_text(html, encoding="utf-8")
 
-for t in ("A", "B"):
+for t in ("A", "B", "C"):
     build(t)
 print("ok")

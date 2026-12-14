@@ -1,6 +1,7 @@
 /* Protótipo clicável. Dados de exemplo, sem servidor. A direção vem de window.__THEME ("A" ou "B"). */
 (() => {
-const A = window.__THEME === "A";
+const TH = window.__THEME, A = TH === "A", C = TH === "C", CAR = TH !== "B";
+try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "feltro"; } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,7 +103,7 @@ function go(tab) {
   $("#v-" + tab).scrollTop = 0;
   history.replaceState(null, "", "#" + tab);
 }
-const layer = (id, on) => $("#" + id).classList.toggle("on", on);
+const layer = (id, on) => { if (!on && id === "unlock") kill3D(); $("#" + id).classList.toggle("on", on); };
 
 /* ---------- Início ---------- */
 function renderHome() {
@@ -168,8 +169,10 @@ function renderSpin() {
   $("#v-spin").innerHTML = `
     <header class="hdr"><div><p class="hello">${A ? "Sortear jogo" : "A roleta<br>decide"}</p><p class="sub">Entre os jogos que servem para hoje</p></div></header>
     <div class="card pool"><p><span class="n" id="pn"></span> <span id="pt"></span></p><div class="chips">${chip("fit", "Cabem em 5")}${chip("short", "Até 45 min")}${chip("light", "Só leves")}</div></div>
+    ${CAR ? `<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para os 5 presentes</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${PRESENT.map((p) => av(p, 26)).join("")}</div></div>` : ""}
     <div id="sp"></div>
     <button class="btn pri" id="spinBtn" data-act="spin">Girar</button>
+    ${CAR ? `<p class="hint" style="text-align:center">Protótipo: abra esta página em duas abas e gire em uma delas para ver as duas sincronizadas.</p>` : ""}
     <div class="card res" id="res"></div>`;
   drawSpinner();
 }
@@ -181,9 +184,9 @@ function drawSpinner() {
   $("#res").classList.remove("on");
   if (!P.length) { box.innerHTML = `<p class="empty">Nenhum jogo cabe com esses filtros. Tire um filtro para sortear.</p>`; return; }
   if (P.length === 1) { box.innerHTML = `<p class="empty">Só um jogo serve com esses filtros: ${P[0].n}. Tire um filtro para sortear entre mais jogos.</p>`; return; }
-  if (A) {
+  if (CAR) {
     const seq = []; while (seq.length < 30) seq.push(...shuffle(P));
-    box.innerHTML = `<div class="stageSpin"><div class="carousel" id="car"><div class="ticks">${Array.from({ length: 31 }, (_, i) => `<i class="${i === 15 ? "c" : ""}"></i>`).join("")}</div><div class="strip" id="strip">${seq.map((g) => `<div class="it" data-id="${g.id}">${g.cv()}</div>`).join("")}</div></div></div>`;
+    box.innerHTML = carouselHTML(seq);
     centerStrip(Math.min(2, seq.length - 1));
   } else {
     const n = P.length, step = 360 / n, cols = ["#FF5238", "#FFC72C", "#6EE0B0", "#FFFFFF"], c = 170, R = 138;
@@ -204,39 +207,67 @@ function centerStrip(idx) {
   st.style.transform = `translateX(${car.clientWidth / 2 - (idx * 190 + 88)}px)`;
   $$(".it", st).forEach((e, i) => e.classList.toggle("c", i === idx));
 }
+/* sorteio determinístico: todos os aparelhos montam a mesma fita a partir da mesma semente */
+function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
+function seqFor(P, seed, win) {
+  const r = rng(seed), out = [];
+  while (out.length < 30) { const a = [...P]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } out.push(...a); }
+  out[out.length - 5] = win; return out;
+}
+function carouselHTML(seq) {
+  return `<div class="stageSpin"><div class="carousel" id="car"><div class="ticks">${Array.from({ length: 31 }, (_, i) => `<i class="${i === 15 ? "c" : ""}"></i>`).join("")}</div><div class="strip" id="strip">${seq.map((g) => `<div class="it" data-id="${g.id}">${g.cv()}</div>`).join("")}</div></div></div>`;
+}
+let bc = null;
+try { if ("BroadcastChannel" in window) { bc = new BroadcastChannel("noite-de-jogos"); bc.onmessage = (e) => { if (e.data && e.data.t === "spin" && CAR && !S.spinning) runSpin(e.data, false); }; } } catch (e) { bc = null; }
+
 function spin() {
   if (S.spinning) return;
   const P = pool(); if (P.length < 2) return;
+  if (!CAR) return spinWheel(P);
+  const win = P[Math.floor(Math.random() * P.length)];
+  const ev = { t: "spin", pool: P.map((g) => g.id), win: win.id, seed: Math.floor(Math.random() * 1e9), start: Date.now() + 500, dur: reduce ? 500 : 4600 };
+  try { bc && bc.postMessage(ev); } catch (e) {}
+  runSpin(ev, true);
+}
+function runSpin(ev, mine) {
+  const P = ev.pool.map((id) => GAMES.find((g) => g.id === id)), win = GAMES.find((g) => g.id === ev.win);
+  if (S.tab !== "spin") go("spin");
   S.spinning = true; $("#spinBtn").disabled = true; $("#res").classList.remove("on"); vib(15);
-  const dur = reduce ? 500 : A ? 4200 : 5000;
-  if (A) {
-    const car = $("#car"), st = $("#strip"), items = $$(".it", st), win = P[Math.floor(Math.random() * P.length)];
-    const T = items.length - 5, W = car.clientWidth, start = 2;
-    items[T].dataset.id = win.id; items[T].innerHTML = win.cv();
-    const x0 = W / 2 - (start * 190 + 88), x1 = W / 2 - (T * 190 + 88);
-    const an = st.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: dur, easing: "cubic-bezier(.12,.7,.08,1)", fill: "forwards" });
-    let last = -1;
-    const tick = () => {
-      const tx = new DOMMatrix(getComputedStyle(st).transform).m41, idx = Math.round((W / 2 - tx - 88) / 190);
-      if (idx !== last) { last = idx; items.forEach((e, i) => e.classList.toggle("c", i === idx)); vib(6); }
-      if (S.spinning) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    an.onfinish = () => { st.style.transform = `translateX(${x1}px)`; an.cancel(); finishSpin(win); };
-  } else {
-    const g = $("#wg"), n = P.length, step = 360 / n, t = Math.floor(Math.random() * n), win = S.wp[t];
-    const final = Math.ceil(S.rot / 360) * 360 + 360 * 6 - (t * step + step / 2) + (Math.random() - .5) * step * .5;
-    const an = g.animate([{ transform: `rotate(${S.rot}deg)` }, { transform: `rotate(${final}deg)` }], { duration: dur, easing: "cubic-bezier(.12,.6,.1,1)", fill: "forwards" });
-    let last = -1;
-    const tick = () => {
-      const m = new DOMMatrix(getComputedStyle(g).transform), ang = ((Math.atan2(m.m12, m.m11) * 180) / Math.PI + 360) % 360, idx = Math.floor((((360 - ang) % 360)) / step);
-      if (idx !== last) { last = idx; vib(6); }
-      if (S.spinning) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    S.rot = final;
-    an.onfinish = () => { g.style.transform = `rotate(${final}deg)`; an.cancel(); finishSpin(win); };
-  }
+  $("#liveTxt") && ($("#liveTxt").textContent = mine ? "Você girou. Todos estão vendo agora." : "Girado em outro aparelho. Você está vendo ao vivo.");
+  if (!mine) toast("A roleta foi girada em outro aparelho");
+  const seq = seqFor(P, ev.seed, win);
+  $("#sp").innerHTML = carouselHTML(seq);
+  const car = $("#car"), st = $("#strip"), items = $$(".it", st), W = car.clientWidth, T = seq.length - 5, start = 2;
+  const x0 = W / 2 - (start * 190 + 88), x1 = W / 2 - (T * 190 + 88);
+  st.style.transform = `translateX(${x0}px)`; items.forEach((e, i) => e.classList.toggle("c", i === start));
+  const an = st.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: ev.dur, easing: "cubic-bezier(.12,.7,.08,1)", fill: "both" });
+  an.pause();
+  const wait = ev.start - Date.now();
+  an.currentTime = wait < 0 ? Math.min(-wait, ev.dur) : 0;
+  setTimeout(() => an.play(), Math.max(0, wait));
+  let last = -1;
+  const tick = () => {
+    const tx = new DOMMatrix(getComputedStyle(st).transform).m41, idx = Math.round((W / 2 - tx - 88) / 190);
+    if (idx !== last && idx >= 0 && idx < items.length) { last = idx; items.forEach((e, i) => e.classList.toggle("c", i === idx)); if (an.playState === "running") vib(6); }
+    if (S.spinning) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  an.onfinish = () => { st.style.transform = `translateX(${x1}px)`; an.cancel(); finishSpin(win); };
+}
+function spinWheel(P) {
+  S.spinning = true; $("#spinBtn").disabled = true; $("#res").classList.remove("on"); vib(15);
+  const dur = reduce ? 500 : 5000, g = $("#wg"), n = P.length, step = 360 / n, t = Math.floor(Math.random() * n), win = S.wp[t];
+  const final = Math.ceil(S.rot / 360) * 360 + 360 * 6 - (t * step + step / 2) + (Math.random() - .5) * step * .5;
+  const an = g.animate([{ transform: `rotate(${S.rot}deg)` }, { transform: `rotate(${final}deg)` }], { duration: dur, easing: "cubic-bezier(.12,.6,.1,1)", fill: "forwards" });
+  let last = -1;
+  const tick = () => {
+    const m = new DOMMatrix(getComputedStyle(g).transform), ang = ((Math.atan2(m.m12, m.m11) * 180) / Math.PI + 360) % 360, idx = Math.floor((((360 - ang) % 360)) / step);
+    if (idx !== last) { last = idx; vib(6); }
+    if (S.spinning) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  S.rot = final;
+  an.onfinish = () => { g.style.transform = `rotate(${final}deg)`; an.cancel(); finishSpin(win); };
 }
 function finishSpin(g) {
   S.spinning = false; S.winner = g; vib([30, 40, 60]);
@@ -352,8 +383,9 @@ function renderProfile() {
     <div class="slots">${slots}</div>
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
+    ${C ? `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["feltro", "vinho", "noite"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}
     <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>
-    <p class="hist" style="text-align:center"><a class="pro" style="color:var(--tx2)" href="${A ? "direcao-b.html" : "direcao-a.html"}">Ver a outra direção visual</a></p>`;
+    <p class="hist" style="text-align:center"><a class="pro" style="color:var(--tx2)" href="index.html">Ver as outras direções</a></p>`;
 }
 function allAch() {
   openSheet(`<h3 class="title t-m" style="margin-bottom:12px">Conquistas</h3><div class="agrid">${ACH.map((a) => `<button class="acell ${a.own ? "" : "lock"}" data-act="medal" data-id="${a.id}">${M(a, 64, !a.own)}<span>${a.n}</span><small>${a.own ? RARN[a.r] : a.prog ? a.prog[0] + " de " + a.prog[1] : RARN[a.r]}</small></button>`).join("")}</div>`);
@@ -361,14 +393,26 @@ function allAch() {
 function openMedal(id) {
   const a = ach(id);
   openSheet(`
-    <div class="tilt" id="tl"><div class="in">${M(a, 190, !a.own)}<div class="glare"></div></div></div>
+    <div id="tl" class="m3dwrap"></div>
     <h3 class="title t-m" style="text-align:center;margin:12px 0 6px">${a.n}</h3>
     <p style="text-align:center;font-size:15px">${a.d}</p>
     <p class="muted" style="text-align:center;font-size:13.5px;margin-top:10px"><b style="color:var(--tx)">${RARN[a.r]}.</b> ${a.pct}</p>
     ${a.own ? (a.by.length ? `<div class="appr" style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px;font-size:13px"><span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span class="muted">Aprovada por ${a.by.map((p) => PPL[p].n).join(", ").replace(/, ([^,]*)$/, " e $1")}</span></div>` : `<p class="muted" style="text-align:center;font-size:13px;margin-top:8px">Concedida automaticamente pelo sistema.</p>`)
       : a.prog ? `<div class="xp" style="margin:14px 0 0"><div class="bar"><i style="width:${(a.prog[0] / a.prog[1]) * 100}%"></i></div><small><span>${a.prog[0]} de ${a.prog[1]}</span><span>Faltam ${a.prog[1] - a.prog[0]}</span></small></div>` : `<p class="muted" style="text-align:center;font-size:13px;margin-top:8px">Precisa da aprovação dos jogadores presentes.</p>`}
-    <p class="hint" style="text-align:center">Mexa o dedo sobre a medalha.</p>`);
-  bindTilt($("#tl"));
+    <p class="hint" style="text-align:center">Arraste a medalha para girar.</p>`);
+  stage3D($("#tl"), a, 230, !a.own);
+}
+let m3 = null;
+function kill3D() { if (m3) { m3.dispose(); m3 = null; } }
+const SHAPE = { common: "circle", rare: "shield", epic: "hex", legend: "burst" };
+function stage3D(el, a, size, locked) {
+  kill3D();
+  const fallback = () => { el.className = "tilt"; el.innerHTML = `<div class="in">${M(a, size, locked)}<div class="glare"></div></div>`; bindTilt(el); };
+  if (locked || !window.Medal3D) return fallback();
+  el.style.height = size + "px";
+  const svg = A ? medal(a.ic, a.r, 1024) : sticker(a.ic, a.r, 1024, false, 0);
+  m3 = window.Medal3D.mount(el, { svg, shape: A ? "hex" : SHAPE[a.r], rarity: a.r, style: A ? "metal" : "sticker", size });
+  if (!m3) { el.style.height = ""; fallback(); }
 }
 function bindTilt(el) {
   if (!el) return;
@@ -383,24 +427,28 @@ function bindTilt(el) {
 /* ---------- Desbloqueio ---------- */
 function showUnlock(id) {
   const a = ach(id);
-  const confetti = !A ? (() => { const c = ["#FFC72C", "#6EE0B0", "#fff", "#2A3FD6", "#FF8FB8"]; let h = "", s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 40; i++) { const x = r() * 100, y = r() * 60, z = 8 + r() * 12, t = Math.floor(r() * 3), col = c[Math.floor(r() * c.length)], rot = Math.round(r() * 180);
-      h += `<i style="left:${x}%;top:${y}%;transform:rotate(${rot}deg);${t === 0 ? `width:${z}px;height:${z * .5}px;background:${col};border-radius:2px` : t === 1 ? `width:${z * .8}px;height:${z * .8}px;background:${col};border-radius:50%` : `border-left:${z * .5}px solid transparent;border-right:${z * .5}px solid transparent;border-bottom:${z}px solid ${col}`}"></i>`; }
-    return `<div class="conf">${h}</div>`; })() : "";
-  const big = a.r === "legend" ? 230 : 190;
+  const confetti = !A ? (() => {
+    const c = ["#FFC72C", "#6EE0B0", "#fff", "#FF5238", "#FF8FB8", "#8FB4FF"]; let s0 = 11; const r = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647); let h = "";
+    const shape = (z, col, t) => t === 0 ? `width:${z}px;height:${z * .5}px;background:${col};border-radius:2px` : t === 1 ? `width:${z * .8}px;height:${z * .8}px;background:${col};border-radius:50%` : `width:${z * .7}px;height:${z * .7}px;background:${col};clip-path:polygon(50% 0,100% 100%,0 100%)`;
+    for (let i = 0; i < 28; i++) { const ang = (i / 28) * Math.PI * 2 + r() * .3, d = 110 + r() * 150, z = 9 + r() * 10, col = c[Math.floor(r() * c.length)];
+      h += `<i class="bu" style="${shape(z, col, i % 3)};--bx:${Math.cos(ang) * d}px;--by:${Math.sin(ang) * d - 30}px;--rot:${Math.round(r() * 720)}deg"></i>`; }
+    for (let i = 0; i < 44; i++) { const z = 8 + r() * 10, col = c[Math.floor(r() * c.length)];
+      h += `<i class="fa" style="${shape(z, col, i % 3)};left:${(r() * 100).toFixed(1)}%;--dx:${Math.round((r() - .5) * 90)}px;--rot:${Math.round(360 + r() * 700)}deg;animation-duration:${(3.4 + r() * 3).toFixed(2)}s;animation-delay:-${(r() * 6).toFixed(2)}s"></i>`; }
+    return `<div class="conf" aria-hidden="true">${h}</div>`; })() : "";
+  const big = a.r === "legend" ? 250 : 210;
   const info = `<p class="small">Conquista desbloqueada</p><h2 class="title">${a.n}</h2><p>${a.d}</p>
     <div class="meta"><span class="gem"></span><span><b>${RARN[a.r]}.</b> ${a.pct}</span></div>
     <div class="appr">${a.by.length ? `<span class="stack">${a.by.map((p) => av(p, 26)).join("")}</span><span>Aprovada por ${a.by.map((p) => PPL[p].n).join(", ").replace(/, ([^,]*)$/, " e $1")}</span>` : `<span>Concedida automaticamente pelo sistema.</span>`}</div>`;
   $("#unlock").innerHTML = `<div class="rays"></div>${confetti}
-    <div class="scroll"><div class="tilt" id="ut"><div class="in">${M(a, big, false, -4)}<div class="glare"></div></div></div>
-    ${A ? info : `<div class="card">${info}</div>`}<p class="hint">Mexa o dedo sobre a medalha.</p></div>
+    <div class="scroll"><div id="ut" class="m3dwrap"></div>
+    ${A ? info : `<div class="card">${info}</div>`}<p class="hint">Arraste a medalha para girar.</p></div>
     <div class="foot"><button class="btn pri" data-act="uprof">Ver no perfil</button><button class="btn sec" data-act="ushare">Compartilhar</button></div>`;
-  $("#toast").classList.remove("on"); if (A) setAccent(); layer("unlock", true); bindTilt($("#ut")); vib(a.r === "legend" ? [60, 40, 60, 40, 120] : [40, 30, 40]);
+  $("#toast").classList.remove("on"); if (A) setAccent(); layer("unlock", true); stage3D($("#ut"), a, big, false); vib(a.r === "legend" ? [60, 40, 60, 40, 120] : [40, 30, 40]);
 }
 
 /* ---------- Folha e eventos ---------- */
 function openSheet(html) { $("#sheet").innerHTML = `<div class="grab"></div>${html}`; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0; }
-function closeSheet() { $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
+function closeSheet() { kill3D(); $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
 $("#scrim").addEventListener("click", closeSheet);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
@@ -429,6 +477,7 @@ app.addEventListener("click", (e) => {
     case "medal": openMedal(id); break;
     case "allach": allAch(); break;
     case "demo": showUnlock("ano"); break;
+    case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
     case "uprof": layer("unlock", false); go("profile"); break;
     case "ushare": toast("Imagem do resultado pronta para compartilhar"); break;
   }
