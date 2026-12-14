@@ -18,7 +18,7 @@ FONTS = {
 }
 FONTS["C"] = FONTS["B"]
 TITLE = {"A": "Direção A: Biblioteca", "B": "Direção B: Caixa de jogo", "C": "Direção C: Caixa de jogo com carrossel"}
-COLOR = {"A": "#11151C", "B": "#2A3FD6", "C": "#15523F"}
+COLOR = {"A": "#11151C", "B": "#2A3FD6", "C": "#243059"}
 
 def font_css(theme):
     out = []

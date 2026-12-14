@@ -235,8 +235,8 @@ O dono do projeto escolheu uma combinação, hoje em `mockups/direcao-c.html`:
 
 - **Roleta da Direção A** (carrossel de capas que desacelera), agora **ao vivo para todos** (ver `14`).
 - **Visual da Direção B** (papel, contorno de tinta, sombras sólidas, adesivos, fonte pesada), sem a cor azul-cobalto, que foi considerada forte demais.
-- **Cor de fundo: feltro verde** (a mesa de jogo), com **vinho** e **noite** (azul-marinho apagado) como alternativas escolhidas no perfil. Cada pessoa pode escolher.
+- **Cor de fundo padrão: noite** (azul-marinho apagado), escolhida pelo dono do projeto. **Feltro** (verde, a mesa de jogo) e **vinho** ficam como alternativas, e cada pessoa pode escolher a sua no perfil.
 - **Medalha em 3D** que gira com o dedo (dois tipos: adesivo de acrílico e medalha de metal).
 - **Confete animado** na conquista desbloqueada.
 
-Pontos ainda em aberto: confirmar a cor padrão (feltro, vinho ou noite) e decidir a estante 3D no lugar do carrossel (ver `13`).
+Ponto ainda em aberto: decidir a estante 3D no lugar do carrossel (ver `13`).

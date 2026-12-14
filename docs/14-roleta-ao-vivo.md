@@ -15,6 +15,10 @@ A decisão anterior continua valendo para o resto do app: não há controle de t
 5. Quem abre o app no meio do giro entra na posição certa (a animação pula para o ponto em que o giro está). Quem está em outra tela é levado à roleta.
 6. No fim, todos veem o mesmo resultado. Quem girou (ou o admin) toca em **Jogar este**.
 
+## Outros sorteios ao vivo
+
+O mesmo mecanismo vale para o **sorteio dos jogadores** (quem joga e quem vai para a fila) e para o **sorteio da vaga** (quem perde a vez). Em ambos, o servidor escolhe, avisa todos uma vez, e cada aparelho anima a revelação no mesmo horário. Ver `16`.
+
 ## Filtros do sorteio
 
 A tela da roleta mostra quantos jogos estão no sorteio e um resumo (por exemplo, "4 pessoas, até 45 min, leve"). O botão **Filtros** abre uma folha com:
