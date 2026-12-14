@@ -1,41 +1,46 @@
 # 13. Estante 3D e mesa
 
-**Status:** experimento construído em `mockups/estante.html`. O dono do projeto quer ver funcionando para decidir se fica.
+**Status:** decidido e integrado ao protótipo da Direção C. A estante é **uma segunda forma de ver**, e cada pessoa escolhe a sua.
 
-## Ideia
+## Decisão
 
-A tela de escolher jogo vira um **armário** com as **caixas dos jogos** em 3D.
+Existem dois modos, e a escolha é **por pessoa e por aparelho** (fica salva):
 
-- **Sorteio:** um destaque percorre as caixas, desacelera e para em uma. A caixa sorteada sai da prateleira e vem para a frente.
-- **Escolha manual:** a pessoa **arrasta as caixas** da estante para uma **mesa**, marcando os jogos escolhidos.
-- **Interação:** tocar em uma caixa a traz para a frente, onde dá para girá-la com o dedo e ver o resumo.
+| Onde | Modo 1 | Modo 2 |
+|---|---|---|
+| **Jogos do grupo** (o acervo) | Grade de capas | Estante 3D |
+| **Sorteio** | Carrossel de capas | Estante 3D |
 
-## O que o experimento mostra
+A alternância fica no topo de cada tela (Grade | Estante e Carrossel | Estante). O padrão é grade e carrossel, que escalam melhor com muitos jogos.
 
-- Armário com três prateleiras e nove caixas (uma por jogo do protótipo), mesa com feltro na parte de baixo.
-- **Tocar** em uma caixa: ela vem para a frente, gira com o dedo e mostra um cartão com jogadores, duração e dificuldade.
-- **Arrastar** uma caixa até a mesa: uma faixa tracejada aparece ("Solte aqui para colocar na mesa"). Soltar fora da mesa devolve a caixa à prateleira. Tocar de novo em uma caixa da mesa também a devolve.
-- **Sortear:** o destaque percorre as caixas que passam nos filtros, cada vez mais devagar, e a sorteada vem para a frente.
-- **Filtros** (cabem em 5, até 45 min, leves): as caixas que não passam escurecem e saem do sorteio.
-- A câmera se desloca um pouco conforme o dedo, para dar sensação de profundidade.
+## Estante nos Jogos do grupo
 
-Testado em navegador de celular (WebGL), sem erros: tocar, arrastar duas caixas à mesa e sortear.
+- Armário com três prateleiras e nove caixas por prateleira, com **paginação** quando há mais jogos ("Prateleira 1 de 4", Anterior e Próxima). Busca e filtros valem para a estante.
+- **Tocar** em uma caixa: ela vem para a frente, gira com o dedo, e uma folha mostra jogadores, duração, dificuldade e as ações **Iniciar jogo**, **Pôr na mesa** e **Ver regras**.
+- **Arrastar** uma caixa até a mesa (uma faixa tracejada aparece): ela pousa na mesa. Soltar fora devolve à prateleira.
+- A mesa **continua ao trocar de prateleira**. **Jogar com a mesa** inicia o jogo (com mais de um, pergunta qual começa; os outros ficam na mesa). **Limpar mesa** devolve tudo.
+
+## Estante no sorteio
+
+- A estante mostra **até 9 caixas** do conjunto sorteado, incluindo a vencedora. Com mais de 9 jogos no sorteio, é uma amostra ao acaso; o sorteio continua valendo para todos os jogos do conjunto, com a mesma chance para cada um.
+- O destaque percorre as caixas, cada vez mais devagar, e a sorteada **vai para a mesa**. Depois aparece o cartão do resultado.
+- Os **filtros** (pessoas, tempo, dificuldade, tipo, dono, lotação) valem como no carrossel.
+
+## Cada aparelho mostra do seu jeito
+
+O sorteio é o mesmo para todos (ver `14`): servidor escolhe, avisa uma vez, e cada aparelho anima no mesmo horário. **Cada pessoa vê a animação no modo que escolheu.** No teste com dois aparelhos, um no carrossel e outro na estante sortearam o mesmo jogo ao mesmo tempo.
 
 ## Cuidados e limites
 
-- **Capas:** as caixas usam as capas ilustradas do protótipo. No app real, o dono do jogo envia a foto da frente (e, se quiser, da lateral e do verso). Fotos variam em qualidade e precisam de recorte.
-- **Muitos jogos:** com 9 jogos tudo cabe na tela. Com 40, a estante precisa rolar na vertical, e isso conflita com arrastar. A solução proposta é **segurar para pegar** a caixa, e arrastar só depois.
-- **Desempenho:** 9 caixas são leves. Com dezenas, usar instanciamento e texturas pequenas. Em aparelho sem WebGL, cair para uma grade 2D de capas, com a mesma lógica de sorteio e seleção.
-- **Acessibilidade:** o gesto de arrastar precisa de alternativa por botão ("Colocar na mesa") e de leitura por leitor de tela. A prévia já tem o botão.
-- **Estética:** o armário atual é simples. Um acabamento melhor (madeira, luz, sombras de contato) exige mais trabalho.
-
-## Onde a estante se encaixa
-
-Proposta: a estante entra como **modo de sorteio e seleção**, e a lista/grade de jogos continua existindo para cadastrar, buscar e ler regras.
+- **Capas:** as caixas usam as capas ilustradas do protótipo. No app real, o dono do jogo envia a foto da frente (e, se quiser, da lateral e do verso), com recorte.
+- **Muitos jogos:** a paginação resolve a lista. No sorteio, a estante mostra uma amostra de 9.
+- **Desempenho:** 9 caixas por vez são leves. Aparelho sem WebGL cai para grade e carrossel.
+- **Acessibilidade:** o gesto de arrastar tem alternativa por botão ("Pôr na mesa").
+- **Peso do arquivo:** o protótipo carrega o 3D duas vezes (medalha e estante), cerca de 1,3 MB. No app real o código é compartilhado.
+- **Acabamento:** o armário é simples. Madeira, luz e sombras de contato podem melhorar.
 
 ## Em aberto
 
-1. O dono do projeto avalia se o experimento fica legal e se substitui o carrossel da roleta.
-2. Se a estante também é a tela de "Jogos do grupo" ou só a do sorteio.
+1. Qual é o modo padrão para quem nunca escolheu.
+2. Se a estante também aparece na tela "Escolher na estante" da sala da noite.
 3. Caixa por foto enviada pelo dono ou capa padrão em caixa genérica.
-4. Se o sorteio da estante também é visto ao vivo por todos (ver `14`).
