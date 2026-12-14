@@ -1,6 +1,6 @@
 # 16. Fila de espera e sorteio de jogadores
 
-**Status:** decidido pelo dono do projeto e demonstrado no protótipo da Direção C.
+**Status:** decidido pelo dono do projeto e demonstrado no protótipo.
 
 ## Problema
 

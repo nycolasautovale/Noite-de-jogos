@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 let falhas = 0; const ok = (c, m) => { console.log(c ? "OK   " : "FALHA", m); if (!c) falhas++; };
-for (const d of ["direcao-c", "direcao-a"]) {
+for (const d of ["index"]) {
   console.log("=====", d);
   const base = `file:///projects/sandbox/noite-de-jogos/mockups/${d}.html`;
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -27,7 +27,7 @@ for (const d of ["direcao-c", "direcao-a"]) {
   // convidado abre o link em outro aparelho (contexto limpo)
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const q = await ctx2.newPage(); const e2 = []; q.on("pageerror", (e) => e2.push(e.message));
-  await q.goto(link.replace(/^.*mockups\//, base.replace(/direcao-.\.html$/, "")) + "#home"); await q.waitForTimeout(400);
+  await q.goto(link + "#home"); await q.waitForTimeout(400);
   ok(await on(q) && (await q.textContent("#login")).includes("Você foi convidado"), "link mostra a tela de convite");
   await q.screenshot({ path: `${out}/convite-${d}-2-convidado.png` });
   await q.click("[data-act=lggoogle]"); await q.waitForTimeout(350); await q.click("[data-act=lgconta][data-id=marina]"); await q.waitForTimeout(1400);

@@ -1,7 +1,7 @@
 import { chromium } from "./_base.mjs"; import http from "http"; import fs from "fs"; import path from "path";
 const root = "/projects/sandbox/noite-de-jogos/mockups", out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0].replace(/^\//, "") || "index.html"); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(d); } }); }).listen(0);
-const port = srv.address().port, url = `http://127.0.0.1:${port}/direcao-c.html`;
+const port = srv.address().port, url = `http://127.0.0.1:${port}/index.html`;
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const p1 = await ctx.newPage(), p2 = await ctx.newPage(); const errs = [];

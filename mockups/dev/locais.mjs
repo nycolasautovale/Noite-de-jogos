@@ -3,7 +3,7 @@ const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 let falhas = 0; const ok = (c, m) => { console.log(c ? "OK   " : "FALHA", m); if (!c) falhas++; };
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/direcao-c.html?demo=noite#home"); await p.waitForTimeout(400);
+await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/index.html?demo=noite#home"); await p.waitForTimeout(400);
 const txt = (s) => p.evaluate((q) => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, s);
 await p.click("#nav [data-go=night]"); await p.waitForTimeout(300);
 await p.click("[data-act=endask]"); await p.click("[data-act=endok]"); await p.waitForTimeout(300); await p.click("[data-act=newnight]"); await p.waitForTimeout(300);

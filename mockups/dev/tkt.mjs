@@ -1,13 +1,13 @@
 import { chromium } from "./_base.mjs";
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
-for (const d of ["direcao-c", "direcao-b", "direcao-a"]) {
+for (const d of ["index"]) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(`file:///projects/sandbox/noite-de-jogos/mockups/${d}.html?demo=noite#home`); await p.waitForTimeout(500);
   const st = () => p.evaluate(() => document.querySelector("#v-home .tkt") ? (document.querySelector("#tkt").classList.contains("torn") ? "rasgado" : document.querySelector("#tkt .stamp.no") ? "não vou" : "intacto") : "(direção A: sem ticket)");
   console.log(d, "inicial:", await st());
-  if (d !== "direcao-a") {
+  if (true) {
     await p.screenshot({ path: `${out}/ticket-${d}-1-intacto.png` });
     const bb = await (await p.$("#tkH")).boundingBox(), tk = await (await p.$("#tkt")).boundingBox();
     await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down();

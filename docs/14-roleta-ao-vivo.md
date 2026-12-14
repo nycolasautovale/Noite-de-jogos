@@ -1,6 +1,6 @@
 # 14. Roleta ao vivo
 
-**Status:** decidido pelo dono do projeto. Demonstrado no protótipo da Direção C.
+**Status:** decidido pelo dono do projeto. Demonstrado no protótipo.
 
 ## O que muda em relação ao "sem tempo real"
 
@@ -27,7 +27,7 @@ Cada pessoa escolhe como ver o sorteio: **carrossel** de capas ou **estante 3D**
 
 O carrossel mostra sempre **cerca de 30 capas** passando, qualquer que seja o tamanho do conjunto sorteado. Elas são tiradas ao acaso do conjunto, e o jogo sorteado fica entre elas. Assim, com 9, 60 ou 200 jogos, o giro tem a mesma duração (cerca de 5 segundos) e a mesma velocidade, e continua legível. Nem toda capa do conjunto aparece durante o giro, mas o resultado é sorteado entre todas.
 
-No protótipo, `direcao-c.html?jogos=60` acrescenta jogos de exemplo para testar. Medido com 9, 60 e 200 jogos: 30 capas na fita, mesma velocidade e resultado em cerca de 5,6 segundos.
+No protótipo, `index.html?jogos=60` acrescenta jogos de exemplo para testar. Medido com 9, 60 e 200 jogos: 30 capas na fita, mesma velocidade e resultado em cerca de 5,6 segundos.
 
 Os filtros também reduzem o conjunto, e o contador "N jogos no sorteio" avisa quantos entram.
 
@@ -52,7 +52,7 @@ O botão da folha mostra na hora quantos jogos passam ("Ver 4 jogos"). Se nenhum
 
 ## No protótipo
 
-A Direção C usa um canal entre abas do navegador para simular isso: abra a página em duas abas e gire em uma delas. Nos testes, as duas abas mostraram a fita na mesma posição (diferença de 0 px) e o mesmo jogo sorteado. No protótipo, quem gira escolhe o resultado. No app real, a escolha fica no servidor.
+O protótipo usa um canal entre abas do navegador para simular isso: abra a página em duas abas e gire em uma delas. Nos testes, as duas abas mostraram a fita na mesma posição (diferença de 0 px) e o mesmo jogo sorteado. No protótipo, quem gira escolhe o resultado. No app real, a escolha fica no servidor.
 
 ## Em aberto
 

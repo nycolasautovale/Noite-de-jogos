@@ -1,6 +1,6 @@
 # Noite de Jogos: contexto do projeto
 
-PWA para um grupo fixo de amigos que joga a cada ~15 dias. Fase atual: polir o protótipo (direção C em `mockups/`), sem app real.
+PWA para um grupo fixo de amigos que joga a cada ~15 dias. Fase atual: polir o protótipo (`mockups/index.html`), sem app real.
 
 - Responder em português, linguagem simples, sem emojis na interface nem no texto.
 - Seguir `.kiro/steering/design.md`. Evitar cara genérica de IA.

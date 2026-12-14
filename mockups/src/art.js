@@ -73,37 +73,6 @@ const ICONS = {
   eye: `<path d="M12 50 C28 26 72 26 88 50 C72 74 28 74 12 50Z"/><circle cx="50" cy="50" r="13"/>`,
 };
 
-const RAR = {
-  common: { a: "#E6B88A", b: "#7A4F2A", inner: "#251C14", ic: "#F3D9BC", name: "Comum" },
-  rare: { a: "#D2E6F4", b: "#4F82AA", inner: "#13202B", ic: "#E3F0FA", name: "Rara" },
-  epic: { a: "#D8BCF7", b: "#6A3FB5", inner: "#1B142B", ic: "#F0E4FF", name: "Épica" },
-  legend: { a: "#FFE79A", b: "#C07A12", inner: "#2A1C07", ic: "#FFF4CC", name: "Lendária" },
-};
-
-function medal(icon = "crown", rarity = "legend", size = 120, locked = false) {
-  const R = RAR[rarity], g = uid("g"), cl = uid("c");
-  const rays = rarity === "legend" ? Array.from({ length: 24 }, (_, i) => { const a = (i * 15 * Math.PI) / 180; return `<line x1="${100 + 96 * Math.cos(a)}" y1="${100 + 96 * Math.sin(a)}" x2="${100 + 103 * Math.cos(a)}" y2="${100 + 103 * Math.sin(a)}" stroke="${R.a}" stroke-width="2" stroke-linecap="round" opacity=".85"/>`; }).join("") : "";
-  const rivets = Array.from({ length: 6 }, (_, i) => { const a = ((60 * i - 90) * Math.PI) / 180; return `<circle cx="${100 + 85 * Math.cos(a)}" cy="${100 + 85 * Math.sin(a)}" r="3.4" fill="${R.inner}" stroke="${R.a}" stroke-width="1"/>`; }).join("");
-  const filter = locked ? 'style="filter:grayscale(1) brightness(.45)"' : "";
-  return `<svg viewBox="-6 -6 212 212" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" ${filter}>
-  <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${R.a}"/><stop offset=".5" stop-color="${R.b}"/><stop offset="1" stop-color="${R.a}"/></linearGradient>
-  <clipPath id="${cl}"><polygon points="${hexPts(100, 100, 70)}"/></clipPath></defs>
-  ${rays}
-  <polygon points="${hexPts(100, 100, 94)}" fill="url(#${g})"/>
-  <polygon points="${hexPts(100, 100, 80)}" fill="${R.inner}" stroke="${R.b}" stroke-width="2"/>
-  <polygon points="${hexPts(100, 100, 70)}" fill="none" stroke="${R.a}" stroke-opacity=".35" stroke-width="1.5"/>
-  <g clip-path="url(#${cl})"><polygon points="20,0 70,0 -10,200 -60,200" fill="#fff" opacity=".07" transform="translate(70 0)"/></g>
-  ${rivets}
-  <g transform="translate(100 100) scale(1.18) translate(-50 -50)" fill="none" stroke="${R.ic}" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">${ICONS[icon]}</g>
-  </svg>`;
-}
-
-function avatar(letter, color, size = 40, ring = "") {
-  return `<span class="av" style="width:${size}px;height:${size}px;background:${color};${ring ? `box-shadow:0 0 0 2px ${ring};` : ""}font-size:${Math.round(size * 0.46)}px">${letter}</span>`;
-}
-
-function inject(sel, html) { document.querySelectorAll(sel).forEach((el) => (el.innerHTML = html)); }
-
 /* ---------- Capa abstrata determinística ---------- */
 function coverAbstract(seed, pal) {
   let s = seed * 9301 + 49297;

@@ -3,7 +3,7 @@ const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const errs = []; p.on("pageerror", e => errs.push(e.message));
-await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/direcao-c.html#profile"); await p.waitForTimeout(400);
+await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/index.html#profile"); await p.waitForTimeout(400);
 await p.click("[data-act=medal][data-id=fogo]"); await p.waitForTimeout(1200);
 const bb = await (await p.$("#tl canvas")).boundingBox(); const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
 const clip = { x: bb.x - 10, y: bb.y - 10, width: bb.width + 20, height: bb.height + 20 };

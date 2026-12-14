@@ -6,7 +6,7 @@ const b = await chromium.launch({ args: ["--no-sandbox"] });
 for (const n of [9, 60, 200]) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto(`http://127.0.0.1:${port}/direcao-c.html?demo=noite&jogos=${n}#night`); await p.waitForTimeout(300);
+  await p.goto(`http://127.0.0.1:${port}/index.html?demo=noite&jogos=${n}#night`); await p.waitForTimeout(300);
   await p.click("#v-night [data-act=rsvp]"); await p.click("[data-act=room]"); await p.click(".cmd1 [data-go=spin]");
   // incluir jogos que não cabem para ampliar o conjunto
   await p.click("[data-act=filters]"); await p.click("[data-act=fq]"); await p.click("#fdone"); await p.waitForTimeout(300);

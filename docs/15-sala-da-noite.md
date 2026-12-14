@@ -1,6 +1,6 @@
 # 15. Sala da noite
 
-**Status:** decidido e demonstrado no protótipo da Direção C (aba "Noite").
+**Status:** decidido e demonstrado no protótipo (aba "Noite").
 
 ## Ciclo de vida da noite
 
@@ -38,7 +38,7 @@ Na tela inicial, a próxima noite é um **ticket** com picote. É assim que a pe
 - **Desfazer:** o canhoto volta ao lugar com uma animação, e o ticket fica intacto de novo.
 - **Mudar de ideia:** quem respondeu "não vou" vê o ticket esmaecido, com a tesoura "Mudar de ideia" para rasgar e confirmar.
 
-O ticket vale para as direções B e C. A direção A mantém o cartão com botões. O ticket respeita "reduzir movimento": a animação fica curta e sem pedaços de papel.
+O ticket respeita "reduzir movimento": a animação fica curta e sem pedaços de papel.
 
 ## Detalhes da noite (configuração)
 

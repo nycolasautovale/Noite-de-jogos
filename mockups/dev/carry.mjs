@@ -2,7 +2,7 @@ import { chromium } from "./_base.mjs";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const errs = []; p.on("pageerror", e => errs.push(e.message));
-await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/direcao-c.html?demo=noite#night"); await p.waitForTimeout(300);
+await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/index.html?demo=noite#night"); await p.waitForTimeout(300);
 const click = (s) => p.click(s, { timeout: 4000 });
 await click("#v-night [data-act=rsvp]"); await click("[data-act=room]");
 const names = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.textContent).join(","), sel);

@@ -7,7 +7,7 @@ const b = await chromium.launch({ args: ["--no-sandbox"] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 const p1 = await ctx.newPage(), p2 = await ctx.newPage();
 for (const p of [p1, p2]) p.on("pageerror", e => console.log("ERR", e.message));
-await p1.goto(`http://127.0.0.1:${port}/direcao-c.html?demo=noite#spin`); await p2.goto(`http://127.0.0.1:${port}/direcao-c.html?demo=noite#home`);
+await p1.goto(`http://127.0.0.1:${port}/index.html?demo=noite#spin`); await p2.goto(`http://127.0.0.1:${port}/index.html?demo=noite#home`);
 await p2.waitForTimeout(500);
 console.log("p2 aba antes:", await p2.evaluate(() => location.hash));
 await p1.click("#spinBtn");
