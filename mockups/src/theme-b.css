@@ -29,7 +29,7 @@
   --tagx-bg:var(--accent); --tagx-tx:var(--ink); --tagx-bd:2.5px solid var(--ink); --tagx-sh:3px 3px 0 var(--ink);
   --bar-bg:#fff; --bar-bd:2.5px solid var(--ink); --bar-fill:var(--mint);
   --stat-bg:#fff; --stat-tx:var(--ink); --stat-bd:2.5px solid var(--ink); --stat-sh:3px 3px 0 var(--ink);
-  --ic-w:2.3; --fld-bg:#fff; --fld-tx:var(--ink); --fld-bd:2.5px solid var(--ink); --scheme:light;
+  --ic-w:2.3; --empty-bd:rgba(255,255,255,.75); --empty-tx:#fff; --fld-bg:#fff; --fld-tx:var(--ink); --fld-bd:2.5px solid var(--ink); --scheme:light;
   --live-bg:#fff; --live-tx:var(--ink); --live-bd:2.5px solid var(--ink);
   --it-sh:4px 4px 0 var(--ink); --it-sh-c:6px 6px 0 var(--ink);
 }
@@ -157,3 +157,5 @@
 .tkn{font-size:13.5px;margin:12px 2px 0;color:var(--tx2)}
 .cancel{color:#d6372b}
 @media (prefers-reduced-motion:reduce){.tkt .tb{display:none}}
+.emptyt h2{text-shadow:2px 2px 0 var(--ink)}
+.tkt .av.ghost{color:#4a4b5c;border-color:#4a4b5c;background:transparent}
