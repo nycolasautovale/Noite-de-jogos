@@ -16,7 +16,8 @@ Prova no protótipo: a sessão fica em `localStorage` (`nj-sessao`); ao reabrir,
 Em Perfil > Convidar para o grupo (só admin):
 - "Gerar link de convite" cria um link com código, por exemplo `...?convite=KN9P-CMRM`.
 - "Copiar link" copia para a área de transferência; "Enviar pelo WhatsApp" abre o WhatsApp com a mensagem pronta e o link.
-- O link vale 7 dias e serve para todo o grupo. "Gerar outro link" cancela o anterior.
+- É **um link só para o grupo todo**, e ele expira. O admin escolhe a validade (3, 7 ou 30 dias; padrão 7). O cartão mostra a data e quantos dias faltam.
+- Quando vence, o link deixa de funcionar e o cartão avisa "O último link venceu em ..." com o botão "Gerar link novo". "Gerar outro agora" cancela o link atual antes do prazo.
 
 Quem abre o link vê "Você foi convidado / Entre para o grupo", entra com o Google e já cai dentro, mesmo sem estar cadastrado antes. Link inválido ou vencido avisa "Este link de convite não vale mais" e não dá acesso.
 No protótipo, qualquer código no formato XXXX-XXXX conta como válido (o servidor é que confere de verdade no app real). Teste: `mockups/dev/convite.mjs`.
@@ -36,7 +37,8 @@ No protótipo, qualquer código no formato XXXX-XXXX conta como válido (o servi
 - O botão segue as regras de marca do Google (logo "G" colorido, texto "Entrar com Google").
 
 ## Pendências
-- Validade (7 dias) e uso (grupo todo) são sugestões. Alternativa: um link por pessoa, de uso único.
+- Decidido: link único do grupo, com validade. Alternativa descartada por ora: um link por pessoa, de uso único.
+- Renovar o link sozinho a cada vencimento (hoje o admin gera de novo).
 - Se admins podem ver quem entrou por qual link.
 - Primeiro acesso: pedir apelido e escolher avatar antes de entrar na tela inicial.
 - Testar sessão em iPhone/Safari e Android reais.
