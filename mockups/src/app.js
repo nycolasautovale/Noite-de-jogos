@@ -1,6 +1,6 @@
 /* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; } catch (e) {}
+try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (t === "retro") document.documentElement.dataset.tema = "retro"; } } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -856,12 +856,13 @@ function renderProfile() {
       <div><h1 class="title t-l sh" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
     <p class="muted" style="font-size:14px;margin:6px 2px 0">@brunodados</p>
     <div class="xp"><div class="bar"><i></i></div><small><span>2.840 de 3.500 XP</span><span>Nível 13 em 660 XP</span></small></div>
-    <div class="stats"><div><b>84</b><span>partidas</span></div><div><b>31</b><span>vitórias</span></div><div><b>37%</b><span>aproveitamento</span></div></div>
+    <div class="stats"><div><b>84</b><span>partidas</span></div><div><b>31</b><span>vitórias</span></div><div><b>37<i class="pc">%</i></b><span>aproveitamento</span></div></div>
     <div class="sec-h"><h2>Vitrine</h2><button data-act="allach">Ver todas (${ACH.filter((a) => a.own).length} de 36)</button></div>
     <div class="slots">${slots}</div>
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
-    ${`<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
+    ${`<div class="sec-h"><h2>Estilo</h2></div><div class="chips" id="estilos">${[["papel", "Papel"], ["retro", "Retrô"]].map(([k, l]) => `<button class="chip ${(document.documentElement.dataset.tema || "papel") === k ? "on" : ""}" data-act="tema" data-id="${k}" aria-pressed="${(document.documentElement.dataset.tema || "papel") === k}">${l}</button>`).join("")}</div>`}
+    ${document.documentElement.dataset.tema === "retro" ? "" : `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
     <div class="card cfgcard"><label class="fld"><span>Aparece no início, ao lado da temporada</span><input id="gnome" type="text" maxlength="30" value="${gname().replace(/"/g, "&quot;")}" placeholder="${GN_PAD}" autocomplete="off"></label><button class="btn sec" data-act="gsave">Salvar nome</button><p class="note" style="margin:8px 0 0">No app real, só os admins editam.</p></div>
     ${(sessao() || CONTAS[0]).id === "bruno" ? convCard() : ""}
@@ -1021,6 +1022,7 @@ app.addEventListener("click", (e) => {
     case "lgsair": lgSair(); break;
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
+    case "tema": { if (id === "retro") document.documentElement.dataset.tema = "retro"; else delete document.documentElement.dataset.tema; try { localStorage.setItem("nj-tema", id); } catch (e) {} renderProfile(); break; }
     case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
     case "uprof": layer("unlock", false); go("profile"); break;
     case "ushare": toast("Imagem do resultado pronta para compartilhar"); break;
