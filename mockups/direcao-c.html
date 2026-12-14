@@ -402,6 +402,51 @@ input{font:inherit;color:inherit}
 
 .pill.vai{background:#58C98B;color:#06241a}
 .note{color:var(--tx2)}
+
+/* ticket que rasga (direções B e C) */
+.tkt{position:relative;transform:rotate(-1deg);filter:drop-shadow(5px 5px 0 var(--ink));margin-bottom:14px;--p:0}
+.tkt .tmain{position:relative;background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 18px 16px}
+.tkt.torn .tmain,.tkt.tearing .tmain{border-radius:20px 20px 0 0;padding-bottom:22px}
+.tkt .tmain .who{display:flex;align-items:center;gap:12px;margin:14px 0 0}
+.tkt .zz{display:none;position:absolute;left:-2.5px;right:-2.5px;bottom:-11px;width:calc(100% + 5px);height:12px}
+.tkt.torn .zz,.tkt.tearing .zz{display:block}
+.tkt .when{display:flex;align-items:flex-end;gap:14px}
+.tkt .perf{position:relative;height:30px;background:var(--panel);border-left:2.5px solid var(--ink);border-right:2.5px solid var(--ink);display:flex;align-items:center;padding:0 18px}
+.tkt .perf:before,.tkt .perf:after{content:"";position:absolute;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
+.tkt .perf:before{left:-15px}.tkt .perf:after{right:-15px}
+.tkt .perf{background-image:linear-gradient(90deg,var(--ink) 50%,transparent 0);background-size:12px 2.5px;background-repeat:repeat-x;background-position:0 50%;background-origin:content-box;background-clip:content-box}
+.tkt .cutline{position:absolute;left:18px;top:50%;height:4px;margin-top:-2px;width:calc(var(--p) * (100% - 36px - 100px));background:var(--ink);border-radius:2px}
+.tkt .tkH{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:99px;background:var(--ink);color:#fff;font:800 13px var(--body);touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--panel)}
+.tkt .tkH.grab{cursor:grabbing}
+.tkt .stub{background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-top:0;border-radius:0 0 20px 20px;padding:6px 18px 16px;text-align:center;transform-origin:100% 0;transform:rotate(calc(var(--p) * -6deg)) translateY(calc(var(--p) * 5px))}
+.tkt .stub p{margin:0;font:800 14px var(--body)}
+.tkt .chev{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.tkt .chev i{width:9px;height:9px;border-top:3px solid var(--ink);border-right:3px solid var(--ink);transform:rotate(45deg);animation:chev 1.4s ease-in-out infinite}
+.tkt .chev i:nth-child(2){animation-delay:.15s}.tkt .chev i:nth-child(3){animation-delay:.3s}
+@keyframes chev{0%,100%{opacity:.25}50%{opacity:1}}
+.tkt .stub.stubin{animation:stubin .6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes stubin{from{transform:translateY(60px) rotate(18deg);opacity:0}to{transform:none;opacity:1}}
+.tkt .stub.fall{animation:stubfall .95s cubic-bezier(.5,0,.9,.6) forwards}
+@keyframes stubfall{0%{transform:rotate(-6deg) translateY(5px)}100%{transform:translate(80px,300px) rotate(30deg);opacity:0}}
+.tkt.tearing .perf{opacity:0;transition:opacity .12s}
+.tkt.dim .tmain{filter:grayscale(.55)}
+.tkt .stamp{position:absolute;right:14px;top:14px;transform:rotate(-13deg);border:4px solid #1d9a5e;color:#1d9a5e;border-radius:14px;padding:2px 12px;font:400 30px var(--disp);letter-spacing:1px;background:rgba(251,247,238,.85);mix-blend-mode:multiply}
+.tkt .stamp.no{border-color:#d6372b;color:#d6372b;font-size:22px}
+.tkt .stamp.thump{animation:thump .6s cubic-bezier(.2,1.5,.4,1) both;animation-delay:.12s}
+@keyframes thump{0%{transform:scale(2.6) rotate(-34deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-13deg);opacity:1}}
+.tkt .tb{position:absolute;display:block;border-radius:2px;pointer-events:none;border:1.5px solid var(--ink);animation:tb .95s ease-out forwards}
+@keyframes tb{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1) rotate(var(--rot));opacity:0}}
+.tkt.shake{animation:shake .6s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(-1deg)}15%{transform:rotate(-4deg) translateX(-8px)}35%{transform:rotate(3deg) translateX(8px)}55%{transform:rotate(-3deg) translateX(-6px)}75%{transform:rotate(2deg) translateX(4px)}}
+.tka{margin-bottom:6px}
+.tkn{font-size:13.5px;margin:6px 2px 0;color:var(--tx2)}
+@media (prefers-reduced-motion:reduce){.tkt .tb{display:none}}
+.tkt .when b{display:block;font:var(--when-f);font-size:22px;line-height:1.1}
+.tkt .when span{display:block;font-size:14px;opacity:.75;margin-top:2px}
+.tkt .where{margin:12px 0 0;font-size:14.5px;opacity:.9}
+.tkt .who small{font-size:13.5px;line-height:1.3;opacity:.9}
+.tkt .stamp{right:10px;top:8px;font-size:26px;padding:0 10px}
+.tkt .stamp.no{font-size:19px;top:4px}
 /* Direção C: visual da B (impresso, tinta e adesivos), roleta da A e cor de feltro. Vem depois do theme-b.css. */
 :root{
   --page:#0b0e18; --bg:#243059; --bg-dots:#1C2748; --bg-deep:#10172E; --bg-rays:#18213F;
@@ -9216,17 +9261,30 @@ const pill = (st) => `<span class="pill ${st}">${{ vai: "Vai", pend: "Pendente",
 const canManage = () => true; /* no protótipo, Bruno é admin */
 
 /* ---------- Início ---------- */
+const SCISSORS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8 20 17M8.6 16 20 7"/></svg>';
+function zigzag() { let pts = "", up = true; for (let x = 0; x <= 100; x += 4) { pts += `${x},${up ? 2 : 11} `; up = !up; } return `<svg class="zz" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 100,0 ${pts.trim().split(" ").reverse().join(" ")}" fill="var(--panel)"/><polyline points="${pts.trim()}" fill="none" stroke="#12131F" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; }
 function renderHome() {
   const g = going(), pend = pending().map((id) => (id === "bruno" ? "você" : PPL[id].n));
   const mine = S.m.bruno.st;
   const who = `<div class="stack">${g.slice(0, 5).map((p) => av(p, 38)).join("")}${g.length > 5 ? `<span class="av ghost" style="width:38px;height:38px;font-size:15px">+${g.length - 5}</span>` : ""}</div><small><b>${g.length} de 7 vão</b><br>${pend.length ? `sem resposta: ${list(pend)}` : "todos responderam"}<br>confirmar até ${S.deadline}</small>`;
-  const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
-  const acts = `<div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div>`;
   const when = `<div class="when"><div class="bignum">20</div><div><b>Sábado</b><span>dezembro, 20h30</span></div></div><p class="where"><b>Casa da Carla</b>, Rua das Acácias 112</p>`;
-  const card = A
-    ? `<article class="next card">${when}<div class="who">${who}</div>${acts}</article>`
-    : `<article class="next card"><div class="top">${when}</div><div class="perf"></div><div class="btm"><div class="who">${who}</div>${acts}</div></article>`;
   const top = RANK.mes.slice(0, 3).map(([id, pt, d], i) => rankRow(id, pt, d, i)).join("");
+  let card;
+  if (A) {
+    const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
+    card = `<article class="next card">${when}<div class="who">${who}</div><div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div></article>`;
+  } else {
+    const torn = mine === "vai", fx = S.fx; S.fx = null;
+    const stamp = torn ? `<div class="stamp ok">VOU</div>` : mine === "nao" ? `<div class="stamp no">NÃO VOU</div>` : "";
+    const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
+    card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" ? "dim" : ""}" id="tkt">
+      <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
+      ${torn ? "" : `<div class="perf"><span class="cutline"></span><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>
+      <div class="stub ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`}
+    </article>
+    <div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
+    ${torn ? `<p class="tkn">Presença confirmada ${S.m.bruno.conf}.</p>` : ""}`;
+  }
   $("#v-home").innerHTML = `
     <header class="hdr"><div>${A ? `<p class="hello">Boa noite, Bruno</p>` : `<p class="hello">Sábado<br>tem jogo</p>`}<p class="sub">Liga da Quinta, temporada 2026</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", A ? 44 : 48)}</button></header>
     ${card}
@@ -9234,6 +9292,35 @@ function renderHome() {
     <div class="list">${top}</div>
     <div class="sec-h"><h2>Agora há pouco</h2></div>
     <button class="feed card" data-act="medal" data-id="emalta"><span style="flex:none;display:flex">${M(ach("emalta"), 44)}</span><div><b>Ana desbloqueou Em Alta</b><span class="s">há 12 minutos, 3 vitórias seguidas no UNO</span></div></button>`;
+  if (!A) bindTicket();
+}
+/* rasgar o ticket: arrastar a tesoura pelo picote (ou tocar nela) */
+let tearing = false;
+function bindTicket() {
+  const h = $("#tkH"), tk = $("#tkt"); if (!h || !tk) return;
+  let p = 0, drag = false, sx = 0, moved = false, lastTick = 0;
+  const track = () => Math.max(40, tk.clientWidth - 36 - h.offsetWidth);
+  const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
+  const run = (to, ms, done) => { const from = p, t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setP(from + (to - from) * (to > from ? k * k : 1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); };
+  const finish = () => tearTicket(tk, "vai");
+  h.addEventListener("pointerdown", (e) => { if (tearing) return; drag = true; moved = false; sx = e.clientX - p * track(); h.setPointerCapture(e.pointerId); h.classList.add("grab"); });
+  h.addEventListener("pointermove", (e) => { if (!drag) return; const v = (e.clientX - sx) / track(); if (Math.abs(v - p) > 0.004) moved = true; setP(v); });
+  const end = () => { if (!drag) return; drag = false; h.classList.remove("grab"); if (p >= 0.78) run(1, reduce ? 10 : 160, finish); else run(0, reduce ? 10 : 260); };
+  h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
+  h.addEventListener("click", () => { if (moved || tearing) { moved = false; return; } run(1, reduce ? 10 : 520, finish); });
+}
+function tearTicket(tk, to) {
+  if (tearing) return; tearing = true; vib([30, 40, 90]);
+  tk.classList.add("tearing"); const st = $("#tkStub"); st && st.classList.add("fall");
+  const main = $(".tmain", tk), stamp = document.createElement("div"); stamp.className = "stamp ok thump"; stamp.textContent = "VOU"; main.appendChild(stamp);
+  const r = tk.getBoundingClientRect(), by = main.offsetHeight;
+  for (let i = 0; i < 18; i++) { const b = document.createElement("i"); b.className = "tb"; const x = 8 + Math.random() * 84; b.style.cssText = `left:${x}%;top:${by}px;--bx:${(Math.random() - 0.5) * 120}px;--by:${-30 - Math.random() * 90}px;--rot:${Math.round(Math.random() * 540)}deg;width:${6 + Math.random() * 7}px;height:${4 + Math.random() * 6}px;background:${["#FBF7EE", "#FFC72C", "#6EE0B0", "#fff"][i % 4]}`; tk.appendChild(b); }
+  setTimeout(() => { tearing = false; setMine(to); renderHome(); }, reduce ? 50 : 1000);
+}
+function shakeNo() {
+  const tk = $("#tkt"); if (!tk || tearing) return; tearing = true; vib([60, 40, 60]);
+  tk.classList.add("shake"); const st = document.createElement("div"); st.className = "stamp no thump"; st.textContent = "NÃO VOU"; $(".tmain", tk).appendChild(st);
+  setTimeout(() => { tearing = false; setMine("nao"); renderHome(); }, reduce ? 50 : 900);
 }
 function rankRow(id, pt, d, i) {
   const cls = d.startsWith("+") ? "up" : d.startsWith("-") ? "dn" : "eq";
@@ -9825,9 +9912,9 @@ app.addEventListener("click", (e) => {
   if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
   const id = t.dataset.id, F = S.F;
   switch (t.dataset.act) {
-    case "rsvp": { const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
-    case "rsvpno": setMine("nao"); rerender(); break;
-    case "undo": setMine("pend"); rerender(); break;
+    case "rsvp": { if (S.tab === "home" && !A) { const t = $("#tkH"); t && t.click(); break; } const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
+    case "rsvpno": if (S.tab === "home" && !A) shakeNo(); else { setMine("nao"); rerender(); } break;
+    case "undo": if (S.tab === "home" && !A) S.fx = "stubin"; setMine("pend"); rerender(); break;
     case "room": S.open = !S.open; if (!S.open) S.carry = null; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
     case "member": { const m = S.m[id]; openSheet(`<h3 class="title t-m" style="margin-bottom:6px">${PPL[id].n}</h3><p class="muted" style="font-size:14px;margin-bottom:12px">${stText(id)}. Como admin, você pode alterar a resposta dela.</p><div class="cmd1"><button class="btn pri" data-act="mset" data-id="${id}|vai">Marcar que vai</button><button class="btn sec" data-act="mset" data-id="${id}|nao">Marcar que não vai</button><button class="btn sec" data-act="mset" data-id="${id}|pend">Voltar para sem resposta</button></div>`); break; }
     case "mset": { const [pid, st] = id.split("|"); setStatus(pid, st); closeSheet(); rerender(); toast(`${PPL[pid].n}: ${{ vai: "vai", nao: "não vai", pend: "sem resposta" }[st]}`); break; }

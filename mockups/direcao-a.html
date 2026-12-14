@@ -4921,17 +4921,30 @@ const pill = (st) => `<span class="pill ${st}">${{ vai: "Vai", pend: "Pendente",
 const canManage = () => true; /* no protótipo, Bruno é admin */
 
 /* ---------- Início ---------- */
+const SCISSORS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.6 8 20 17M8.6 16 20 7"/></svg>';
+function zigzag() { let pts = "", up = true; for (let x = 0; x <= 100; x += 4) { pts += `${x},${up ? 2 : 11} `; up = !up; } return `<svg class="zz" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 100,0 ${pts.trim().split(" ").reverse().join(" ")}" fill="var(--panel)"/><polyline points="${pts.trim()}" fill="none" stroke="#12131F" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; }
 function renderHome() {
   const g = going(), pend = pending().map((id) => (id === "bruno" ? "você" : PPL[id].n));
   const mine = S.m.bruno.st;
   const who = `<div class="stack">${g.slice(0, 5).map((p) => av(p, 38)).join("")}${g.length > 5 ? `<span class="av ghost" style="width:38px;height:38px;font-size:15px">+${g.length - 5}</span>` : ""}</div><small><b>${g.length} de 7 vão</b><br>${pend.length ? `sem resposta: ${list(pend)}` : "todos responderam"}<br>confirmar até ${S.deadline}</small>`;
-  const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
-  const acts = `<div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div>`;
   const when = `<div class="when"><div class="bignum">20</div><div><b>Sábado</b><span>dezembro, 20h30</span></div></div><p class="where"><b>Casa da Carla</b>, Rua das Acácias 112</p>`;
-  const card = A
-    ? `<article class="next card">${when}<div class="who">${who}</div>${acts}</article>`
-    : `<article class="next card"><div class="top">${when}</div><div class="perf"></div><div class="btm"><div class="who">${who}</div>${acts}</div></article>`;
   const top = RANK.mes.slice(0, 3).map(([id, pt, d], i) => rankRow(id, pt, d, i)).join("");
+  let card;
+  if (A) {
+    const rsvpLabel = mine === "pend" ? "Estou dentro" : mine === "nao" ? "Mudar para vou" : "Confirmado";
+    card = `<article class="next card">${when}<div class="who">${who}</div><div class="row2"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button><button class="btn sec" data-act="rsvp" aria-pressed="${mine === "vai"}">${rsvpLabel}</button></div></article>`;
+  } else {
+    const torn = mine === "vai", fx = S.fx; S.fx = null;
+    const stamp = torn ? `<div class="stamp ok">VOU</div>` : mine === "nao" ? `<div class="stamp no">NÃO VOU</div>` : "";
+    const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
+    card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" ? "dim" : ""}" id="tkt">
+      <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
+      ${torn ? "" : `<div class="perf"><span class="cutline"></span><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>
+      <div class="stub ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`}
+    </article>
+    <div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
+    ${torn ? `<p class="tkn">Presença confirmada ${S.m.bruno.conf}.</p>` : ""}`;
+  }
   $("#v-home").innerHTML = `
     <header class="hdr"><div>${A ? `<p class="hello">Boa noite, Bruno</p>` : `<p class="hello">Sábado<br>tem jogo</p>`}<p class="sub">Liga da Quinta, temporada 2026</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", A ? 44 : 48)}</button></header>
     ${card}
@@ -4939,6 +4952,35 @@ function renderHome() {
     <div class="list">${top}</div>
     <div class="sec-h"><h2>Agora há pouco</h2></div>
     <button class="feed card" data-act="medal" data-id="emalta"><span style="flex:none;display:flex">${M(ach("emalta"), 44)}</span><div><b>Ana desbloqueou Em Alta</b><span class="s">há 12 minutos, 3 vitórias seguidas no UNO</span></div></button>`;
+  if (!A) bindTicket();
+}
+/* rasgar o ticket: arrastar a tesoura pelo picote (ou tocar nela) */
+let tearing = false;
+function bindTicket() {
+  const h = $("#tkH"), tk = $("#tkt"); if (!h || !tk) return;
+  let p = 0, drag = false, sx = 0, moved = false, lastTick = 0;
+  const track = () => Math.max(40, tk.clientWidth - 36 - h.offsetWidth);
+  const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
+  const run = (to, ms, done) => { const from = p, t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setP(from + (to - from) * (to > from ? k * k : 1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); };
+  const finish = () => tearTicket(tk, "vai");
+  h.addEventListener("pointerdown", (e) => { if (tearing) return; drag = true; moved = false; sx = e.clientX - p * track(); h.setPointerCapture(e.pointerId); h.classList.add("grab"); });
+  h.addEventListener("pointermove", (e) => { if (!drag) return; const v = (e.clientX - sx) / track(); if (Math.abs(v - p) > 0.004) moved = true; setP(v); });
+  const end = () => { if (!drag) return; drag = false; h.classList.remove("grab"); if (p >= 0.78) run(1, reduce ? 10 : 160, finish); else run(0, reduce ? 10 : 260); };
+  h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
+  h.addEventListener("click", () => { if (moved || tearing) { moved = false; return; } run(1, reduce ? 10 : 520, finish); });
+}
+function tearTicket(tk, to) {
+  if (tearing) return; tearing = true; vib([30, 40, 90]);
+  tk.classList.add("tearing"); const st = $("#tkStub"); st && st.classList.add("fall");
+  const main = $(".tmain", tk), stamp = document.createElement("div"); stamp.className = "stamp ok thump"; stamp.textContent = "VOU"; main.appendChild(stamp);
+  const r = tk.getBoundingClientRect(), by = main.offsetHeight;
+  for (let i = 0; i < 18; i++) { const b = document.createElement("i"); b.className = "tb"; const x = 8 + Math.random() * 84; b.style.cssText = `left:${x}%;top:${by}px;--bx:${(Math.random() - 0.5) * 120}px;--by:${-30 - Math.random() * 90}px;--rot:${Math.round(Math.random() * 540)}deg;width:${6 + Math.random() * 7}px;height:${4 + Math.random() * 6}px;background:${["#FBF7EE", "#FFC72C", "#6EE0B0", "#fff"][i % 4]}`; tk.appendChild(b); }
+  setTimeout(() => { tearing = false; setMine(to); renderHome(); }, reduce ? 50 : 1000);
+}
+function shakeNo() {
+  const tk = $("#tkt"); if (!tk || tearing) return; tearing = true; vib([60, 40, 60]);
+  tk.classList.add("shake"); const st = document.createElement("div"); st.className = "stamp no thump"; st.textContent = "NÃO VOU"; $(".tmain", tk).appendChild(st);
+  setTimeout(() => { tearing = false; setMine("nao"); renderHome(); }, reduce ? 50 : 900);
 }
 function rankRow(id, pt, d, i) {
   const cls = d.startsWith("+") ? "up" : d.startsWith("-") ? "dn" : "eq";
@@ -5530,9 +5572,9 @@ app.addEventListener("click", (e) => {
   if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
   const id = t.dataset.id, F = S.F;
   switch (t.dataset.act) {
-    case "rsvp": { const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
-    case "rsvpno": setMine("nao"); rerender(); break;
-    case "undo": setMine("pend"); rerender(); break;
+    case "rsvp": { if (S.tab === "home" && !A) { const t = $("#tkH"); t && t.click(); break; } const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
+    case "rsvpno": if (S.tab === "home" && !A) shakeNo(); else { setMine("nao"); rerender(); } break;
+    case "undo": if (S.tab === "home" && !A) S.fx = "stubin"; setMine("pend"); rerender(); break;
     case "room": S.open = !S.open; if (!S.open) S.carry = null; rerender(); toast(S.open ? "Sala aberta" : "Sala fechada"); break;
     case "member": { const m = S.m[id]; openSheet(`<h3 class="title t-m" style="margin-bottom:6px">${PPL[id].n}</h3><p class="muted" style="font-size:14px;margin-bottom:12px">${stText(id)}. Como admin, você pode alterar a resposta dela.</p><div class="cmd1"><button class="btn pri" data-act="mset" data-id="${id}|vai">Marcar que vai</button><button class="btn sec" data-act="mset" data-id="${id}|nao">Marcar que não vai</button><button class="btn sec" data-act="mset" data-id="${id}|pend">Voltar para sem resposta</button></div>`); break; }
     case "mset": { const [pid, st] = id.split("|"); setStatus(pid, st); closeSheet(); rerender(); toast(`${PPL[pid].n}: ${{ vai: "vai", nao: "não vai", pend: "sem resposta" }[st]}`); break; }
