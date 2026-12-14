@@ -273,3 +273,9 @@ input{font:inherit;color:inherit}
 .drow .dslot .nm{font-weight:700}
 .qrow{min-height:52px}
 .qrow .nm{flex:1;font-weight:700}
+
+.rev{margin-top:14px}
+.rev h4{font:var(--h2);font-size:15px;margin-bottom:8px;text-shadow:none}
+.lvbox{display:flex;justify-content:center;margin:16px 0 8px}
+.lvt{text-align:center;font-size:15px;margin:0 0 4px;color:var(--tx)}
+.sheet .live{margin-bottom:12px}

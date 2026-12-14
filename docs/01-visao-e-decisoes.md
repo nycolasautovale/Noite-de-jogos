@@ -28,7 +28,9 @@ Nem todos vão a todas as noites. Por isso a presença é registrada por encontr
 | Pontuação do ranking | O jogo da noite inteiro vale uma colocação (1º = 10, 2º = 7, 3º = 5, 4º = 3, 5º = 2, 6º = 1, editável). Ver `03` |
 | Estatísticas e conquistas | Contam cada partida individualmente |
 | Repetição de jogos | Sem rodadas fixas. O grupo joga de novo quantas vezes quiser e encerra quando decidir |
-| Tempo real | Não há durante a partida. Uma pessoa opera o placar; os demais confirmam no fim. **Exceção:** o giro da roleta é visto ao vivo por todos os presentes (ver `14`) |
+| Cor padrão do app | Noite (azul-marinho apagado). Feltro e vinho como opções do perfil |
+| Fila de espera | Quando o jogo não comporta todos: sorteio ao vivo de quem joga e fila. Revezamento por "quem quiser sai", sorteio ou sorteio sem o campeão. Sem votação (ver `16`) |
+| Tempo real | Não há durante a partida. Uma pessoa opera o placar; os demais confirmam no fim. **Exceção:** o giro da roleta e os sorteios de jogadores e de vaga são vistos ao vivo por todos (ver `14`) |
 | Votação de data e jogos | Fase 2 |
 | BoardGameGeek | Cadastro manual primeiro. Busca no BGG entra por cima, depois |
 | Jogos de celular e trends | Cadastro com link e regras. Desafios aleatórios na fase 2 |

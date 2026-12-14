@@ -284,6 +284,12 @@ input{font:inherit;color:inherit}
 .drow .dslot .nm{font-weight:700}
 .qrow{min-height:52px}
 .qrow .nm{flex:1;font-weight:700}
+
+.rev{margin-top:14px}
+.rev h4{font:var(--h2);font-size:15px;margin-bottom:8px;text-shadow:none}
+.lvbox{display:flex;justify-content:center;margin:16px 0 8px}
+.lvt{text-align:center;font-size:15px;margin:0 0 4px;color:var(--tx)}
+.sheet .live{margin-bottom:12px}
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
@@ -550,7 +556,7 @@ function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
 /* Protótipo clicável. Dados de exemplo, sem servidor. A direção vem de window.__THEME ("A", "B" ou "C"). */
 (() => {
 const TH = window.__THEME, A = TH === "A", C = TH === "C", CAR = TH !== "B";
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "feltro"; } catch (e) {}
+try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -574,7 +580,7 @@ const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;b
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
   tab: "home", gf: "todos", q: "", game: null, partida: 1, wins: {}, hist: [], sel: null, rank: "mes", rot: 0, spinning: false, winner: null, night: [],
-  open: false, deadline: "sexta, 19h", players: [], queue: [], played: [], draw: [], pick: [],
+  open: false, deadline: "sexta, 19h", players: [], queue: [], played: [], draw: [], pick: [], rev: "vol", auto: true,
   m: {
     ana: { st: "vai", conf: "ontem, 19h42" },
     carla: { st: "vai", conf: "ontem, 21h05", host: true },
@@ -872,7 +878,7 @@ function carouselHTML(seq) {
   return `<div class="stageSpin"><div class="carousel" id="car"><div class="ticks">${Array.from({ length: 31 }, (_, i) => `<i class="${i === 15 ? "c" : ""}"></i>`).join("")}</div><div class="strip" id="strip">${seq.map((g) => `<div class="it" data-id="${g.id}">${g.cv()}</div>`).join("")}</div></div></div>`;
 }
 let bc = null;
-try { if ("BroadcastChannel" in window) { bc = new BroadcastChannel("noite-de-jogos"); bc.onmessage = (e) => { if (e.data && e.data.t === "spin" && CAR && !S.spinning) runSpin(e.data, false); }; } } catch (e) { bc = null; }
+try { if ("BroadcastChannel" in window) { bc = new BroadcastChannel("noite-de-jogos"); bc.onmessage = (e) => { const d = e.data; if (!d) return; if (d.t === "spin" && CAR && !S.spinning) runSpin(d, false); else if (d.t === "draw") showDraw(d, false); else if (d.t === "leaver") showLeaver(d, false); }; } } catch (e) { bc = null; }
 
 function spin() {
   if (S.spinning) return;
@@ -957,20 +963,30 @@ function openDraw() {
     <div class="cmd1"><button class="btn pri" data-act="draw">Sortear quem joga</button><button class="btn sec" data-act="drawpick">Escolher na mão</button></div>`);
 }
 function runDraw() {
-  const g = S.game, order = shuffle(present()); S.draw = order;
-  const row = (i) => `<div class="row drow ${i < g.max ? "in" : ""}" id="dr${i}"><span class="pos">${i < g.max ? i + 1 : i - g.max + 1}</span><span class="dslot" id="ds${i}"><span class="av ghost" style="width:38px;height:38px">?</span><span class="nm muted">Sorteando...</span></span><span class="pill ${i < g.max ? "vai" : "pend"}">${i < g.max ? "Joga" : "Fila"}</span></div>`;
+  const g = S.game, order = shuffle(present());
+  const ev = { t: "draw", game: g.id, order, start: Date.now() + 500 };
+  try { bc && bc.postMessage(ev); } catch (e) {}
+  showDraw(ev, true);
+}
+function liveBar(text) { return `<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para todos</b><span>${text}</span></div></div>`; }
+function showDraw(ev, mine) {
+  const g = GAMES.find((x) => x.id === ev.game), order = ev.order; S.game = g; S.draw = order;
+  const row = (i) => `<div class="row drow ${i < g.max ? "in" : ""}"><span class="pos">${i < g.max ? i + 1 : i - g.max + 1}</span><span class="dslot" id="ds${i}"><span class="av ghost" style="width:38px;height:38px">?</span><span class="nm muted">Sorteando...</span></span><span class="pill ${i < g.max ? "vai" : "pend"}">${i < g.max ? "Joga" : "Fila"}</span></div>`;
   openSheet(`
-    <h3 class="title t-m" style="margin-bottom:12px">Sorteio dos jogadores</h3>
+    <h3 class="title t-m" style="margin-bottom:10px">Sorteio dos jogadores</h3>
+    ${liveBar(mine ? "Você iniciou o sorteio. Todos estão vendo agora." : "Sorteio iniciado em outro aparelho. Você está vendo ao vivo.")}
     <div class="list">${order.map((_, i) => row(i)).join("")}</div>
     <div style="margin-top:16px"><button class="btn pri" id="dgo" data-act="dgo" disabled>Sorteando...</button></div>`);
+  const now = Date.now();
   order.forEach((id, i) => {
-    const start = 300 + i * (reduce ? 120 : 850);
+    const t0 = ev.start + 300 + i * (reduce ? 120 : 850), tEnd = t0 + (reduce ? 80 : 650);
+    const lock = () => { const e = $("#ds" + i); if (!e) return; e.innerHTML = `${av(id, 38)}<span class="nm">${PPL[id].n}</span>`; if (i === order.length - 1) { const b = $("#dgo"); if (b) { b.disabled = false; b.textContent = "Começar o jogo"; } } };
+    if (tEnd <= now) return lock();
     setTimeout(() => {
       const el = $("#ds" + i); if (!el) return;
-      const iv = setInterval(() => { const r = order[Math.floor(Math.random() * order.length)]; el.innerHTML = `${av(r, 38)}<span class="nm">${PPL[r].n}</span>`; }, 70);
-      setTimeout(() => { clearInterval(iv); const e = $("#ds" + i); if (!e) return; e.innerHTML = `${av(id, 38)}<span class="nm">${PPL[id].n}</span>`; vib(15);
-        if (i === order.length - 1) { const b = $("#dgo"); if (b) { b.disabled = false; b.textContent = "Começar o jogo"; } } }, reduce ? 80 : 650);
-    }, start);
+      const iv = setInterval(() => { const r = order[Math.floor(Math.random() * order.length)]; const e = $("#ds" + i); if (e) e.innerHTML = `${av(r, 38)}<span class="nm">${PPL[r].n}</span>`; }, 70);
+      setTimeout(() => { clearInterval(iv); lock(); vib(15); }, Math.max(0, tEnd - Date.now()));
+    }, Math.max(0, t0 - now));
   });
 }
 function openPick() {
@@ -989,18 +1005,56 @@ function renderPlay() {
       <header class="hdr"><div><p class="sub">Jogo da noite</p><p class="hello">${g.n}</p></div><button class="chip" data-act="exit">Sair</button></header>
       <p class="muted" style="margin:0 2px 12px;font-size:14px">Partida ${S.partida}. Toque em quem venceu.</p>
       <div class="list">${S.players.map((p) => `<button class="who-row ${S.sel === p ? "sel" : ""}" data-act="sel" data-id="${p}" aria-pressed="${S.sel === p}">${av(p, 38)}<span class="nm">${PPL[p].n}</span><span class="w">${S.wins[p] || 0}</span></button>`).join("")}</div>
-      ${S.queue.length ? `<div class="sec-h" style="margin-top:18px"><h2>Fila de espera</h2><button data-act="vaga">Abrir vaga</button></div><div class="list">${S.queue.map((p, i) => `<div class="row qrow"><span class="pos">${i + 1}</span>${av(p, 32)}<span class="nm">${PPL[p].n}</span><span class="muted" style="font-size:12.5px">${i === 0 ? "próximo" : "aguarda"}</span></div>`).join("")}</div>` : ""}
+      ${S.queue.length ? `<div class="sec-h" style="margin-top:18px"><h2>Fila de espera</h2><button data-act="vaga">Abrir vaga</button></div><div class="list">${S.queue.map((p, i) => `<div class="row qrow"><span class="pos">${i + 1}</span>${av(p, 32)}<span class="nm">${PPL[p].n}</span><span class="muted" style="font-size:12.5px">${i === 0 ? "próximo" : "aguarda"}</span></div>`).join("")}</div>
+      <div class="rev"><h4>Quando abrir vaga</h4><div class="chips">${[["vol", "Quem quiser sai"], ["sorteio", "Sorteio"], ["poupa", "Sorteio sem o campeão"]].map(([k, l]) => `<button class="chip ${S.rev === k ? "on" : ""}" data-act="rev" data-id="${k}" aria-pressed="${S.rev === k}">${l}</button>`).join("")}</div><div class="chips" style="margin-top:8px"><button class="chip ${S.auto ? "on" : ""}" data-act="auto" aria-pressed="${S.auto}">Revezar a cada partida</button></div></div>` : ""}
       ${S.hist.length ? `<p class="hist"><b>Partidas registradas</b><br>${S.hist.map((h, i) => `${i + 1}. ${PPL[h].n} venceu`).join("<br>")}</p>` : `<p class="hist">Nenhuma partida registrada ainda.</p>`}
       <div class="cmd"><button class="btn sec" data-act="dice">Dados</button><button class="btn sec" data-act="end">Encerrar jogo</button></div>
     </div>
     <div class="foot"><button class="btn pri" data-act="reg" ${S.sel ? "" : "disabled"}>${S.sel ? "Registrar vitória de " + PPL[S.sel].n : "Escolha quem venceu"}</button></div>`;
 }
+const lastWinner = () => S.hist[S.hist.length - 1];
+function eligible() {
+  const e = S.rev === "poupa" && S.hist.length ? S.players.filter((p) => p !== lastWinner()) : [...S.players];
+  return e.length ? e : [...S.players];
+}
 function openVaga() {
-  openSheet(`
-    <h3 class="title t-m" style="margin-bottom:6px">Abrir vaga</h3>
-    <p class="muted" style="font-size:14px;margin-bottom:12px">${PPL[S.queue[0]].n} é o próximo da fila. Quem sai vai para o fim da fila.</p>
-    <div class="list">${S.players.map((p) => `<button class="who-row" data-act="leave" data-id="${p}">${av(p, 38)}<span class="nm">${PPL[p].n}</span><span class="muted" style="font-size:13px">Sai</span></button>`).join("")}</div>
-    <div style="margin-top:14px"><button class="btn sec" data-act="leaverand">Sortear quem sai</button></div>`);
+  if (!S.queue.length) return;
+  const next = PPL[S.queue[0]].n;
+  const skip = `<div style="margin-top:12px"><button class="btn sec" data-act="keep">Ninguém sai agora</button></div>`;
+  if (S.rev === "vol") {
+    openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Alguém quer sair?</h3>
+      <p class="muted" style="font-size:14px;margin-bottom:12px">Quem não quiser jogar esta rodada toca no próprio nome. ${next} é o próximo da fila, e quem sai vai para o fim dela.</p>
+      <div class="list">${S.players.map((p) => `<button class="who-row" data-act="leave" data-id="${p}">${av(p, 38)}<span class="nm">${PPL[p].n}</span><span class="muted" style="font-size:13px">Eu saio</span></button>`).join("")}</div>${skip}`);
+  } else {
+    const el = eligible(), poupa = S.rev === "poupa" && S.hist.length;
+    openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Sorteio da vaga</h3>
+      <p class="muted" style="font-size:14px;margin-bottom:12px">${next} é o próximo da fila. O sorteio escolhe quem perde a vez${poupa ? `, sem incluir ${PPL[lastWinner()].n}, campeão da rodada` : " entre todos que estão jogando"}.</p>
+      <div class="stack" style="margin-bottom:14px">${el.map((p) => av(p, 40)).join("")}</div>
+      <button class="btn pri" data-act="lvdraw">Sortear quem sai</button>${skip}`);
+  }
+}
+function drawLeaver() {
+  const el = eligible(), pick = el[Math.floor(Math.random() * el.length)];
+  const ev = { t: "leaver", game: S.game.id, pool: el, pick, inn: S.queue[0], start: Date.now() + 400 };
+  try { bc && bc.postMessage(ev); } catch (e) {}
+  showLeaver(ev, true);
+}
+function showLeaver(ev, mine) {
+  openSheet(`<h3 class="title t-m" style="margin-bottom:10px">Sorteio da vaga</h3>
+    ${liveBar(mine ? "Você iniciou o sorteio. Todos estão vendo agora." : "Sorteio iniciado em outro aparelho. Você está vendo ao vivo.")}
+    <div class="lvbox" id="lv"><span class="av ghost" style="width:84px;height:84px">?</span></div>
+    <p class="lvt" id="lvt">Sorteando quem perde a vez...</p><div id="lvb"></div>`);
+  const dur = reduce ? 200 : 1800, now = Date.now(), t0 = ev.start;
+  const done = () => {
+    const box = $("#lv"); if (!box) return;
+    box.innerHTML = av(ev.pick, 84); $("#lvt").innerHTML = `<b>${PPL[ev.pick].n}</b> perde a vez e <b>${PPL[ev.inn].n}</b> entra.`; vib([30, 30, 50]);
+    $("#lvb").innerHTML = mine ? `<div class="row2" style="margin-top:14px"><button class="btn pri" data-act="leaveok" data-id="${ev.pick}">Confirmar troca</button><button class="btn sec" data-act="keep">Manter todos</button></div>` : `<div style="margin-top:14px"><button class="btn sec" data-act="keep">Fechar</button></div>`;
+  };
+  if (t0 + dur <= now) return done();
+  setTimeout(() => {
+    const iv = setInterval(() => { const r = ev.pool[Math.floor(Math.random() * ev.pool.length)]; const b = $("#lv"); if (b) b.innerHTML = av(r, 84); }, 80);
+    setTimeout(() => { clearInterval(iv); done(); }, Math.max(0, t0 + dur - Date.now()));
+  }, Math.max(0, t0 - now));
 }
 function leave(out) {
   const inn = S.queue.shift(); S.players[S.players.indexOf(out)] = inn; S.queue.push(out);
@@ -1091,7 +1145,7 @@ function renderProfile() {
     <div class="slots">${slots}</div>
     <div class="sec-h"><h2>Jogo favorito</h2></div>
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
-    ${C ? `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["feltro", "vinho", "noite"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}
+    ${C ? `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}
     <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>
     <p class="hist" style="text-align:center"><a class="pro" style="color:var(--tx2)" href="index.html">Ver as outras direções</a></p>`;
 }
@@ -1155,7 +1209,7 @@ function showUnlock(id) {
 }
 
 /* ---------- Folha e eventos ---------- */
-function openSheet(html) { $("#sheet").innerHTML = `<div class="grab"></div>${html}`; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0; }
+function openSheet(html) { $("#toast").classList.remove("on"); $("#sheet").innerHTML = `<div class="grab"></div>${html}`; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0; }
 function closeSheet() { kill3D(); $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
 $("#scrim").addEventListener("click", () => { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f = $("#fdone"); closeSheet(); if (f) refreshPool(); } });
@@ -1178,6 +1232,11 @@ app.addEventListener("click", (e) => {
     case "dpickgo": { const P = present(); closeSheet(); beginPlay(S.pick, P.filter((x) => !S.pick.includes(x))); break; }
     case "dgo": { const g = S.game; closeSheet(); beginPlay(S.draw.slice(0, g.max), S.draw.slice(g.max)); break; }
     case "vaga": openVaga(); break;
+    case "rev": S.rev = id; renderPlay(); break;
+    case "auto": S.auto = !S.auto; renderPlay(); break;
+    case "lvdraw": drawLeaver(); break;
+    case "leaveok": leave(id); break;
+    case "keep": closeSheet(); break;
     case "leave": leave(id); break;
     case "leaverand": leave(S.players[Math.floor(Math.random() * S.players.length)]); break;
     case "gf": S.gf = id; renderGames(); break;
@@ -1194,7 +1253,7 @@ app.addEventListener("click", (e) => {
     case "spin": spin(); break;
     case "play": startGame(id); break;
     case "sel": S.sel = id; renderPlay(); break;
-    case "reg": { const p = S.sel; S.wins[p] = (S.wins[p] || 0) + 1; S.hist.push(p); S.partida++; S.sel = null; renderPlay(); toast(`Partida ${S.hist.length} registrada: ${PPL[p].n} venceu`); vib(25); break; }
+    case "reg": { const p = S.sel; S.wins[p] = (S.wins[p] || 0) + 1; S.hist.push(p); S.partida++; S.sel = null; renderPlay(); toast(`Partida ${S.hist.length} registrada: ${PPL[p].n} venceu`); vib(25); if (S.queue.length && S.auto) setTimeout(openVaga, 450); break; }
     case "exit": layer("play", false); break;
     case "end": if (!S.hist.length) return toast("Registre ao menos uma partida antes de encerrar"); renderSummary(); layer("summary", true); break;
     case "back": layer("summary", false); break;
