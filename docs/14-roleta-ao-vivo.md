@@ -4,7 +4,7 @@
 
 ## O que muda em relação ao "sem tempo real"
 
-A decisão anterior continua valendo para o resto do app: não há controle de turnos nem placar ao vivo durante a partida. A **exceção é o sorteio do jogo**. Quando alguém gira a roleta, todos os presentes veem o giro acontecer ao mesmo tempo no próprio celular.
+A decisão anterior continua valendo para o resto do app: não há controle de turnos nem placar ao vivo durante a partida. A **exceção é o sorteio do jogo**. Quando alguém gira a roleta, todos os que vão veem o giro acontecer ao mesmo tempo no próprio celular.
 
 ## Como funciona
 
@@ -19,11 +19,12 @@ A decisão anterior continua valendo para o resto do app: não há controle de t
 
 A tela da roleta mostra quantos jogos estão no sorteio e um resumo (por exemplo, "4 pessoas, até 45 min, leve"). O botão **Filtros** abre uma folha com:
 
-- **Quantas pessoas vão jogar:** começa igual ao número na mesa e pode ser ajustado.
+- **Quantas pessoas vão jogar:** começa igual ao número de confirmados e pode ser ajustado.
 - **Tempo máximo:** qualquer, 20, 45 ou 90 minutos.
 - **Dificuldade:** leve, média ou pesada (várias podem ser escolhidas).
 - **Tipo de jogo:** tabuleiro, cartas, festa ou destreza (várias podem ser escolhidas).
-- **Dono:** só jogos de quem está na mesa.
+- **Dono:** só jogos de quem vai.
+- **Lotação:** incluir jogos que não cabem todo mundo (os outros entram na fila, ver `16`).
 
 O botão da folha mostra na hora quantos jogos passam ("Ver 4 jogos"). Se nenhum jogo passar, a tela diz isso e orienta a tirar um filtro.
 

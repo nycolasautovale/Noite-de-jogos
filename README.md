@@ -33,7 +33,8 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [12-design-system.md](docs/12-design-system.md) | Sistema de design, telas, movimento e som (direção visual em revisão) |
 | [13-estante-3d.md](docs/13-estante-3d.md) | Ideia da estante 3D com caixas de jogos e mesa (em maturação) |
 | [14-roleta-ao-vivo.md](docs/14-roleta-ao-vivo.md) | Roleta vista ao vivo por todos os presentes, com filtros |
-| [15-sala-da-noite.md](docs/15-sala-da-noite.md) | Sala da noite: confirmação, chegada e ponto de partida do sorteio |
+| [15-sala-da-noite.md](docs/15-sala-da-noite.md) | Sala da noite: confirmação, abrir e fechar, prazo e lembretes |
+| [16-fila-de-espera.md](docs/16-fila-de-espera.md) | Sorteio de quem joga e fila de espera quando o jogo não comporta todos |
 | [mockups/](mockups/) | Protótipos clicáveis (`direcao-a.html`, `direcao-b.html` e a escolhida `direcao-c.html`), responsivos e independentes. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Capturas em `mockups/capturas/` |
 
 ## Ordem de leitura sugerida

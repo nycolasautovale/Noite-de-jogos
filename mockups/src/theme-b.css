@@ -98,3 +98,6 @@
 :root{--pill-bd:2px solid var(--ink)}
 .pill.pend{color:var(--ink);background:#fff;border:2px dashed var(--ink);opacity:1}
 .mine h3,.fgroup h4{text-shadow:none;color:var(--ink)}
+
+.pill.vai{background:#58C98B;color:#06241a}
+.note{color:var(--tx2)}
