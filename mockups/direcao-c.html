@@ -9200,6 +9200,7 @@ const DEMO_M = { ana: { st: "vai", conf: "ontem, 19h42" }, carla: { st: "vai", c
 const DEMO_EV = S.ev, DEMO_PREV = S.prevEv;
 S.m = DEMO ? DEMO_M : Object.fromEntries(MEMBERS.map((id) => [id, id === "bruno" ? { st: "pend", admin: true } : { st: "pend" }]));
 S.ev = DEMO ? DEMO_EV : null; S.prevEv = DEMO ? DEMO_PREV : null;
+S.places = DEMO ? [{ name: "Casa da Carla", address: "Rua das Acácias 112", map: "", host: "carla" }, { name: "Casa da Ana", address: "Rua das Flores 80", map: "", host: "ana" }, { name: "Casa do Diego", address: "Av. das Flores 45", map: "", host: "diego" }] : [];
 const VWK = "nj-vw";
 S.vw = (() => { try { return { spin: "carrossel", games: "grade", ...JSON.parse(localStorage.getItem(VWK) || "{}") }; } catch (e) { return { spin: "carrossel", games: "grade" }; } })();
 (() => { const q = new URLSearchParams(location.search), a = q.get("sorteio"), b = q.get("jogos_ver"); if (a === "estante" || a === "carrossel") S.vw.spin = a; if (b === "estante" || b === "grade") S.vw.games = b; })();
@@ -9445,12 +9446,12 @@ function rankRow(id, pt, d, i) {
 }
 
 /* ---------- Detalhes da noite ---------- */
-const BLANK = { date: "", time: "20:00", place: "", address: "", map: "", notes: "", host: "bruno", dlDate: "", dlTime: "19:00", rem1: 2, rem1h: "19:00", rem2: 2 };
-let dlTouched = false;
+const BLANK = { date: "", time: "20:00", place: "", address: "", map: "", notes: "", host: "", dlDate: "", dlTime: "19:00", rem1: 2, rem1h: "19:00", rem2: 2 };
+let dlTouched = false, hostTouched = false;
 function renderConfig() {
-  const create = !S.ev; dlTouched = false;
+  const create = !S.ev; dlTouched = false; hostTouched = !create;
   const e = S.ev || BLANK, opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${l}</option>`;
-  const hostOpts = MEMBERS.map((id) => opt(id, PPL[id].n, e.host)).join("");
+  const hostOpts = (create ? `<option value="" ${e.host ? "" : "selected"}>Escolha quem recebe</option>` : "") + MEMBERS.map((id) => opt(id, PPL[id].n, e.host)).join("");
   const hours = ["09:00", "12:00", "18:00", "19:00", "20:00"].map((h) => opt(h, hT(h), e.rem1h)).join("");
   $("#v-config").innerHTML = `
     <header class="hdr"><div><p class="hello">${create ? "Marcar a próxima noite" : "Detalhes da noite"}</p><p class="sub"><button class="back" data-go="home">Voltar ao início</button></p></div></header>
@@ -9459,11 +9460,12 @@ function renderConfig() {
     <div class="card cfgprev" id="cfgPrev"></div>
     <div class="card cfgcard"><h3>Quando</h3><div class="two"><label class="fld"><span>Data</span><input id="cfDate" type="date" value="${e.date}"></label><label class="fld"><span>Horário</span><input id="cfTime" type="time" value="${e.time}"></label></div></div>
     <div class="card cfgcard"><h3>Onde</h3>
+      ${S.places.length ? `<p class="muted" style="font-size:13px;margin:0 0 6px">Locais já usados</p><div class="chips" id="cfPlaces" style="margin-bottom:12px">${S.places.map((x, i) => `<button class="chip sm" data-act="usePlace" data-id="${i}">${x.name}</button>`).join("")}</div>` : ""}
       <label class="fld"><span>Nome do local</span><input id="cfPlace" type="text" value="${e.place.replace(/"/g, "&quot;")}" maxlength="40" placeholder="Casa da Carla"></label>
       <label class="fld"><span>Endereço</span><input id="cfAddr" type="text" value="${e.address.replace(/"/g, "&quot;")}" maxlength="80" placeholder="Rua, número, bairro"></label>
       <label class="fld"><span>Link do mapa (opcional)</span><input id="cfMap" type="url" value="${e.map.replace(/"/g, "&quot;")}" placeholder="https://maps..."></label>
       <label class="fld"><span>Aviso para o grupo (opcional)</span><textarea id="cfNotes" maxlength="140" placeholder="Portão azul, levar bebida">${e.notes.replace(/</g, "&lt;")}</textarea></label></div>
-    <div class="card cfgcard"><h3>Anfitrião</h3><label class="fld"><span>Quem recebe</span><select id="cfHost">${hostOpts}</select></label></div>
+    <div class="card cfgcard"><h3>Anfitrião</h3><label class="fld"><span>Dono da casa (quem recebe)</span><select id="cfHost">${hostOpts}</select></label></div>
     <div class="card cfgcard"><h3>Confirmação</h3>
       <div class="two"><label class="fld"><span>Confirmar até (dia)</span><input id="cfDl" type="date" value="${e.dlDate}"></label><label class="fld"><span>Hora</span><input id="cfDlT" type="time" value="${e.dlTime}"></label></div>
       <div class="two"><label class="fld"><span>Lembrar quem não respondeu</span><select id="cfR1">${opt(0, "Não lembrar", e.rem1)}${opt(1, "1 dia antes", e.rem1)}${opt(2, "2 dias antes", e.rem1)}${opt(3, "3 dias antes", e.rem1)}</select></label><label class="fld"><span>Às</span><select id="cfR1h">${hours}</select></label></div>
@@ -9486,9 +9488,19 @@ function repeatPrev() {
   const q = S.prevEv, offset = Math.round((pd(q.date) - pd(q.dlDate)) / 86400000), date = ($("#cfDate") && $("#cfDate").value) || EV().date, dl = pd(date);
   dl.setDate(dl.getDate() - offset);
   const set = (i, v) => { const el = $("#" + i); if (!el || el.value === String(v)) return 0; el.value = v; const f = el.closest(".fld"); if (f) { f.classList.remove("flash"); void f.offsetWidth; f.classList.add("flash"); } return 1; };
+  hostTouched = true;
   const n = set("cfTime", q.time) + set("cfPlace", q.place) + set("cfAddr", q.address) + set("cfMap", q.map) + set("cfNotes", q.notes) + set("cfHost", q.host) + set("cfDl", isoD(dl)) + set("cfDlT", q.dlTime) + set("cfR1", q.rem1) + set("cfR1h", q.rem1h) + set("cfR2", q.rem2);
   updateCfg();
   toast(n ? `Preenchido com a noite de ${pd(q.date).getDate()} de ${MO[pd(q.date).getMonth()]}. Escolha a data e ajuste o que mudou.` : "Já está igual à última noite.");
+}
+function rememberPlace(v) {
+  const i = S.places.findIndex((x) => x.name.toLowerCase() === v.place.toLowerCase()), item = { name: v.place, address: v.address, map: v.map, host: v.host };
+  if (i >= 0) S.places[i] = item; else S.places.push(item);
+}
+const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function suggestHost(place) {
+  const m = norm(place).match(/\bcas[ao]?\s+d[aeo]s?\s+([a-z]+)/); if (!m) return null;
+  return MEMBERS.find((id) => norm(PPL[id].n) === m[1]) || null;
 }
 function saveCfg() {
   const create = !S.ev, v = cfgVals(), e = S.ev || {}, today = new Date(); today.setHours(0, 0, 0, 0);
@@ -9496,7 +9508,9 @@ function saveCfg() {
   if (!v.time) return toast("Escolha o horário");
   if (pd(v.date) < today) return toast("A data precisa ser hoje ou depois");
   if (!v.place) return toast("Dê um nome ao local");
+  if (!v.host) return toast("Escolha quem recebe a noite");
   if (!v.dlDate || pd(v.dlDate) > pd(v.date)) return toast("O prazo para confirmar precisa ser antes da noite");
+  rememberPlace(v);
   if (create) { S.ev = { ...v, cancelled: false, updated: "" }; MEMBERS.forEach((id) => { S.m[id] = id === "bruno" ? { st: "pend", admin: true } : { st: "pend" }; }); S.open = false; S.night = []; S.carry = null; go("home"); toast("Noite criada. O grupo foi avisado e já pode confirmar presença."); return; }
   const changed = ["date", "time", "place", "address", "host"].filter((k) => v[k] !== e[k]).map((k) => ({ date: "data", time: "horário", place: "local", address: "endereço", host: "anfitrião" }[k]));
   Object.assign(e, v); if (changed.length) e.updated = `hoje, ${hm()} por Bruno`;
@@ -10105,11 +10119,12 @@ const rerender = () => { RENDER[S.tab](); };
 
 app.addEventListener("input", (e) => {
   if (!e.target.closest("#v-config")) return;
+  if (e.target.id === "cfPlace" && !hostTouched) { const h = suggestHost(e.target.value); if (h && $("#cfHost").value !== h) { $("#cfHost").value = h; const f = $("#cfHost").closest(".fld"); f.classList.remove("flash"); void f.offsetWidth; f.classList.add("flash"); } }
   if (e.target.id === "cfDl" || e.target.id === "cfDlT") dlTouched = true;
   if (e.target.id === "cfDate" && !S.ev && !dlTouched && e.target.value) { const d = pd(e.target.value); d.setDate(d.getDate() - 1); $("#cfDl").value = isoD(d); }
   updateCfg();
 });
-app.addEventListener("change", (e) => { if (e.target.closest("#v-config")) updateCfg(); });
+app.addEventListener("change", (e) => { if (e.target.id === "cfHost") hostTouched = true; if (e.target.closest("#v-config")) updateCfg(); });
 app.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go],[data-act]"); if (!t) return;
   if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
@@ -10135,6 +10150,7 @@ app.addEventListener("click", (e) => {
     case "mesaclr": shJ.clearMesa(); S.mesaIds = []; shCtl(); break;
     case "mesaplay": { const ids = shJ.mesa(); if (ids.length === 1) startGame(ids[0]); else openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Qual começa?</h3><p class="muted" style="font-size:14px;margin-bottom:12px">Os outros ficam na mesa para depois.</p><div class="list">${ids.map((x) => { const g = GAMES.find((y) => y.id === x); return `<button class="who-row" data-act="play" data-id="${x}"><span class="nm">${g.n}</span><span class="muted" style="font-size:13px">${g.dur} min</span></button>`; }).join("")}</div>`); break; }
     case "repprev": repeatPrev(); break;
+    case "usePlace": { const x = S.places[+id], fl = (i, v) => { const el = $("#" + i); if (el && el.value !== String(v)) { el.value = v; const f = el.closest(".fld"); if (f) { f.classList.remove("flash"); void f.offsetWidth; f.classList.add("flash"); } } }; fl("cfPlace", x.name); fl("cfAddr", x.address); fl("cfMap", x.map); fl("cfHost", x.host); hostTouched = true; updateCfg(); toast(`${x.name}: o anfitrião é ${PPL[x.host].n}.`); break; }
     case "cfsave": saveCfg(); break;
     case "cancelask": cancelAsk(); break;
     case "endask": endAsk(); break;

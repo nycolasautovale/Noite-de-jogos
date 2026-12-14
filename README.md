@@ -35,6 +35,7 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [14-roleta-ao-vivo.md](docs/14-roleta-ao-vivo.md) | Roleta vista ao vivo por todos os presentes, com filtros |
 | [15-sala-da-noite.md](docs/15-sala-da-noite.md) | Sala da noite: confirmação, abrir e fechar, prazo e lembretes |
 | [16-fila-de-espera.md](docs/16-fila-de-espera.md) | Sorteio de quem joga e fila de espera quando o jogo não comporta todos |
+| [17-continuar-em-nova-sessao.md](docs/17-continuar-em-nova-sessao.md) | Resumo, decisões, pendências e prompt para continuar em outra sessão |
 | [mockups/](mockups/) | Protótipos clicáveis (`direcao-a.html`, `direcao-b.html` e a escolhida `direcao-c.html`). Abrem **sem noite marcada**; `direcao-c.html?demo=noite` carrega uma noite de exemplo, responsivos e independentes. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Capturas em `mockups/capturas/` |
 
 ## Ordem de leitura sugerida

@@ -48,8 +48,10 @@ O anfitrião e os admins configuram cada noite na tela **Detalhes da noite**, ab
 |---|---|
 | **Quando** | Data e horário |
 | **Onde** | Nome do local, endereço, link do mapa (gera o botão "Como chegar") e aviso para o grupo (exemplo: "Portão azul, levar bebida") |
-| **Anfitrião** | Quem recebe, escolhido entre os membros |
+| **Anfitrião** | O **dono da casa**, escolhido entre os membros. É obrigatório; começa em "Escolha quem recebe" |
 | **Confirmação** | Prazo (dia e hora), lembrete para quem não respondeu (não lembrar, 1, 2 ou 3 dias antes, em um horário) e aviso no dia para quem vai (não avisar, 1, 2 ou 4 horas antes) |
+
+**Locais já usados:** cada noite salva o local (nome, endereço, link do mapa) e o dono da casa em uma lista. No cadastro, esses locais aparecem como atalhos: tocar em "Casa da Ana" preenche nome, endereço, mapa e já escolhe a Ana como anfitriã. Para um local novo, o anfitrião precisa ser escolhido. Se o nome do local contiver o nome de um membro (por exemplo "Casa da Carla"), o app sugere esse membro como anfitrião, e a sugestão nunca sobrescreve uma escolha feita pela pessoa.
 
 **Repetir a última noite:** um botão no topo da tela copia local, endereço, link do mapa, anfitrião, horário, aviso e lembretes da noite anterior. A pessoa só escolhe a data, e o prazo para confirmar se ajusta sozinho (mesma distância da noite anterior). Os campos copiados piscam por um instante, e o app diz o que foi preenchido. Nada é salvo até tocar em "Salvar e avisar o grupo". Não há repetição automática: cada noite é criada pelo anfitrião ou por um admin.
 
