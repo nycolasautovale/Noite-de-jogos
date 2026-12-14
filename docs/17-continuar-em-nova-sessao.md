@@ -6,7 +6,7 @@ Pacote de passagem de bastão para seguir polindo o protótipo (ainda sem app re
 "Noite de Jogos" (nome provisório) é um PWA para um grupo fixo de amigos que se encontra a cada cerca de 15 dias para jogos de tabuleiro, celular e festa. Existem três protótipos clicáveis e responsivos; **a direção C é a escolhida**. A e B ficam só como referência.
 
 - Repositório: https://github.com/nycolasautovale/Noite-de-jogos
-- Branch de trabalho: `feat/direcao-c` (PR #15 aberto; #1 a #14 já mergeados pelo dono)
+- Branch padrão: `main`. PRs #1 a #15 já mergeados pelo dono. A branch `feat/direcao-c` foi mergeada e não deve ser reutilizada.
 - Protótipo: `mockups/direcao-c.html` (fonte em `mockups/src/`, montagem `python3 mockups/build.py`)
 
 ## Direção C
@@ -61,5 +61,44 @@ Supabase, Vercel, OAuth Google (Google Cloud), token do BGG como app não comerc
 ## Fluxo de PR
 Agente abre o PR com `gh api` (nunca `gh pr create`); quem confirma e mergeia é o dono. Depois do merge, novos commits pedem novo PR. A integração não consegue criar repositório nem ativar GitHub Pages (ativar em Settings: branch main, /root).
 
+## Operação: repositório, PR e ambiente
+
+### Dados do repositório
+- Dono/repo: `nycolasautovale/Noite-de-jogos` (público). Branch padrão: `main`. Não há CONTRIBUTING.md nem CI.
+- Clone local usado: `/projects/sandbox/noite-de-jogos`. Se não existir: `git clone https://github.com/nycolasautovale/Noite-de-jogos.git` (HTTPS; o sandbox não tem chave SSH). No sandbox o `git push` já vem autenticado.
+- Nunca commitar direto na `main`. Cada rodada de trabalho usa uma branch nova a partir de `origin/main` (ex.: `feat/<assunto>` ou `docs/<assunto>`), porque a anterior já foi mergeada.
+
+### Fluxo de PR (igual ao que vinha sendo feito)
+1. `git fetch origin && git checkout -b feat/<assunto> origin/main`
+2. Fazer a mudança, remontar (`python3 mockups/build.py`) e testar no navegador.
+3. Commitar com mensagem curta em português (`feat:`, `fix:`, `docs:`), `git push -u origin <branch>`.
+4. Antes de abrir, checar PRs existentes: `gh api "repos/nycolasautovale/Noite-de-jogos/pulls?state=all&per_page=10"`.
+5. Abrir o PR só com REST: `gh api repos/nycolasautovale/Noite-de-jogos/pulls -f title="..." -f body="..." -f head="<branch>" -f base="main"`. Nunca `gh pr create`, nem outros `gh pr`/`gh issue` (usam GraphQL e falham aqui).
+6. Responder com o link do PR (`html_url`). **Quem confirma e faz o merge é sempre o usuário.** O agente não mergeia.
+7. Depois do merge, novos commits exigem nova branch e novo PR.
+
+### Limitações da integração
+HTTP 403 para criar repositório, renomear e ativar GitHub Pages. Se o usuário quiser publicar o protótipo, ele ativa em Settings > Pages (branch main, pasta /root).
+
+### Ambiente de teste (não vem pronto, é reinstalado a cada sessão)
+- `cd mockups/dev && npm install && npm run chromium` (Chromium vai para `mockups/dev/pw`, ignorado pelo git).
+- Rodar: `PLAYWRIGHT_BROWSERS_PATH=./pw node vazio.mjs`. Testes de referência: vazio, cfg, locais, tkt, rasgo, bug3, carry, flow4, shelf, many (passavam na última rodada). `rt.mjs` exige servidor http e contexto de navegador compartilhado.
+- Para WebGL sem GPU, o Chromium precisa de `--no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`.
+- A ferramenta Playwright embutida do Kiro não abre `file://` nem localhost; use o Playwright próprio por script.
+- Capturas de tela vão em `/projects/sandbox/.kiro/artifacts/screenshots` (aba Artifacts). O usuário não tem acesso ao terminal, então mostre resultados no chat ou por PR.
+- Recompilar 3D: `npm run bundles` em `mockups/dev` (esbuild; `--format=iife --global-name=Medal3D|Shelf3D --target=es2019`).
+
+### Mapa do código
+- `mockups/src/`: `app.js` (estado em `S`: `S.ev` noite atual, `S.prevEv` anterior, `S.places` locais, `S.m` partida), `art.js`, `base.css`, `theme-a.css`, `theme-b.css`, `theme-c.css`, `medal3d.js`, `shelf3d.js` e seus `.bundle.js`, `fonts/`.
+- `mockups/build.py` gera `direcao-a|b|c.html` e `index.html` autônomos (fontes em base64). A direção C = base.css + theme-b.css + theme-c.css + bundles 3D (~1,3 MB).
+- Funções principais em `app.js`: renderHome/renderHomeEmpty, bindTicket/tearTicket/shakeNo, renderNight, renderConfig/saveCfg/repeatPrev/rememberPlace/suggestHost, endNight, startGame/openDraw/showDraw/openCarry, openVaga/drawLeaver/showLeaver, runSpin/runSpinShelf/seqFor/shelfSample, stage3D, fillShelf.
+- Sempre editar `src/` e remontar; nunca editar os HTMLs gerados.
+
+### Como o usuário trabalha
+- Fala português, quer respostas simples, diretas, sem emojis em texto ou interface.
+- Pede muito "polir" antes de construir o app real; costuma testar e apontar bugs visuais (ex.: rasgo do ingresso, rótulos invisíveis). Quer comportamento verificado, não só código.
+- Rejeita visual genérico de IA: sem neon roxo/ciano, sem escuro com acento ácido. Ver `.kiro/steering/design.md`.
+- Regra de ouro: não declarar pronto sem abrir no navegador, exercitar o fluxo e conferir.
+
 ## Prompt para colar na nova sessão
-> Continue o projeto Noite de Jogos. O repositório é nycolasautovale/Noite-de-jogos (clone via HTTPS, trabalhe na branch feat/direcao-c ou numa nova se ela já foi mergeada). Leia `docs/17-continuar-em-nova-sessao.md`, `.kiro/steering/design.md` e `.kiro/steering/projeto.md` antes de qualquer coisa. Responda em português, linguagem simples, sem emojis. A direção C é a escolhida; estamos polindo o protótipo, ainda sem construir o app real. Verifique no navegador antes de dizer que está pronto. Abra PR com `gh api`; eu faço o merge. Hoje quero polir: <escreva aqui>.
+> Continue o projeto Noite de Jogos. O repositório é nycolasautovale/Noite-de-jogos (clone via HTTPS, crie uma branch nova a partir de origin/main). Leia `docs/17-continuar-em-nova-sessao.md`, `.kiro/steering/design.md` e `.kiro/steering/projeto.md` antes de qualquer coisa. Responda em português, linguagem simples, sem emojis. A direção C é a escolhida; estamos polindo o protótipo, ainda sem construir o app real. Verifique no navegador antes de dizer que está pronto. Abra PR com `gh api`; eu faço o merge. Hoje quero polir: <escreva aqui>.

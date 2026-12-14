@@ -8,3 +8,4 @@ PWA para um grupo fixo de amigos que joga a cada ~15 dias. Fase atual: polir o p
 - Montar protótipos: `python3 mockups/build.py`. Ferramentas e testes: `mockups/dev/README.md`.
 - Verificar no navegador antes de afirmar que algo está pronto.
 - PR via `gh api`; o dono faz o merge.
+- Repo: `nycolasautovale/Noite-de-jogos`, branch padrão `main`. Sempre branch nova a partir de `origin/main`; PR com `gh api repos/nycolasautovale/Noite-de-jogos/pulls` (nunca `gh pr create`). Detalhes em `docs/17`.
