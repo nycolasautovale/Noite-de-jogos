@@ -30,7 +30,9 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [09-pendencias-e-proximos-passos.md](docs/09-pendencias-e-proximos-passos.md) | O que falta decidir e o que vem a seguir |
 | [10-lista-de-conquistas.md](docs/10-lista-de-conquistas.md) | Lista inicial de 36 conquistas (proposta) |
 | [11-painel-do-admin.md](docs/11-painel-do-admin.md) | Regras configuráveis, admins e aprovação de mudanças |
-| [12-design-system.md](docs/12-design-system.md) | Sistema de design, temas Neon e Cartoon, telas, movimento e som |
+| [12-design-system.md](docs/12-design-system.md) | Sistema de design, telas, movimento e som (direção visual em revisão) |
+| [13-estante-3d.md](docs/13-estante-3d.md) | Ideia da estante 3D com caixas de jogos e mesa (em maturação) |
+| [mockups/](mockups/) | Dois protótipos clicáveis (`direcao-a.html` e `direcao-b.html`), responsivos e independentes. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Capturas em `mockups/capturas/` |
 
 ## Ordem de leitura sugerida
 
