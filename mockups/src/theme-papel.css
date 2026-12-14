@@ -1,0 +1,64 @@
+/* Estilo Papel, acabamento premium: papel com grão, tinta com extrusão, relevo nos botões, capas impressas, ingresso com fita e código de barras.
+   Tudo escopado a html:not([data-tema="retro"]) para não mexer no Retrô. Vem depois do theme-c.css. */
+html:not([data-tema="retro"]){
+  --panel:#FBF5E6;
+  --grain-p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .30 0 0 0 0 .20 0 0 0 .26 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .30 0 0 0 0 .20 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ext:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink);
+  --ext-s:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink);
+  --card-sh:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(150,120,60,.13),5px 5px 0 var(--ink),11px 18px 24px -10px rgba(0,0,0,.5);
+  --btn-sh:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.14),4px 4px 0 var(--ink);
+  --btn-sh-s:inset 0 2px 0 #fff,inset 0 -4px 0 rgba(120,90,40,.12),4px 4px 0 var(--ink);
+  --btn-sh-active:inset 0 3px 0 rgba(0,0,0,.2),1px 1px 0 var(--ink);
+  --stat-sh:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.12),4px 4px 0 var(--ink);
+  --sel-sh:var(--btn-sh); --seg-on-sh:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.14),2px 2px 0 var(--ink);
+  --die-sh:var(--btn-sh-s); --tagx-sh:inset 0 2px 0 rgba(255,255,255,.55),3px 3px 0 var(--ink);
+  --bignum-sh:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink);
+  --it-sh:5px 7px 0 rgba(0,0,0,.3); --it-sh-c:6px 6px 0 var(--ink),12px 18px 28px -6px rgba(0,0,0,.6);
+}
+/* ---------- fundo: meio-tom em duas camadas, luz no alto, grão por cima ---------- */
+html:not([data-tema="retro"]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,7px 7px}
+html:not([data-tema="retro"]) .app::after{content:"";position:absolute;inset:0;z-index:120;pointer-events:none;background-image:var(--grain-g);background-size:180px 180px;mix-blend-mode:soft-light;opacity:.55}
+/* ---------- papel nas superfícies ---------- */
+html:not([data-tema="retro"]) :is(.card,.row,.who-row,.gcard,.stats div,.slot,.acell,.search,.res,.nav,.sheet,.live,.kv div,.kv3 div,.kv4 div,.tkt .tmain,.tkt .stub2,.tkt .perf2,.rules,.lg-conta,.seg,.chip,.btn.sec,.fld input,.fld select,.fld textarea,.toast){background-image:var(--grain-p);background-size:180px 180px;background-blend-mode:multiply}
+html:not([data-tema="retro"]) :is(.btn.pri,.chip.on,.nav button.on,.seg button.on,.tagx,.lvl,.stats div:nth-child(n),.podium .bar){background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 52%),var(--grain-p);background-size:auto,180px 180px;background-blend-mode:normal,multiply}
+/* ---------- tinta: títulos com extrusão ---------- */
+html:not([data-tema="retro"]) :is(.hdr .hello,.title.sh){text-shadow:var(--ext)}
+html:not([data-tema="retro"]) .sec-h h2{text-shadow:var(--ext-s)}
+html:not([data-tema="retro"]) .emptyt h2{text-shadow:var(--ext-s)}
+html:not([data-tema="retro"]) .sec-h button{text-decoration-thickness:2px}
+/* ---------- botões, chips e abas com relevo ---------- */
+html:not([data-tema="retro"]) .btn{transition:transform .14s cubic-bezier(.3,1.7,.5,1),box-shadow .14s}
+html:not([data-tema="retro"]) .chip{box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(0,0,0,.08),2px 3px 0 var(--ink);transition:transform .14s cubic-bezier(.3,1.7,.5,1)}
+html:not([data-tema="retro"]) .chip.on{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.14),2px 3px 0 var(--ink)}
+html:not([data-tema="retro"]) .chip:active{transform:translate(2px,2px);box-shadow:inset 0 2px 0 rgba(0,0,0,.16),0 0 0 var(--ink)}
+html:not([data-tema="retro"]) .nav{background-color:#FFFCF3;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(150,120,60,.14),4px 4px 0 var(--ink),10px 16px 24px -8px rgba(0,0,0,.55)}
+html:not([data-tema="retro"]) .nav button.on{box-shadow:inset 0 3px 0 rgba(0,0,0,.14),inset 0 -2px 0 rgba(255,255,255,.45)}
+html:not([data-tema="retro"]) .seg{box-shadow:inset 0 3px 0 rgba(0,0,0,.1)}
+html:not([data-tema="retro"]) :is(.fld input,.fld select,.fld textarea,.search){box-shadow:inset 0 3px 0 rgba(0,0,0,.1)}
+html:not([data-tema="retro"]) .gcard,html:not([data-tema="retro"]) .row,html:not([data-tema="retro"]) .who-row{transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .16s}
+html:not([data-tema="retro"]) .gcard:active{transform:translate(2px,3px) scale(.99)}
+/* ---------- avatares com brilho ---------- */
+html:not([data-tema="retro"]) .av{position:relative;overflow:hidden;isolation:isolate}
+html:not([data-tema="retro"]) .av::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
+/* ---------- capas impressas: meio-tom, brilho de caixa e borda de papelão ---------- */
+html:not([data-tema="retro"]) :is(.cover,.carousel .it){position:relative}
+html:not([data-tema="retro"]) :is(.cover,.carousel .it)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 31%),radial-gradient(rgba(0,0,0,.11) .8px,transparent 1.1px) 0 0/4px 4px,linear-gradient(180deg,rgba(255,255,255,.18),transparent 14%,transparent 82%,rgba(0,0,0,.2));mix-blend-mode:normal}
+/* ---------- barra de XP ---------- */
+html:not([data-tema="retro"]) .xp .bar{box-shadow:inset 0 3px 0 rgba(0,0,0,.18)}
+html:not([data-tema="retro"]) .xp .bar i{background:repeating-linear-gradient(115deg,rgba(255,255,255,.3) 0 7px,transparent 7px 14px),var(--bar-fill);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.14)}
+/* ---------- ingresso: fita, serrilhado e código de barras ---------- */
+html:not([data-tema="retro"]) .tkt::before{content:"";position:absolute;z-index:6;top:-13px;left:50%;width:92px;height:28px;margin-left:-46px;transform:rotate(-3deg);background:repeating-linear-gradient(135deg,rgba(255,225,130,.9) 0 9px,rgba(255,240,185,.9) 9px 18px);clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 100%,100% 100%,96% 82%,100% 64%,96% 46%,100% 28%,96% 0);box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+html:not([data-tema="retro"]) .tkt .tmain{box-shadow:inset 0 2px 0 rgba(255,255,255,.9)}
+.bc{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 4px 0;font:800 11px var(--body);letter-spacing:.16em;opacity:.75;color:var(--card-tx)}
+.bc i{display:block;flex:none;width:104px;height:22px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px)}
+/* ---------- movimento: telas entram em sequência ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-tema="retro"]) .view.on>*:not(.tkt):not(.emptyt):not(.stageSpin){animation:subir .42s cubic-bezier(.2,.9,.3,1.15) both}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(2){animation-delay:.04s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(3){animation-delay:.08s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(4){animation-delay:.12s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(5){animation-delay:.16s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(n+6){animation-delay:.2s}
+}
+@keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
