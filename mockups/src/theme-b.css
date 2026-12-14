@@ -1,0 +1,92 @@
+/* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
+:root{
+  --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
+  --page:#0b0e2a; --bg:#2A3FD6; --panel:#FBF7EE; --line:#12131F;
+  --tx:#fff; --tx2:rgba(255,255,255,.8); --card-tx:#12131F;
+  --accent:#FFC72C; --on-accent:#12131F; --focus:#fff; --grab:#12131F;
+  --disp:"Bowlby One",sans-serif; --disp-w:400; --disp-tt:none; --disp-ls:0;
+  --xl:46px; --l:34px; --m:26px;
+  --body:"Figtree",sans-serif;
+  --h2:400 20px "Bowlby One",sans-serif; --hello:400 26px "Bowlby One",sans-serif;
+  --r:20px; --rb:14px; --card-sh:5px 5px 0 var(--ink); --card-bd:2.5px solid var(--ink);
+  --btn-f:800 16px "Figtree",sans-serif; --btn-bd:2.5px solid var(--ink); --btn-sh:4px 4px 0 var(--ink);
+  --sec-bg:#fff; --sec-tx:var(--ink); --btn-bd-s:2.5px solid var(--ink); --btn-sh-s:4px 4px 0 var(--ink);
+  --press-x:3px; --press-y:3px; --btn-sh-active:1px 1px 0 var(--ink);
+  --chip-f:800 14px "Figtree",sans-serif; --chip-bg:#fff; --chip-tx:var(--ink); --chip-bd:2.5px solid var(--ink);
+  --chip-on-bg:var(--accent); --chip-on-tx:var(--ink); --chip-on-bd:2.5px solid var(--ink);
+  --av-w:400; --av-bd:2.5px solid var(--ink); --kv-bg:#fff; --kv-bd:2.5px solid var(--ink);
+  --num-f:400 24px "Bowlby One",sans-serif;
+  --toast-bg:var(--ink); --toast-tx:#fff; --toast-bd:2.5px solid #fff; --toast-sh:4px 4px 0 rgba(0,0,0,.4);
+  --bignum-f:400 96px "Bowlby One",sans-serif; --bignum-s:96px; --bignum-c:var(--tomato); --bignum-sh:4px 4px 0 var(--ink);
+  --when-f:800 22px "Figtree",sans-serif;
+  --first-c:var(--tomato); --up:#16935c; --dn:#d6372b;
+  --tag-bg:var(--mint); --tag-tx:var(--ink); --cv-bd:2.5px solid var(--ink);
+  --sel-bg:var(--accent); --sel-tx:var(--ink); --sel-bd:2.5px solid var(--ink); --sel-sh:4px 4px 0 var(--ink);
+  --die-r:20px; --die-bg:#fff; --die-tx:var(--ink); --die-bd:2.5px solid var(--ink); --die-sh:4px 4px 0 var(--ink);
+  --crit-bg:var(--accent); --crit-tx:var(--ink); --fail-bg:var(--tomato); --fail-tx:#fff;
+  --seg-bg:#fff; --seg-bd:2.5px solid var(--ink); --seg-on:var(--accent); --seg-on-tx:var(--ink); --seg-on-sh:2px 2px 0 var(--ink); --seg-on-bd:2.5px solid var(--ink);
+  --lvl-bg:var(--tomato); --lvl-tx:#fff; --lvl-bd:2.5px solid var(--ink);
+  --tagx-bg:var(--accent); --tagx-tx:var(--ink); --tagx-bd:2.5px solid var(--ink); --tagx-sh:3px 3px 0 var(--ink);
+  --bar-bg:#fff; --bar-bd:2.5px solid var(--ink); --bar-fill:var(--mint);
+  --stat-bg:#fff; --stat-tx:var(--ink); --stat-bd:2.5px solid var(--ink); --stat-sh:3px 3px 0 var(--ink);
+  --ic-w:2.3;
+}
+.bgfx{background-image:radial-gradient(#2336BC 2.2px,transparent 2.6px);background-size:14px 14px}
+.hdr .hello,.sec-h h2,.title.sh{text-shadow:3px 3px 0 var(--ink)}
+.hdr .sub{color:var(--tx2);font-weight:600}
+.sec-h button{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.hdr .av{width:48px;height:48px;font-size:22px}
+.nav{margin:0 16px max(16px,env(safe-area-inset-bottom));min-height:66px;border-radius:22px;background:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.nav button{width:50px;height:50px;min-width:0;border-radius:15px;color:var(--ink)}
+.nav button.on{background:var(--accent);border:2.5px solid var(--ink)}
+.nav .lb{display:none}
+.next{padding:0;transform:rotate(-1deg);overflow:visible;position:relative}
+.next .top{padding:18px 18px 16px}
+.next .perf{position:relative;border-top:2.5px dashed var(--ink);margin:0 14px}
+.next .perf:before,.next .perf:after{content:"";position:absolute;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
+.next .perf:before{left:-28px}.next .perf:after{right:-28px}
+.next .btm{padding:16px 18px 18px}
+.next .when{align-items:center}
+.next .who{margin-top:0}
+.row.first{background:var(--sun)}
+.tabs .chip{flex:1;justify-content:center}
+.sheet{--tx:var(--ink);--tx2:#4a4b5c;background:var(--panel);color:var(--ink);border-radius:26px 26px 0 0;border-top:2.5px solid var(--ink)}
+.gd h3{text-shadow:none}
+.rules{background:#fff;border:2.5px solid var(--ink);border-radius:14px}
+.stats div:nth-child(1){background:var(--mint)}.stats div:nth-child(2){background:var(--sun)}.stats div:nth-child(3){background:var(--pink)}
+.tagx{transform:rotate(-2deg)}
+.res{background:var(--panel);color:var(--ink);border-radius:var(--r);box-shadow:var(--card-sh);border:var(--card-bd);transform:rotate(.6deg)}
+.chips.k span{font:800 13.5px "Figtree";padding:6px 11px;border-radius:99px;border:2.5px solid var(--ink);background:#fff;color:var(--ink)}
+.chips.k span:nth-child(1){background:var(--mint)}.chips.k span:nth-child(2){background:var(--sun)}.chips.k span:nth-child(3){background:var(--sky)}
+.pool{color:var(--ink)}
+/* roleta: roda */
+.wheelbox{position:relative;width:min(100%,340px);aspect-ratio:1;margin:8px auto 14px}
+.wheelbox svg{width:100%;height:100%;overflow:visible;display:block}
+.wheelbox .ptr{position:absolute;top:-14px;left:50%;width:40px;height:46px;margin-left:-20px;z-index:3}
+/* pódio */
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin:6px 0 20px}
+.podium .c{display:flex;flex-direction:column;align-items:center}
+.podium .c .av{margin-bottom:-14px;z-index:2}
+.podium .bar{width:100%;border-radius:12px;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;padding-top:20px;font:400 28px "Bowlby One";color:var(--ink)}
+.podium .bar small{font:800 13px "Figtree";margin-top:2px}
+.podium .nmx{font-weight:800;font-size:13px;color:#fff;margin-top:8px;text-shadow:1px 1px 0 var(--ink)}
+/* desbloqueio */
+.unlock{background:var(--tomato)}
+.unlock .rays{position:absolute;left:50%;top:34%;width:980px;height:980px;margin:-490px 0 0 -490px;background:repeating-conic-gradient(#FF6A52 0 7.5deg,transparent 7.5deg 15deg);animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.unlock .scroll{position:relative}
+.unlock .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.unlock .conf i{position:absolute;display:block}
+.unlock .card{width:100%;padding:18px;margin-top:10px}
+.unlock h2{font-size:34px;margin:6px 0 8px}
+.unlock .meta{background:var(--sun);border:2.5px solid var(--ink);color:var(--ink);font-weight:800}
+.unlock .small{font-weight:800;font-size:14px;opacity:.75}
+.unlock .gem{display:none}
+.unlock .foot{padding-top:6px}
+.unlock .appr .av{margin-left:-6px}
+.pro{font-size:12.5px}
+.card,.row,.who-row,.gcard,.slot,.acell,.search,.sheet,.res,.pool{--tx:var(--ink);--tx2:#4a4b5c}
+.sheet .title,.sheet .muted b{color:var(--ink)}
+.hdr .hello{line-height:1.08}
+.unlock .hint{color:#fff;opacity:.95;font-weight:800}
+.unlock .card{--tx:var(--ink);--tx2:#4a4b5c}

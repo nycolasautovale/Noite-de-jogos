@@ -103,3 +103,45 @@ function avatar(letter, color, size = 40, ring = "") {
 }
 
 function inject(sel, html) { document.querySelectorAll(sel).forEach((el) => (el.innerHTML = html)); }
+
+/* ---------- Capa abstrata determinística ---------- */
+function coverAbstract(seed, pal) {
+  let s = seed * 9301 + 49297;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  let out = `<rect width="300" height="400" fill="${pal[0]}"/>`;
+  for (let i = 0; i < 7; i++) {
+    const c = pal[1 + Math.floor(r() * (pal.length - 1))], t = Math.floor(r() * 3);
+    const x = r() * 300, y = r() * 400, z = 50 + r() * 90;
+    if (t === 0) out += `<circle cx="${x}" cy="${y}" r="${z / 2}" fill="${c}"/>`;
+    else if (t === 1) out += `<rect x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z * 0.6}" fill="${c}" transform="rotate(${Math.floor(r() * 90)} ${x} ${y})"/>`;
+    else out += `<polygon points="${x},${y - z / 2} ${x + z / 2},${y + z / 2} ${x - z / 2},${y + z / 2}" fill="${c}"/>`;
+  }
+  return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
+}
+
+/* ---------- Adesivo (direção B) ---------- */
+function burstPts(cx, cy, ro, ri, n) {
+  const p = [];
+  for (let i = 0; i < n * 2; i++) { const a = (Math.PI * i) / n - Math.PI / 2, r = i % 2 ? ri : ro; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); }
+  return p.join(" ");
+}
+const STK = {
+  common: { f: "#6EE0B0", shape: "circle" },
+  rare: { f: "#8FB4FF", shape: "shield" },
+  epic: { f: "#FF8FB8", shape: "hex" },
+  legend: { f: "#FFC72C", shape: "burst" },
+};
+function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
+  const k = STK[rarity], ink = "#12131F";
+  const body = k.shape === "burst" ? `<polygon points="${burstPts(100, 100, 92, 76, 14)}"/>`
+    : k.shape === "shield" ? `<path d="M100 10 L176 34 V100 C176 144 142 176 100 192 C58 176 24 144 24 100 V34Z"/>`
+    : k.shape === "hex" ? `<polygon points="${hexPts(100, 100, 88)}"/>`
+    : `<circle cx="100" cy="100" r="84"/>`;
+  const fill = locked ? "#d9d3c2" : k.f, st = locked ? "#8e8977" : ink;
+  return `<svg viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${body}</g>
+  <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round">${body}</g>
+  <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${ICONS[icon]}</g>
+  ${locked ? "" : '<path d="M40 58 Q52 36 78 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>'}
+  </svg>`;
+}
