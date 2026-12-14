@@ -354,3 +354,5 @@ input{font:inherit;color:inherit}
 .linkbtn{display:block;margin:10px 0 0;padding:6px 0;background:none;border:0;color:inherit;font:700 13.5px var(--body);text-decoration:underline;min-height:36px}
 a.btn{text-decoration:none}
 #cvlink{text-overflow:ellipsis}
+.cvdias{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:13.5px;font-weight:700}
+.cvdias .chips{margin:0}

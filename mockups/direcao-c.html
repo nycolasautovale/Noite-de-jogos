@@ -365,6 +365,8 @@ input{font:inherit;color:inherit}
 .linkbtn{display:block;margin:10px 0 0;padding:6px 0;background:none;border:0;color:inherit;font:700 13.5px var(--body);text-decoration:underline;min-height:36px}
 a.btn{text-decoration:none}
 #cvlink{text-overflow:ellipsis}
+.cvdias{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:13.5px;font-weight:700}
+.cvdias .chips{margin:0}
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
@@ -10233,6 +10235,7 @@ app.addEventListener("click", (e) => {
     case "lgconta": lgEntrar(CONTAS.find((c) => c.id === id)); break;
     case "lgoutra": renderLogin("entrada"); lgContas(); break;
     case "cvnovo": novoConvite(); renderProfile(); toast("Link novo gerado. O anterior deixou de valer."); break;
+    case "cvdias": try { localStorage.setItem(CVDK, id); } catch (e) {} renderProfile(); toast(`Os próximos links valem por ${id} dias.`); break;
     case "cvcopy": copiarConvite(); break;
     case "lgsair": lgSair(); break;
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
@@ -10254,13 +10257,16 @@ const CONTAS = [
 const sessao = () => { try { return JSON.parse(localStorage.getItem(SESK) || "null"); } catch (e) { return null; } };
 const setSessao = (c) => { try { c ? localStorage.setItem(SESK, JSON.stringify({ id: c.id, email: c.email, nome: c.nome, desde: new Date().toISOString().slice(0, 10) })) : localStorage.removeItem(SESK); } catch (e) {} };
 /* convite: link com código, vale 7 dias e serve para o grupo todo (simulação: o app real valida no servidor) */
-const CVK = "nj-convite", CVDIAS = 7;
+const CVK = "nj-convite", CVDK = "nj-convite-dias", CVOPC = [3, 7, 30];
+const cvDias = () => { try { const d = +localStorage.getItem(CVDK); return CVOPC.includes(d) ? d : 7; } catch (e) { return 7; } };
 const CVFMT = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
-const convAtual = () => { try { const c = JSON.parse(localStorage.getItem(CVK) || "null"); return c && c.exp > Date.now() ? c : null; } catch (e) { return null; } };
+const convBruto = () => { try { return JSON.parse(localStorage.getItem(CVK) || "null"); } catch (e) { return null; } };
+const convAtual = () => { const c = convBruto(); return c && c.exp > Date.now() ? c : null; };
+const convFalta = (c) => Math.max(1, Math.ceil((c.exp - Date.now()) / 864e5));
 function novoConvite() {
   const al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = "";
   for (let i = 0; i < 8; i++) c += al[Math.floor(Math.random() * al.length)] + (i === 3 ? "-" : "");
-  const v = { code: c, exp: Date.now() + CVDIAS * 864e5 };
+  const v = { code: c, exp: Date.now() + cvDias() * 864e5 };
   try { localStorage.setItem(CVK, JSON.stringify(v)); } catch (e) {} return v;
 }
 const convUrl = (code) => `${location.href.split(/[?#]/)[0]}?convite=${code}`;
@@ -10269,12 +10275,14 @@ const convVence = (c) => { const d = new Date(c.exp); return `${String(d.getDate
 const CV_URL = (() => { try { return new URLSearchParams(location.search).get("convite"); } catch (e) { return null; } })();
 const CV_OK = !!CV_URL && CVFMT.test(CV_URL.toUpperCase());
 function convCard() {
-  const c = convAtual();
+  const c = convAtual(), velho = !c && convBruto();
+  const dias = `<div class="cvdias"><span>Vale por</span><div class="chips">${CVOPC.map((d) => `<button class="chip sm ${cvDias() === d ? "on" : ""}" data-act="cvdias" data-id="${d}" aria-pressed="${cvDias() === d}">${d} dias</button>`).join("")}</div></div>`;
   return `<div class="sec-h"><h2>Convidar para o grupo</h2></div>
-    <div class="card cfgcard">${c ? `<label class="fld"><span>Link de convite</span><input id="cvlink" type="text" readonly value="${convUrl(c.code)}"></label>
+    <div class="card cfgcard">${c ? `<label class="fld"><span>Link de convite do grupo</span><input id="cvlink" type="text" readonly value="${convUrl(c.code)}"></label>
       <div class="cmd1"><button class="btn pri" data-act="cvcopy">Copiar link</button><a class="btn sec" id="cvzap" href="${convZap(c.code)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div>
-      <p class="note" style="margin:10px 0 0">Vale até ${convVence(c)} e serve para todo o grupo. Gerar outro link cancela este.</p><button class="linkbtn" data-act="cvnovo">Gerar outro link</button>`
-      : `<p class="note" style="margin:0 0 12px">Gere um link, copie e mande no grupo do WhatsApp. Quem abrir o link e entrar com o Google passa a fazer parte do grupo.</p><button class="btn pri" data-act="cvnovo">Gerar link de convite</button>`}</div>`;
+      <p class="note" id="cvinfo" style="margin:10px 0 0">É um link só para o grupo todo. Vale até ${convVence(c)}, faltam ${convFalta(c)} ${convFalta(c) === 1 ? "dia" : "dias"}. Depois disso deixa de funcionar e você gera outro.</p>
+      ${dias}<button class="linkbtn" data-act="cvnovo">Gerar outro agora (cancela este)</button>`
+      : `${velho ? `<p class="lg-warn" id="cvvenceu" style="margin:0 0 12px">O último link venceu em ${convVence(velho)} e não funciona mais.</p>` : ""}<p class="note" style="margin:0 0 12px">Um link só para o grupo todo. Copie e mande no grupo do WhatsApp. Quem abrir e entrar com o Google passa a fazer parte do grupo.</p>${dias}<button class="btn pri" data-act="cvnovo">${velho ? "Gerar link novo" : "Gerar link de convite"}</button>`}</div>`;
 }
 const GLOGO = `<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 let loginTo = 0;
