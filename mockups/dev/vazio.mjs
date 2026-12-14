@@ -1,0 +1,58 @@
+import { chromium } from "playwright";
+const out = "/projects/sandbox/.kiro/artifacts/screenshots";
+const b = await chromium.launch({ args: ["--no-sandbox"] });
+let falhas = 0; const ok = (c, m) => { console.log(c ? "OK   " : "FALHA", m); if (!c) falhas++; };
+for (const d of ["direcao-c", "direcao-a"]) {
+  console.log("=====", d);
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(`file:///projects/sandbox/noite-de-jogos/mockups/${d}.html#home`); await p.waitForTimeout(500);
+  const txt = (s) => p.evaluate((q) => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, s);
+  const shot = (n) => p.screenshot({ path: `${out}/vazio-${d}-${n}.png` });
+  ok((await txt("#v-home")).includes("Nenhuma noite marcada"), "o app abre sem noite marcada"); await shot("1-inicio");
+  ok(!(await txt("#v-home")).includes("Sábado"), "nenhuma data aparece no início");
+  await p.click("#nav [data-go=night]"); ok((await txt("#v-night")).includes("Nenhuma noite marcada") && !(await p.isVisible("#v-night [data-act=room]")), "sala da noite vazia, sem botão de abrir"); await shot("2-sala");
+  await p.click("#nav [data-go=games]"); await p.waitForTimeout(300); await p.click("[data-act=game][data-id=uno]"); await p.click("[data-act=play][data-id=uno]"); await p.waitForTimeout(300);
+  ok((await txt("#toast")).includes("Marque uma noite"), "não deixa iniciar jogo sem noite: " + await txt("#toast"));
+  await p.keyboard.press("Escape");
+  await p.click("#nav [data-go=home]"); await p.click("[data-act=newnight]"); await p.waitForTimeout(300); await shot("3-cadastro");
+  ok((await txt("#v-config .hello")).includes("Marcar a próxima noite"), "abre o cadastro: " + await txt("#v-config .hello"));
+  ok(!(await txt("#v-config")).includes("Repetir a última noite") && !(await txt("#v-config")).includes("Cancelar esta noite"), "sem 'repetir' nem 'cancelar' na primeira noite");
+  ok((await p.inputValue("#cfDate")) === "" && (await p.inputValue("#cfPlace")) === "", "campos começam vazios");
+  await p.click("[data-act=cfsave]"); ok((await txt("#toast")).includes("data"), "exige a data: " + await txt("#toast"));
+  await p.fill("#cfDate", "2026-12-26"); await p.waitForTimeout(150);
+  ok((await p.inputValue("#cfDl")) === "2026-12-25", "prazo preenche sozinho (1 dia antes): " + await p.inputValue("#cfDl"));
+  await p.click("[data-act=cfsave]"); ok((await txt("#toast")).includes("nome ao local"), "exige o local: " + await txt("#toast"));
+  await p.click("[data-act=cfsave]"); await p.waitForTimeout(100);
+  await p.fill("#cfPlace", "Parque Central"); await p.click("[data-act=cfsave]"); ok((await txt("#toast")).includes("quem recebe"), "exige o anfitrião para um local novo: " + await txt("#toast"));
+  await p.fill("#cfPlace", "Casa do Bruno"); ok((await p.inputValue("#cfHost")) === "bruno", "nome 'Casa do Bruno' sugere o dono da casa: " + await p.inputValue("#cfHost")); await p.fill("#cfAddr", "Rua Nova 10"); await p.fill("#cfNotes", "Chegar às 20h");
+  await p.click("[data-act=cfsave]"); await p.waitForTimeout(500); await shot("4-criada");
+  const h = await txt("#v-home");
+  ok(h.includes("26") && h.includes("Sábado") && h.includes("Casa do Bruno, Rua Nova 10") && h.includes("0 de 7 vão"), "ticket aparece com a nova noite e 0 confirmados: " + (await txt("#v-home .hello")));
+  ok(await p.isVisible("#tkH"), "o ticket já pode ser rasgado");
+  await p.click("#nav [data-go=night]"); await p.waitForTimeout(300);
+  ok((await txt("#v-night")).includes("Sala fechada") && await p.isDisabled(".cmd1 [data-go=spin]"), "sala começa fechada e sem sorteio");
+  await p.click("[data-act=room]"); await p.waitForTimeout(200);
+  await p.click("#v-night [data-act=rsvp]");
+  await p.click("[data-act=member][data-id=ana]"); await p.click("[data-act=mset][data-id='ana|vai']"); await p.click("[data-act=member][data-id=carla]"); await p.click("[data-act=mset][data-id='carla|vai']");
+  await p.click("#nav [data-go=games]"); await p.click("[data-act=game][data-id=uno]"); await p.click("[data-act=play][data-id=uno]"); await p.waitForTimeout(500);
+  ok(await p.isVisible("#play.on"), "com noite aberta e 3 confirmados, o jogo inicia");
+  await p.click("[data-act=exit]");
+  // encerrar a noite
+  await p.click("#nav [data-go=night]"); await p.click("[data-act=endask]"); await p.waitForTimeout(300); await shot("5-encerrar");
+  await p.click("[data-act=endok]"); await p.waitForTimeout(500);
+  ok((await txt("#v-home")).includes("Nenhuma noite marcada"), "ao encerrar, o início volta a ficar sem noite");
+  await p.click("[data-act=newnight]"); await p.waitForTimeout(300);
+  ok((await txt("#v-config")).includes("Repetir a última noite") && (await txt("#v-config")).includes("Casa do Bruno"), "agora existe 'Repetir a última noite' (Casa do Bruno)"); ok(await p.isVisible("#cfPlaces [data-act=usePlace]"), "o local usado vira atalho: " + await txt("#cfPlaces")); await shot("6-repetir");
+  await p.fill("#cfDate", "2027-01-09"); await p.click("[data-act=repprev]"); await p.waitForTimeout(250);
+  ok((await p.inputValue("#cfPlace")) === "Casa do Bruno" && (await p.inputValue("#cfNotes")) === "Chegar às 20h" && (await p.inputValue("#cfDl")) === "2027-01-08", "copiou local, aviso e ajustou o prazo");
+  await p.click("[data-act=cfsave]"); await p.waitForTimeout(400);
+  ok((await txt("#v-home")).includes("9") && (await txt("#v-home")).includes("0 de 7 vão"), "nova noite criada, sem confirmações herdadas");
+  // cancelar -> marcar outra
+  await p.click("#v-home [data-go=config]"); await p.click("[data-act=cancelask]"); await p.click("[data-act=cancelok]"); await p.waitForTimeout(400);
+  ok(await p.isVisible("#v-home [data-act=another]") || (await txt("#v-home")).includes("Marcar outra noite"), "noite cancelada oferece 'Marcar outra noite'");
+  await p.click("#v-home [data-act=another]"); await p.waitForTimeout(300);
+  ok((await txt("#v-config .hello")).includes("Marcar a próxima noite"), "abre o cadastro de nova noite");
+  const ov = await p.evaluate(() => [...document.querySelectorAll(".view.on")].filter((v) => v.scrollWidth > v.clientWidth + 1).length); ok(ov === 0, "sem rolagem horizontal");
+  console.log(d, "erros:", errs.join("|") || "nenhum"); await p.context().close();
+}
+console.log(falhas ? `${falhas} FALHA(S)` : "tudo certo"); await b.close();

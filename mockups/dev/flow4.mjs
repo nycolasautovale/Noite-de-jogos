@@ -1,0 +1,46 @@
+import { chromium } from "playwright"; import http from "http"; import fs from "fs"; import path from "path";
+const root = "/projects/sandbox/noite-de-jogos/mockups", out = "/projects/sandbox/.kiro/artifacts/screenshots";
+const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0].replace(/^\//, "") || "index.html"); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(d); } }); }).listen(0);
+const port = srv.address().port, url = `http://127.0.0.1:${port}/direcao-c.html`;
+const b = await chromium.launch({ args: ["--no-sandbox"] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const p1 = await ctx.newPage(), p2 = await ctx.newPage(); const errs = [];
+for (const p of [p1, p2]) { p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); }
+await p1.goto(url + "?demo=noite#night"); await p2.goto(url + "?demo=noite#home"); await p2.waitForTimeout(400);
+const click = (p, s) => p.click(s, { timeout: 4000 });
+console.log("cor padrão:", await p1.evaluate(() => document.documentElement.dataset.cor));
+await click(p1, "#v-night [data-act=rsvp]"); await click(p1, "[data-act=room]");
+await click(p1, "#nav [data-go=games]"); await click(p1, "[data-act=game][data-id=azul]"); await click(p1, "[data-act=play][data-id=azul]"); await click(p1, "[data-act=draw]");
+await p1.waitForTimeout(1500);
+console.log("aba 2 viu o sorteio abrir:", await p2.isVisible("#sheet.on"), "|", (await p2.textContent("#sheet h3")));
+await p1.waitForTimeout(5200);
+const ord = (p) => p.evaluate(() => [...document.querySelectorAll("#sheet .dslot .nm")].map((e) => e.textContent).join(","));
+const [o1, o2] = [await ord(p1), await ord(p2)];
+console.log("ordem aba 1:", o1, "| aba 2:", o2, o1 === o2 ? "IGUAIS" : "DIFERENTES");
+await p2.screenshot({ path: `${out}/live-aba2-sorteio-jogadores.png` });
+await click(p1, "#dgo");
+// modo "sorteio sem o campeão"
+await click(p1, "[data-act=rev][data-id=poupa]");
+const first = await p1.evaluate(() => document.querySelector("#play .who-row").dataset.id);
+await click(p1, `[data-act=sel][data-id=${first}]`); await click(p1, "[data-act=reg]"); await p1.waitForTimeout(900);
+console.log("folha da vaga:", await p1.textContent("#sheet h3"), "|", (await p1.textContent("#sheet p")).slice(0, 110));
+await p1.screenshot({ path: `${out}/rev-sorteio-vaga.png` });
+await click(p1, "[data-act=lvdraw]"); await p1.waitForTimeout(1200);
+console.log("aba 2 viu o sorteio da vaga:", await p2.isVisible("#sheet.on"), "|", await p2.textContent("#sheet h3"));
+await p1.waitForTimeout(2200); await p1.screenshot({ path: `${out}/rev-sorteio-vaga-resultado.png` });
+const pick = await p1.evaluate(() => document.querySelector("[data-act=leaveok]").dataset.id);
+console.log("campeão:", first, "| sorteado para sair:", pick, pick !== first ? "(campeão poupado)" : "ERRO: sorteou o campeão");
+const q0 = await p1.evaluate(() => [...document.querySelectorAll(".qrow .nm")].map((e) => e.textContent).join(","));
+await click(p1, "[data-act=leaveok]"); await p1.waitForTimeout(400);
+const q1 = await p1.evaluate(() => [...document.querySelectorAll(".qrow .nm")].map((e) => e.textContent).join(","));
+console.log("fila antes:", q0, "| depois:", q1);
+// modo voluntário
+await click(p1, "[data-act=rev][data-id=vol]");
+const w2 = await p1.evaluate(() => document.querySelector("#play .who-row").dataset.id);
+await click(p1, `[data-act=sel][data-id=${w2}]`); await click(p1, "[data-act=reg]"); await p1.waitForTimeout(900);
+console.log("folha (voluntário):", await p1.textContent("#sheet h3")); await p1.screenshot({ path: `${out}/rev-voluntario.png` });
+await click(p1, "[data-act=keep]"); await p1.waitForTimeout(400);
+console.log("folha fechou:", !(await p1.isVisible("#sheet.on")));
+await p1.screenshot({ path: `${out}/rev-tela-partida.png` });
+console.log("erros:", errs.join(" | ") || "nenhum");
+await b.close(); srv.close();

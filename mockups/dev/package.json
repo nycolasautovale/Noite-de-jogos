@@ -1,0 +1,15 @@
+{
+  "name": "noite-de-jogos-dev",
+  "private": true,
+  "description": "Ferramentas de desenvolvimento dos protótipos: compilação do 3D e testes no navegador.",
+  "scripts": {
+    "bundles": "bash build-bundles.sh",
+    "build": "python3 ../build.py",
+    "chromium": "PLAYWRIGHT_BROWSERS_PATH=./pw npx playwright install chromium"
+  },
+  "devDependencies": {
+    "esbuild": "*",
+    "playwright": "*",
+    "three": "*"
+  }
+}
