@@ -104,55 +104,57 @@
 
 /* ticket que rasga (direções B e C) */
 .tkt{position:relative;transform:rotate(-1deg);filter:drop-shadow(5px 5px 0 var(--ink));margin-bottom:14px;--p:0}
-.tkt .tmain{position:relative;background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 18px 16px}
-.tkt.torn .tmain,.tkt.tearing .tmain{border-radius:20px 20px 0 0;padding-bottom:22px}
+.tkt .tmain{position:relative;background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 18px 16px;transition:filter .4s}
+.tkt.torn .tmain{padding-bottom:22px}
 .tkt .tmain .who{display:flex;align-items:center;gap:12px;margin:14px 0 0}
-.tkt .zz{display:none;position:absolute;left:-2.5px;right:-2.5px;bottom:-11px;width:calc(100% + 5px);height:12px}
-.tkt.torn .zz,.tkt.tearing .zz{display:block}
+.tkt .who small{font-size:13.5px;line-height:1.3;opacity:.9}
 .tkt .when{display:flex;align-items:flex-end;gap:14px}
-.tkt .perf{position:relative;height:30px;background:var(--panel);border-left:2.5px solid var(--ink);border-right:2.5px solid var(--ink);display:flex;align-items:center;padding:0 18px}
-.tkt .perf:before,.tkt .perf:after{content:"";position:absolute;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
-.tkt .perf:before{left:-15px}.tkt .perf:after{right:-15px}
-.tkt .perf{background-image:linear-gradient(90deg,var(--ink) 50%,transparent 0);background-size:12px 2.5px;background-repeat:repeat-x;background-position:0 50%;background-origin:content-box;background-clip:content-box}
-.tkt .cutline{position:absolute;left:18px;top:50%;height:4px;margin-top:-2px;width:calc(var(--p) * (100% - 36px - 100px));background:var(--ink);border-radius:2px}
-.tkt .tkH{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:99px;background:var(--ink);color:#fff;font:800 13px var(--body);touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--panel)}
-.tkt .tkH.holding{cursor:grabbing}
-.tkt .stub{background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-top:0;border-radius:0 0 20px 20px;padding:6px 18px 16px;text-align:center;transform-origin:100% 0;transform:rotate(calc(var(--p) * -6deg)) translateY(calc(var(--p) * 5px))}
-.tkt .stub p{margin:0;font:800 14px var(--body)}
+.tkt .when b{display:block;font:var(--when-f);font-size:22px;line-height:1.1}
+.tkt .when span{display:block;font-size:14px;opacity:.75;margin-top:2px}
+.tkt .where{margin:12px 0 0;font-size:14.5px;opacity:.9}
+.tkt .aviso{margin:8px 0 0;font-size:13.5px;color:#4a4b5c}
+/* borda serrilhada: aparece atrás da tesoura, só até onde já foi cortado */
+.tkt .zz{display:block;position:absolute;left:-2.5px;bottom:-11px;width:calc(100% + 5px);height:12px;clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0);pointer-events:none}
+.tkt.torn .zz,.tkt.tearing .zz{clip-path:none}
+/* canhoto: três cópias (medida, parte já cortada, parte ainda presa) */
+.tkt .stubwrap{position:relative}
+.tkt .sp{display:block}
+.tkt .sp.ghost{visibility:hidden}
+.tkt .sp.l,.tkt .sp.r{position:absolute;inset:0}
+.tkt .sp.l{clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0);transform-origin:calc(var(--p) * 100%) 0;transform:rotate(calc(var(--p) * -9deg)) translateY(calc(var(--p) * 7px))}
+.tkt .sp.r{clip-path:inset(0 0 0 calc(var(--p) * 100%))}
+.tkt .perf2{height:30px;background:var(--panel);border-left:2.5px solid var(--ink);border-right:2.5px solid var(--ink);background-image:linear-gradient(90deg,var(--ink) 50%,transparent 0);background-size:12px 2.5px;background-repeat:repeat-x;background-position:0 50%}
+.tkt .stub2{background:var(--panel);color:var(--card-tx);border:2.5px solid var(--ink);border-top:0;border-radius:0 0 20px 20px;padding:6px 18px 16px;text-align:center}
+.tkt .stub2 p{margin:0;font:800 14px var(--body)}
 .tkt .chev{display:flex;justify-content:center;gap:5px;margin-top:6px}
 .tkt .chev i{width:9px;height:9px;border-top:3px solid var(--ink);border-right:3px solid var(--ink);transform:rotate(45deg);animation:chev 1.4s ease-in-out infinite}
 .tkt .chev i:nth-child(2){animation-delay:.15s}.tkt .chev i:nth-child(3){animation-delay:.3s}
 @keyframes chev{0%,100%{opacity:.25}50%{opacity:1}}
-.tkt .stub.stubin{animation:stubin .6s cubic-bezier(.2,1.2,.4,1) both}
+.tkt .notch{position:absolute;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink);z-index:3}
+.tkt .nl{left:-15px}.tkt .nr{right:-15px}
+/* dobra no ponto do corte */
+.tkt .stubwrap:before{content:"";position:absolute;z-index:2;left:calc(var(--p) * 100%);top:0;bottom:0;width:10px;margin-left:-1px;background:linear-gradient(90deg,rgba(18,19,31,.22),transparent);opacity:calc(var(--p) * 6);pointer-events:none}
+.tkt .tkH{position:absolute;z-index:4;left:4px;top:-3px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:99px;background:var(--ink);color:#fff;font:800 13px var(--body);touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--panel);white-space:nowrap}
+.tkt .tkH.holding{cursor:grabbing}
+.tkt .stubwrap.stubin{animation:stubin .6s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes stubin{from{transform:translateY(60px) rotate(18deg);opacity:0}to{transform:none;opacity:1}}
-.tkt .stub.fall{animation:stubfall .95s cubic-bezier(.5,0,.9,.6) forwards}
-@keyframes stubfall{0%{transform:rotate(-6deg) translateY(5px)}100%{transform:translate(80px,300px) rotate(30deg);opacity:0}}
-.tkt.tearing .perf{opacity:0;transition:opacity .12s}
+.tkt .stubwrap.fall .sp.l{animation:stubfall .95s cubic-bezier(.5,0,.9,.6) forwards}
+.tkt .stubwrap.fall .sp.r,.tkt .stubwrap.fall .notch,.tkt .stubwrap.fall .tkH{opacity:0;transition:opacity .12s}
+@keyframes stubfall{0%{transform:rotate(-9deg) translateY(7px)}100%{transform:translate(80px,300px) rotate(30deg);opacity:0}}
 .tkt.dim .tmain{filter:grayscale(.55)}
-.tkt .stamp{position:absolute;right:14px;top:14px;transform:rotate(-13deg);border:4px solid #1d9a5e;color:#1d9a5e;border-radius:14px;padding:2px 12px;font:400 30px var(--disp);letter-spacing:1px;background:rgba(251,247,238,.85);mix-blend-mode:multiply}
-.tkt .stamp.no{border-color:#d6372b;color:#d6372b;font-size:22px}
+.tkt .stamp{position:absolute;right:10px;top:8px;transform:rotate(-13deg);border:4px solid #1d9a5e;color:#1d9a5e;border-radius:14px;padding:0 10px;font:400 26px var(--disp);letter-spacing:1px;background:rgba(251,247,238,.85);mix-blend-mode:multiply}
+.tkt .stamp.no{border-color:#d6372b;color:#d6372b;font-size:19px;top:4px}
+.tkt.canc .stamp.no{font-size:16px;top:12px;right:8px;padding:1px 8px;border-width:3px}
 .tkt .stamp.thump{animation:thump .6s cubic-bezier(.2,1.5,.4,1) both;animation-delay:.12s}
+.tkt .stamp.thump.late{animation-delay:.28s}
+.tkt .stamp.out{animation:stampout .24s ease-in forwards}
 @keyframes thump{0%{transform:scale(2.6) rotate(-34deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(-13deg);opacity:1}}
+@keyframes stampout{to{transform:scale(.5) rotate(-30deg);opacity:0}}
 .tkt .tb{position:absolute;display:block;border-radius:2px;pointer-events:none;border:1.5px solid var(--ink);animation:tb .95s ease-out forwards}
 @keyframes tb{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1) rotate(var(--rot));opacity:0}}
 .tkt.shake{animation:shake .6s ease-in-out}
 @keyframes shake{0%,100%{transform:rotate(-1deg)}15%{transform:rotate(-4deg) translateX(-8px)}35%{transform:rotate(3deg) translateX(8px)}55%{transform:rotate(-3deg) translateX(-6px)}75%{transform:rotate(2deg) translateX(4px)}}
 .tka{margin-bottom:6px}
-.tkn{font-size:13.5px;margin:6px 2px 0;color:var(--tx2)}
-@media (prefers-reduced-motion:reduce){.tkt .tb{display:none}}
-.tkt .when b{display:block;font:var(--when-f);font-size:22px;line-height:1.1}
-.tkt .when span{display:block;font-size:14px;opacity:.75;margin-top:2px}
-.tkt .where{margin:12px 0 0;font-size:14.5px;opacity:.9}
-.tkt .who small{font-size:13.5px;line-height:1.3;opacity:.9}
-.tkt .stamp{right:10px;top:8px;font-size:26px;padding:0 10px}
-.tkt .stamp.no{font-size:19px;top:4px}
-.tkt .tmain{transition:filter .4s}
-.tkt .stamp.out{animation:stampout .24s ease-in forwards}
-@keyframes stampout{to{transform:scale(.5) rotate(-30deg);opacity:0}}
-.tkt .stamp.thump.late{animation-delay:.28s}
-.tkt.canc .stamp.no{font-size:20px}
-.tkt .aviso{color:#4a4b5c}
+.tkn{font-size:13.5px;margin:12px 2px 0;color:var(--tx2)}
 .cancel{color:#d6372b}
-.tkt.canc .stamp.no{font-size:16px;top:12px;right:8px;padding:1px 8px;border-width:3px}
-.tkt .tmain .when{padding-right:0}
-.tkn{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.tkt .tb{display:none}.tkt .stubwrap:before{display:none}}

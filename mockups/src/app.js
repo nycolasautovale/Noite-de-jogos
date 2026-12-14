@@ -31,7 +31,8 @@ const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
   tab: "home", gf: "todos", q: "", game: null, partida: 1, wins: {}, hist: [], sel: null, rank: "mes", rot: 0, spinning: false, winner: null, night: [],
   open: false, players: [], queue: [], played: [], draw: [], pick: [], rev: "vol", auto: true, carry: null,
-  ev: { date: "2026-12-19", time: "20:30", place: "Casa da Carla", address: "Rua das Acácias 112", map: "", notes: "", host: "carla", dlDate: "2026-12-18", dlTime: "19:00", rem1: 2, rem1h: "19:00", rem2: 2, repeat: "15d", cancelled: false, updated: "" },
+  ev: { date: "2026-12-19", time: "20:30", place: "Casa da Carla", address: "Rua das Acácias 112", map: "", notes: "", host: "carla", dlDate: "2026-12-18", dlTime: "19:00", rem1: 2, rem1h: "19:00", rem2: 2, cancelled: false, updated: "" },
+  prevEv: { date: "2026-12-05", time: "20:00", place: "Casa da Ana", address: "Rua das Flores 80", map: "", notes: "Estacionar na rua de cima", host: "ana", dlDate: "2026-12-04", dlTime: "19:00", rem1: 2, rem1h: "19:00", rem2: 2 },
   m: {
     ana: { st: "vai", conf: "ontem, 19h42" },
     carla: { st: "vai", conf: "ontem, 21h05" },
@@ -62,13 +63,6 @@ function remindersTxt() {
   if (e.rem1 > 0) { const d = evDate(); d.setDate(d.getDate() - e.rem1); out.push(`${WD[d.getDay()]} às ${hT(e.rem1h)} para quem não respondeu`); }
   if (e.rem2 > 0) { const m = minusHours(e.date, e.time, e.rem2); out.push(`${m.wd} às ${hT(m.t)} para quem vai`); }
   return out.length ? out.join(" e ") : "";
-}
-const REP = { none: "Não repetir", "7d": "Toda semana", "15d": "A cada 15 dias", mes: "Todo mês" };
-function nextNights(n = 3) {
-  const e = EV(); if (e.repeat === "none") return [];
-  const out = []; let d = evDate();
-  for (let i = 0; i < n; i++) { d = new Date(d); if (e.repeat === "7d") d.setDate(d.getDate() + 7); else if (e.repeat === "15d") d.setDate(d.getDate() + 15); else d.setMonth(d.getMonth() + 1); out.push(`${WDS[d.getDay()]}, ${d.getDate()} de ${MO[d.getMonth()]}, ${hT(e.time)}`); }
-  return out;
 }
 const hostId = () => EV().host;
 const present = () => MEMBERS.filter((id) => S.m[id].st === "vai");
@@ -206,8 +200,8 @@ function renderHome() {
     const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
     card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" || canc ? "dim" : ""} ${canc ? "torn canc" : ""}" id="tkt">
       <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
-      ${torn || canc ? "" : `<div class="perf"><span class="cutline"></span><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>
-      <div class="stub ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`}
+      ${torn || canc ? "" : (() => { const piece = `<div class="perf2"></div><div class="stub2"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+        return `<div class="stubwrap ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><div class="sp ghost" aria-hidden="true">${piece}</div><div class="sp l" aria-hidden="true">${piece}</div><div class="sp r" aria-hidden="true">${piece}</div><i class="notch nl"></i><i class="notch nr"></i><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>`; })()}
     </article>
     ${canc ? `<p class="tkn" style="color:#fff;font-weight:800">Noite cancelada. O grupo foi avisado.</p><div class="row2 tka"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-go="config">Editar detalhes</button></div>`
       : `<div class="row2 tka"><button class="btn pri" data-go="night">${S.open ? "Entrar na sala" : "Abrir sala da noite"}</button>${mine === "pend" ? `<button class="btn sec" data-act="rsvpno">Não vou</button>` : mine === "vai" ? `<button class="btn sec" data-act="undo">Desfazer</button>` : `<button class="btn sec" data-act="undo">Limpar resposta</button>`}</div>
@@ -228,8 +222,8 @@ let tearing = false;
 function bindTicket() {
   const h = $("#tkH"), tk = $("#tkt"); if (!h || !tk) return;
   let p = 0, drag = false, sx = 0, moved = false, lastTick = 0;
-  const track = () => Math.max(40, tk.clientWidth - 36 - h.offsetWidth);
-  const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
+  const wrap = $("#tkStub"), track = () => Math.max(40, wrap.clientWidth - 8 - h.offsetWidth);
+  const setP = (v) => { p = Math.max(0, Math.min(1, v)); tk.style.setProperty("--p", p.toFixed(4)); h.style.transform = `translateX(${p * track()}px)`; const t = Math.floor(p * 12); if (t !== lastTick) { lastTick = t; vib(4); } };
   const run = (to, ms, done) => { const from = p, t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setP(from + (to - from) * (to > from ? k * k : 1 - Math.pow(1 - k, 2))); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); };
   const finish = () => tearTicket(tk, "vai");
   h.addEventListener("pointerdown", (e) => { if (tearing) return; drag = true; moved = false; sx = e.clientX - p * track(); h.setPointerCapture(e.pointerId); h.classList.add("holding"); });
@@ -240,7 +234,7 @@ function bindTicket() {
 }
 function tearTicket(tk, to) {
   if (tearing) return; tearing = true; vib([30, 40, 90]);
-  tk.classList.add("tearing"); const st = $("#tkStub"); st && st.classList.add("fall");
+  tk.classList.add("tearing"); tk.style.setProperty("--p", 1); const st = $("#tkStub"); st && st.classList.add("fall");
   const main = $(".tmain", tk), old = $(".stamp", main), stamp = document.createElement("div");
   stamp.className = "stamp ok thump"; stamp.textContent = "VOU";
   if (old) { old.classList.add("out"); stamp.classList.add("late"); setTimeout(() => old.remove(), 240); }
@@ -268,6 +262,7 @@ function renderConfig() {
   $("#v-config").innerHTML = `
     <header class="hdr"><div><p class="hello">Detalhes da noite</p><p class="sub"><button class="back" data-go="home">Voltar ao início</button></p></div></header>
     <p class="note" style="margin-top:0">Só o anfitrião e os admins editam. O grupo é avisado de mudanças em data, horário, local e anfitrião.</p>
+    <div class="repbox"><button class="btn sec" data-act="repprev">Repetir a última noite</button><p class="repcap">Copia local, endereço, anfitrião, horário, aviso e lembretes da noite de ${pd(S.prevEv.date).getDate()} de ${MO[pd(S.prevEv.date).getMonth()]}, ${S.prevEv.place}. Você só escolhe a data.</p></div>
     <div class="card cfgprev" id="cfgPrev"></div>
     <div class="card cfgcard"><h3>Quando</h3><div class="two"><label class="fld"><span>Data</span><input id="cfDate" type="date" value="${e.date}"></label><label class="fld"><span>Horário</span><input id="cfTime" type="time" value="${e.time}"></label></div></div>
     <div class="card cfgcard"><h3>Onde</h3>
@@ -280,23 +275,26 @@ function renderConfig() {
       <div class="two"><label class="fld"><span>Confirmar até (dia)</span><input id="cfDl" type="date" value="${e.dlDate}"></label><label class="fld"><span>Hora</span><input id="cfDlT" type="time" value="${e.dlTime}"></label></div>
       <div class="two"><label class="fld"><span>Lembrar quem não respondeu</span><select id="cfR1">${opt(0, "Não lembrar", e.rem1)}${opt(1, "1 dia antes", e.rem1)}${opt(2, "2 dias antes", e.rem1)}${opt(3, "3 dias antes", e.rem1)}</select></label><label class="fld"><span>Às</span><select id="cfR1h">${hours}</select></label></div>
       <label class="fld"><span>Avisar quem vai, no dia</span><select id="cfR2">${opt(0, "Não avisar", e.rem2)}${opt(1, "1 hora antes", e.rem2)}${opt(2, "2 horas antes", e.rem2)}${opt(4, "4 horas antes", e.rem2)}</select></label></div>
-    <div class="card cfgcard"><h3>Repetição</h3><div class="chips" id="cfRep">${Object.keys(REP).map((k) => `<button class="chip ${e.repeat === k ? "on" : ""}" data-act="crep" data-id="${k}" aria-pressed="${e.repeat === k}">${REP[k]}</button>`).join("")}</div><div id="cfNext"></div></div>
     <div class="row2" style="margin-top:14px"><button class="btn pri" data-act="cfsave">Salvar e avisar o grupo</button><button class="btn sec" data-go="home">Descartar</button></div>
     <div class="dangerz"><button class="btn danger" data-act="cancelask" ${e.cancelled ? "disabled" : ""}>${e.cancelled ? "Noite já cancelada" : "Cancelar esta noite"}</button></div>`;
   updateCfg();
 }
-let cfRep = null;
 function cfgVals() {
   const g = (i) => ($("#" + i) ? $("#" + i).value : "");
-  return { date: g("cfDate"), time: g("cfTime"), place: g("cfPlace").trim(), address: g("cfAddr").trim(), map: g("cfMap").trim(), notes: g("cfNotes").trim(), host: g("cfHost"), dlDate: g("cfDl"), dlTime: g("cfDlT"), rem1: +g("cfR1"), rem1h: g("cfR1h"), rem2: +g("cfR2"), repeat: cfRep || EV().repeat };
+  return { date: g("cfDate"), time: g("cfTime"), place: g("cfPlace").trim(), address: g("cfAddr").trim(), map: g("cfMap").trim(), notes: g("cfNotes").trim(), host: g("cfHost"), dlDate: g("cfDl"), dlTime: g("cfDlT"), rem1: +g("cfR1"), rem1h: g("cfR1h"), rem2: +g("cfR2") };
 }
 function updateCfg() {
   const v = cfgVals(), prev = $("#cfgPrev"); if (!prev || !v.date) return;
   const d = pd(v.date);
   prev.innerHTML = `<div class="when"><div class="bignum" style="font-size:64px">${d.getDate()}</div><div><b>${WDS[d.getDay()]}</b><span>${MO[d.getMonth()]}, ${v.time ? hT(v.time) : ""}</span></div></div><p class="where"><b>${v.place || "Local ainda sem nome"}</b>${v.address ? ", " + v.address : ""}</p>`;
-  const tmp = EV(), keep = tmp.repeat; tmp.repeat = v.repeat; const save = { date: tmp.date, time: tmp.time }; tmp.date = v.date; tmp.time = v.time || tmp.time;
-  const nx = nextNights(); tmp.repeat = keep; tmp.date = save.date; tmp.time = save.time;
-  const box = $("#cfNext"); if (box) box.innerHTML = nx.length ? `<p class="muted" style="font-size:13px;margin:12px 2px 6px">Próximas noites</p><ul class="nxt">${nx.map((x) => `<li>${x}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:13px;margin:10px 2px 0">Cada noite é criada manualmente.</p>`;
+}
+function repeatPrev() {
+  const q = S.prevEv, offset = Math.round((pd(q.date) - pd(q.dlDate)) / 86400000), date = ($("#cfDate") && $("#cfDate").value) || EV().date, dl = pd(date);
+  dl.setDate(dl.getDate() - offset);
+  const set = (i, v) => { const el = $("#" + i); if (!el || el.value === String(v)) return 0; el.value = v; const f = el.closest(".fld"); if (f) { f.classList.remove("flash"); void f.offsetWidth; f.classList.add("flash"); } return 1; };
+  const n = set("cfTime", q.time) + set("cfPlace", q.place) + set("cfAddr", q.address) + set("cfMap", q.map) + set("cfNotes", q.notes) + set("cfHost", q.host) + set("cfDl", isoD(dl)) + set("cfDlT", q.dlTime) + set("cfR1", q.rem1) + set("cfR1h", q.rem1h) + set("cfR2", q.rem2);
+  updateCfg();
+  toast(n ? `Preenchido com a noite de ${pd(q.date).getDate()} de ${MO[pd(q.date).getMonth()]}. Escolha a data e ajuste o que mudou.` : "Já está igual à última noite.");
 }
 function saveCfg() {
   const v = cfgVals(), e = EV(), today = new Date(); today.setHours(0, 0, 0, 0);
@@ -900,7 +898,7 @@ app.addEventListener("input", (e) => { if (e.target.closest("#v-config")) update
 app.addEventListener("change", (e) => { if (e.target.closest("#v-config")) updateCfg(); });
 app.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go],[data-act]"); if (!t) return;
-  if (t.dataset.go) { cfRep = null; closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
+  if (t.dataset.go) { closeSheet(); layer("play", false); layer("summary", false); layer("unlock", false); return go(t.dataset.go); }
   const id = t.dataset.id, F = S.F;
   switch (t.dataset.act) {
     case "rsvp": { if (S.tab === "home" && !A) { const t = $("#tkH"); t && t.click(); break; } const st = S.m.bruno.st; if (st === "vai") setMine("pend"); else setMine("vai"); rerender(); break; }
@@ -922,7 +920,7 @@ app.addEventListener("click", (e) => {
     case "shout": shJ.removeMesa(id); closeSheet(); break;
     case "mesaclr": shJ.clearMesa(); S.mesaIds = []; shCtl(); break;
     case "mesaplay": { const ids = shJ.mesa(); if (ids.length === 1) startGame(ids[0]); else openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Qual começa?</h3><p class="muted" style="font-size:14px;margin-bottom:12px">Os outros ficam na mesa para depois.</p><div class="list">${ids.map((x) => { const g = GAMES.find((y) => y.id === x); return `<button class="who-row" data-act="play" data-id="${x}"><span class="nm">${g.n}</span><span class="muted" style="font-size:13px">${g.dur} min</span></button>`; }).join("")}</div>`); break; }
-    case "crep": cfRep = id; $$("#cfRep .chip").forEach((c) => { c.classList.toggle("on", c.dataset.id === id); c.setAttribute("aria-pressed", c.dataset.id === id); }); updateCfg(); break;
+    case "repprev": repeatPrev(); break;
     case "cfsave": saveCfg(); break;
     case "cancelask": cancelAsk(); break;
     case "cancelok": EV().cancelled = true; EV().updated = `hoje, ${hm()} por Bruno`; S.open = false; S.carry = null; closeSheet(); go("home"); vib([40, 40, 40]); break;

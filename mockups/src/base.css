@@ -316,3 +316,7 @@ input{font:inherit;color:inherit}
 .where2 span{display:block;font-size:13px;opacity:.75;margin-top:2px}
 .where2 .wbtns{display:flex;gap:6px;flex:none}
 .where2 a.chip{text-decoration:none}
+.repbox{margin:2px 0 12px}
+.repcap{font-size:13px;margin:8px 2px 0;color:var(--tx2);line-height:1.4}
+.fld.flash input,.fld.flash select,.fld.flash textarea{animation:flash 1.3s ease-out}
+@keyframes flash{0%{background:var(--accent)}100%{background:var(--fld-bg)}}
