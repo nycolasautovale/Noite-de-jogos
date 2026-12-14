@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "./_base.mjs";
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 for (const d of ["direcao-c", "direcao-b", "direcao-a"]) {

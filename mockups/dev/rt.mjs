@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "./_base.mjs";
 import http from "http"; import fs from "fs"; import path from "path";
 const root = "/projects/sandbox/noite-de-jogos/mockups";
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split("?")[0].replace(/^\//, "") || "index.html"); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(d); } }); }).listen(0);

@@ -155,6 +155,7 @@ app.innerHTML = `
   <section class="layer" id="play"></section>
   <section class="layer" id="summary"></section>
   <section class="layer unlock" id="unlock"></section>
+  <section class="layer login" id="login" aria-label="Entrar"></section>
   <div class="scrim" id="scrim"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
   <div class="toast" id="toast" role="status"></div>`;
@@ -902,6 +903,8 @@ function renderProfile() {
     ${C ? `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
     <div class="card cfgcard"><label class="fld"><span>Aparece no início, ao lado da temporada</span><input id="gnome" type="text" maxlength="30" value="${gname().replace(/"/g, "&quot;")}" placeholder="${GN_PAD}" autocomplete="off"></label><button class="btn sec" data-act="gsave">Salvar nome</button><p class="note" style="margin:8px 0 0">No app real, só os admins editam.</p></div>
+    <div class="sec-h"><h2>Conta</h2></div>
+    <div class="card cfgcard"><div class="lg-conta static"><span class="lg-av">${(sessao() || CONTAS[0]).nome[0]}</span><span><b>${(sessao() || CONTAS[0]).nome}</b><small>${(sessao() || CONTAS[0]).email}</small></span></div><p class="note" style="margin:10px 0 12px">Conectado com Google. Você continua conectado neste aparelho até sair.</p><button class="btn sec" data-act="lgsair">Sair da conta</button></div>
     <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>
     <p class="hist" style="text-align:center"><a class="pro" style="color:var(--tx2)" href="index.html">Ver as outras direções</a></p>`;
 }
@@ -1048,6 +1051,12 @@ app.addEventListener("click", (e) => {
     case "medal": openMedal(id); break;
     case "allach": allAch(); break;
     case "demo": showUnlock("ano"); break;
+    case "lggoogle": lgContas(); break;
+    case "lgconta": lgEntrar(CONTAS.find((c) => c.id === id)); break;
+    case "lgoutra": renderLogin("entrada"); lgContas(); break;
+    case "lgconvite": { const c = CONTAS.find((x) => !x.convidado); c.convidado = true; lgEntrar(c); break; }
+    case "lgsair": lgSair(); break;
+    case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
     case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
     case "uprof": layer("unlock", false); go("profile"); break;
@@ -1056,6 +1065,54 @@ app.addEventListener("click", (e) => {
 });
 
 window.__sh = { J: () => shJ, S: () => shS };
+
+/* ---------- Login (simulado: não fala com o Google) ---------- */
+const SESK = "nj-sessao";
+const CONTAS = [
+  { id: "bruno", nome: "Bruno", email: "bruno.dados@gmail.com", convidado: true },
+  { id: "marina", nome: "Marina Souza", email: "marina.souza@gmail.com", convidado: false },
+];
+const sessao = () => { try { return JSON.parse(localStorage.getItem(SESK) || "null"); } catch (e) { return null; } };
+const setSessao = (c) => { try { c ? localStorage.setItem(SESK, JSON.stringify({ id: c.id, email: c.email, nome: c.nome, desde: new Date().toISOString().slice(0, 10) })) : localStorage.removeItem(SESK); } catch (e) {} };
+const GLOGO = `<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+let loginTo = 0;
+function renderLogin(step = "entrada", conta = null) {
+  const hero = `<div class="lg-hero" aria-hidden="true"><span style="--r:-9deg">${sticker("swords", "common", 96, false, 0)}</span><span style="--r:4deg">${sticker("d20", "epic", 132, false, 0)}</span><span style="--r:11deg">${sticker("crown", "rare", 96, false, 0)}</span></div>`;
+  const nome = gname();
+  let body;
+  if (step === "negado") {
+    body = `<div class="lg-body"><h1 class="title t-l sh">Esta conta ainda não está no grupo</h1>
+      <p class="lg-p">${conta.email} não tem convite para ${nome.replace(/[<>&"]/g, "")}. Peça a um admin o link de convite e abra neste aparelho.</p></div>
+      <div class="lg-act"><button class="btn pri" data-act="lgconvite">Tenho um link de convite</button><button class="btn sec" data-act="lgoutra">Entrar com outra conta</button></div>`;
+  } else if (step === "entrando") {
+    body = `<div class="lg-body"><h1 class="title t-l sh">Entrando</h1><p class="lg-p">Conferindo o convite de ${conta.email}.</p><div class="lg-spin" aria-hidden="true"></div></div><div class="lg-act"></div>`;
+  } else {
+    body = `<div class="lg-body"><p class="lg-eyebrow">${nome.replace(/[<>&"]/g, "")}</p><h1 class="title t-xl sh">A mesa<br>está<br>armada</h1>
+      <p class="lg-p">Entre para confirmar presença, sortear o jogo da noite e acompanhar o placar do grupo.</p></div>
+      <div class="lg-act"><button class="btn gbtn" data-act="lggoogle">${GLOGO}<span>Entrar com Google</span></button>
+      <p class="lg-fine">Só entra quem foi convidado. Depois do primeiro acesso você continua conectado neste aparelho, sem pedir senha de novo.</p></div>`;
+  }
+  $("#login").innerHTML = `<div class="scroll lg">${hero}${body}</div>`;
+  layer("login", true);
+}
+function lgContas() {
+  openSheet(`<h3 class="title t-m" style="margin-bottom:2px">Escolha uma conta</h3><p class="muted" style="font-size:14px;margin-bottom:12px">para continuar em Noite de Jogos</p>
+    <div class="lg-contas">${CONTAS.map((c) => `<button class="lg-conta" data-act="lgconta" data-id="${c.id}"><span class="lg-av">${c.nome[0]}</span><span><b>${c.nome}</b><small>${c.email}</small></span></button>`).join("")}</div>
+    <p class="hint" style="text-align:center">Simulação do seletor de contas do Google. No app real, essa janela é do próprio Google.</p>`);
+}
+function lgEntrar(c) {
+  closeSheet(); renderLogin("entrando", c);
+  clearTimeout(loginTo);
+  loginTo = setTimeout(() => {
+    if (!c.convidado) return renderLogin("negado", c);
+    setSessao(c); layer("login", false); go(S.tab || "home"); toast(`Bem-vindo, ${c.nome.split(" ")[0]}. Você continua conectado neste aparelho.`); vib(30);
+  }, reduce ? 150 : 900);
+}
+function lgSair() {
+  openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Sair da conta?</h3><p class="muted" style="font-size:14px;margin-bottom:14px">Neste aparelho você precisará entrar com o Google de novo. Seus dados e conquistas continuam guardados no grupo.</p><div class="cmd1"><button class="btn danger" data-act="lgsairok">Sair</button><button class="btn sec" data-act="keep">Voltar</button></div>`);
+}
+
 const h0 = location.hash.slice(1);
 go(VIEWS.includes(h0) ? h0 : "home");
+if (!sessao()) renderLogin("entrada");
 })();

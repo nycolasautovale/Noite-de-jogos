@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "./_base.mjs";
 import fs from "fs";
 const dir = process.argv[2], mode = process.argv[3];
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";

@@ -1,0 +1,37 @@
+import { chromium } from "playwright";
+const out = "/projects/sandbox/.kiro/artifacts/screenshots";
+const b = await chromium.launch({ args: ["--no-sandbox"] });
+let falhas = 0; const ok = (c, m) => { console.log(c ? "OK   " : "FALHA", m); if (!c) falhas++; };
+for (const d of ["direcao-c", "direcao-a"]) {
+  console.log("=====", d);
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  const url = `file:///projects/sandbox/noite-de-jogos/mockups/${d}.html`;
+  const on = () => p.evaluate(() => document.querySelector("#login").classList.contains("on"));
+  const toast = () => p.evaluate(() => document.querySelector("#toast").textContent);
+  await p.goto(url + "#home"); await p.waitForTimeout(400);
+  ok(await on(), "primeiro acesso mostra o login");
+  await p.screenshot({ path: `${out}/login-${d}-1-entrada.png` });
+  await p.click("[data-act=lggoogle]"); await p.waitForTimeout(350);
+  await p.screenshot({ path: `${out}/login-${d}-2-contas.png` });
+  await p.click("[data-act=lgconta][data-id=marina]"); await p.waitForTimeout(300);
+  await p.screenshot({ path: `${out}/login-${d}-3-entrando.png` });
+  await p.waitForTimeout(1300);
+  ok(await on() && (await p.textContent("#login")).includes("ainda não está no grupo"), "conta sem convite é barrada");
+  await p.screenshot({ path: `${out}/login-${d}-4-negado.png` });
+  await p.click("[data-act=lgoutra]"); await p.waitForTimeout(350);
+  await p.click("[data-act=lgconta][data-id=bruno]"); await p.waitForTimeout(1400);
+  ok(!(await on()), "conta convidada entra"); ok((await toast()).includes("Bem-vindo, Bruno"), "boas-vindas: " + await toast());
+  ok(await p.evaluate(() => !!localStorage.getItem("nj-sessao")), "sessão guardada no aparelho");
+  await p.goto(url + "#home"); await p.waitForTimeout(400);
+  ok(!(await on()), "ao reabrir continua logado");
+  await p.goto(url + "?demo=noite#profile"); await p.waitForTimeout(400);
+  ok(!(await on()), "continua logado com outra URL");
+  await p.evaluate(() => document.querySelector("#v-profile [data-act=lgsair]").scrollIntoView({ block: "center" }));
+  await p.screenshot({ path: `${out}/login-${d}-5-conta.png` });
+  await p.click("[data-act=lgsair]"); await p.waitForTimeout(300); await p.click("[data-act=lgsairok]"); await p.waitForTimeout(300);
+  ok(await on(), "sair volta ao login"); ok(await p.evaluate(() => !localStorage.getItem("nj-sessao")), "sessão apagada");
+  await p.goto(url + "#home"); await p.waitForTimeout(300); ok(await on(), "depois de sair, reabrir pede login");
+  ok(errs.length === 0, "sem erros de script " + errs.join("|"));
+}
+await b.close(); console.log(falhas ? "FALHAS: " + falhas : "TUDO OK"); process.exit(falhas ? 1 : 0);
