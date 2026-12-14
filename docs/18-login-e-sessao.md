@@ -7,10 +7,19 @@ Entrar uma vez com a conta Google e continuar conectado nesse aparelho, sem pedi
 1. **Entrada.** Nome do grupo, chamada "A mesa está armada", botão "Entrar com Google" e aviso de que só entra quem foi convidado.
 2. **Seletor de contas** (no app real é a janela do próprio Google). No protótipo há duas contas: Bruno (convidado) e Marina (sem convite).
 3. **Entrando.** Confere o convite.
-4. **Sem convite.** "Esta conta ainda não está no grupo", com "Tenho um link de convite" e "Entrar com outra conta".
+4. **Sem convite.** "Esta conta ainda não está no grupo", pedindo o link a um admin, com "Entrar com outra conta".
 5. **Perfil > Conta.** Mostra a conta conectada e o botão "Sair da conta", com confirmação. Ao sair, volta à tela de entrada.
 
 Prova no protótipo: a sessão fica em `localStorage` (`nj-sessao`); ao reabrir, o login não aparece mais.
+
+## Link de convite (admin)
+Em Perfil > Convidar para o grupo (só admin):
+- "Gerar link de convite" cria um link com código, por exemplo `...?convite=KN9P-CMRM`.
+- "Copiar link" copia para a área de transferência; "Enviar pelo WhatsApp" abre o WhatsApp com a mensagem pronta e o link.
+- O link vale 7 dias e serve para todo o grupo. "Gerar outro link" cancela o anterior.
+
+Quem abre o link vê "Você foi convidado / Entre para o grupo", entra com o Google e já cai dentro, mesmo sem estar cadastrado antes. Link inválido ou vencido avisa "Este link de convite não vale mais" e não dá acesso.
+No protótipo, qualquer código no formato XXXX-XXXX conta como válido (o servidor é que confere de verdade no app real). Teste: `mockups/dev/convite.mjs`.
 
 ## Regras
 - Só entra quem tem convite. Um admin gera um link de convite; abrir o link e entrar com Google adiciona a pessoa ao grupo e a conta passa a ser reconhecida.
@@ -27,7 +36,7 @@ Prova no protótipo: a sessão fica em `localStorage` (`nj-sessao`); ao reabrir,
 - O botão segue as regras de marca do Google (logo "G" colorido, texto "Entrar com Google").
 
 ## Pendências
-- Como o convite é entregue (link por WhatsApp é o mais provável).
-- Validade do convite e se um link serve para várias pessoas.
+- Validade (7 dias) e uso (grupo todo) são sugestões. Alternativa: um link por pessoa, de uso único.
+- Se admins podem ver quem entrou por qual link.
 - Primeiro acesso: pedir apelido e escolher avatar antes de entrar na tela inicial.
 - Testar sessão em iPhone/Safari e Android reais.

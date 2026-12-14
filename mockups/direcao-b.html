@@ -361,6 +361,10 @@ input{font:inherit;color:inherit}
 .lg-conta b{display:block;font-size:15px}
 .lg-conta small{display:block;font-size:13px;opacity:.7}
 .lg-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sun,#FFC72C);color:#12131F;font:800 17px var(--body);border:2px solid #12131F}
+.lg-warn{margin-top:14px;padding:10px 12px;border-radius:var(--rb);background:rgba(255,82,56,.18);border:2px solid #FF5238;color:var(--tx);font-size:14px;line-height:1.4}
+.linkbtn{display:block;margin:10px 0 0;padding:6px 0;background:none;border:0;color:inherit;font:700 13.5px var(--body);text-decoration:underline;min-height:36px}
+a.btn{text-decoration:none}
+#cvlink{text-overflow:ellipsis}
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
@@ -1590,6 +1594,7 @@ function renderProfile() {
     ${C ? `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>` : ""}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
     <div class="card cfgcard"><label class="fld"><span>Aparece no início, ao lado da temporada</span><input id="gnome" type="text" maxlength="30" value="${gname().replace(/"/g, "&quot;")}" placeholder="${GN_PAD}" autocomplete="off"></label><button class="btn sec" data-act="gsave">Salvar nome</button><p class="note" style="margin:8px 0 0">No app real, só os admins editam.</p></div>
+    ${(sessao() || CONTAS[0]).id === "bruno" ? convCard() : ""}
     <div class="sec-h"><h2>Conta</h2></div>
     <div class="card cfgcard"><div class="lg-conta static"><span class="lg-av">${(sessao() || CONTAS[0]).nome[0]}</span><span><b>${(sessao() || CONTAS[0]).nome}</b><small>${(sessao() || CONTAS[0]).email}</small></span></div><p class="note" style="margin:10px 0 12px">Conectado com Google. Você continua conectado neste aparelho até sair.</p><button class="btn sec" data-act="lgsair">Sair da conta</button></div>
     <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>
@@ -1741,7 +1746,8 @@ app.addEventListener("click", (e) => {
     case "lggoogle": lgContas(); break;
     case "lgconta": lgEntrar(CONTAS.find((c) => c.id === id)); break;
     case "lgoutra": renderLogin("entrada"); lgContas(); break;
-    case "lgconvite": { const c = CONTAS.find((x) => !x.convidado); c.convidado = true; lgEntrar(c); break; }
+    case "cvnovo": novoConvite(); renderProfile(); toast("Link novo gerado. O anterior deixou de valer."); break;
+    case "cvcopy": copiarConvite(); break;
     case "lgsair": lgSair(); break;
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
@@ -1761,6 +1767,29 @@ const CONTAS = [
 ];
 const sessao = () => { try { return JSON.parse(localStorage.getItem(SESK) || "null"); } catch (e) { return null; } };
 const setSessao = (c) => { try { c ? localStorage.setItem(SESK, JSON.stringify({ id: c.id, email: c.email, nome: c.nome, desde: new Date().toISOString().slice(0, 10) })) : localStorage.removeItem(SESK); } catch (e) {} };
+/* convite: link com código, vale 7 dias e serve para o grupo todo (simulação: o app real valida no servidor) */
+const CVK = "nj-convite", CVDIAS = 7;
+const CVFMT = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+const convAtual = () => { try { const c = JSON.parse(localStorage.getItem(CVK) || "null"); return c && c.exp > Date.now() ? c : null; } catch (e) { return null; } };
+function novoConvite() {
+  const al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = "";
+  for (let i = 0; i < 8; i++) c += al[Math.floor(Math.random() * al.length)] + (i === 3 ? "-" : "");
+  const v = { code: c, exp: Date.now() + CVDIAS * 864e5 };
+  try { localStorage.setItem(CVK, JSON.stringify(v)); } catch (e) {} return v;
+}
+const convUrl = (code) => `${location.href.split(/[?#]/)[0]}?convite=${code}`;
+const convZap = (code) => `https://wa.me/?text=${encodeURIComponent(`Entre na ${gname()}, o nosso grupo de jogos: ${convUrl(code)}`)}`;
+const convVence = (c) => { const d = new Date(c.exp); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const CV_URL = (() => { try { return new URLSearchParams(location.search).get("convite"); } catch (e) { return null; } })();
+const CV_OK = !!CV_URL && CVFMT.test(CV_URL.toUpperCase());
+function convCard() {
+  const c = convAtual();
+  return `<div class="sec-h"><h2>Convidar para o grupo</h2></div>
+    <div class="card cfgcard">${c ? `<label class="fld"><span>Link de convite</span><input id="cvlink" type="text" readonly value="${convUrl(c.code)}"></label>
+      <div class="cmd1"><button class="btn pri" data-act="cvcopy">Copiar link</button><a class="btn sec" id="cvzap" href="${convZap(c.code)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></div>
+      <p class="note" style="margin:10px 0 0">Vale até ${convVence(c)} e serve para todo o grupo. Gerar outro link cancela este.</p><button class="linkbtn" data-act="cvnovo">Gerar outro link</button>`
+      : `<p class="note" style="margin:0 0 12px">Gere um link, copie e mande no grupo do WhatsApp. Quem abrir o link e entrar com o Google passa a fazer parte do grupo.</p><button class="btn pri" data-act="cvnovo">Gerar link de convite</button>`}</div>`;
+}
 const GLOGO = `<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 let loginTo = 0;
 function renderLogin(step = "entrada", conta = null) {
@@ -1769,15 +1798,18 @@ function renderLogin(step = "entrada", conta = null) {
   let body;
   if (step === "negado") {
     body = `<div class="lg-body"><h1 class="title t-l sh">Esta conta ainda não está no grupo</h1>
-      <p class="lg-p">${conta.email} não tem convite para ${nome.replace(/[<>&"]/g, "")}. Peça a um admin o link de convite e abra neste aparelho.</p></div>
-      <div class="lg-act"><button class="btn pri" data-act="lgconvite">Tenho um link de convite</button><button class="btn sec" data-act="lgoutra">Entrar com outra conta</button></div>`;
+      <p class="lg-p">${conta.email} não tem convite para ${nome.replace(/[<>&"]/g, "")}. Peça a um admin o link de convite no grupo do WhatsApp e abra o link neste aparelho.</p></div>
+      <div class="lg-act"><button class="btn pri" data-act="lgoutra">Entrar com outra conta</button></div>`;
   } else if (step === "entrando") {
     body = `<div class="lg-body"><h1 class="title t-l sh">Entrando</h1><p class="lg-p">Conferindo o convite de ${conta.email}.</p><div class="lg-spin" aria-hidden="true"></div></div><div class="lg-act"></div>`;
   } else {
-    body = `<div class="lg-body"><p class="lg-eyebrow">${nome.replace(/[<>&"]/g, "")}</p><h1 class="title t-xl sh">A mesa<br>está<br>armada</h1>
-      <p class="lg-p">Entre para confirmar presença, sortear o jogo da noite e acompanhar o placar do grupo.</p></div>
+    const inv = CV_OK ? { e: "Você foi convidado", t: "Entre<br>para o<br>grupo", p: `Use sua conta Google para entrar em ${nome.replace(/[<>&"]/g, "")}. Depois do primeiro acesso você continua conectado neste aparelho.` }
+      : { e: nome.replace(/[<>&"]/g, ""), t: "A mesa<br>está<br>armada", p: "Entre para confirmar presença, sortear o jogo da noite e acompanhar o placar do grupo." };
+    const ruim = CV_URL && !CV_OK ? `<p class="lg-warn" role="alert">Este link de convite não vale mais. Peça um novo a um admin.</p>` : "";
+    body = `<div class="lg-body"><p class="lg-eyebrow">${inv.e}</p><h1 class="title t-xl sh">${inv.t}</h1>
+      <p class="lg-p">${inv.p}</p>${ruim}</div>
       <div class="lg-act"><button class="btn gbtn" data-act="lggoogle">${GLOGO}<span>Entrar com Google</span></button>
-      <p class="lg-fine">Só entra quem foi convidado. Depois do primeiro acesso você continua conectado neste aparelho, sem pedir senha de novo.</p></div>`;
+      <p class="lg-fine">${CV_OK ? "Ao entrar você aceita fazer parte deste grupo." : "Só entra quem foi convidado. Depois do primeiro acesso você continua conectado neste aparelho, sem pedir senha de novo."}</p></div>`;
   }
   $("#login").innerHTML = `<div class="scroll lg">${hero}${body}</div>`;
   layer("login", true);
@@ -1791,9 +1823,18 @@ function lgEntrar(c) {
   closeSheet(); renderLogin("entrando", c);
   clearTimeout(loginTo);
   loginTo = setTimeout(() => {
+    let novo = false;
+    if (!c.convidado && CV_OK) { c.convidado = true; novo = true; }
     if (!c.convidado) return renderLogin("negado", c);
-    setSessao(c); layer("login", false); go(S.tab || "home"); toast(`Bem-vindo, ${c.nome.split(" ")[0]}. Você continua conectado neste aparelho.`); vib(30);
+    setSessao(c); layer("login", false); go(S.tab || "home");
+    toast(novo ? `Você entrou no grupo, ${c.nome.split(" ")[0]}. Continua conectado neste aparelho.` : `Bem-vindo, ${c.nome.split(" ")[0]}. Você continua conectado neste aparelho.`); vib(30);
   }, reduce ? 150 : 900);
+}
+function copiarConvite() {
+  const c = convAtual(); if (!c) return;
+  const ok = () => toast("Link copiado. Cole no grupo do WhatsApp.");
+  const velho = () => { const i = $("#cvlink"); i.select(); i.setSelectionRange(0, 99999); try { document.execCommand("copy") ? ok() : toast("Segure o link para copiar."); } catch (e) { toast("Segure o link para copiar."); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(convUrl(c.code)).then(ok, velho); else velho();
 }
 function lgSair() {
   openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Sair da conta?</h3><p class="muted" style="font-size:14px;margin-bottom:14px">Neste aparelho você precisará entrar com o Google de novo. Seus dados e conquistas continuam guardados no grupo.</p><div class="cmd1"><button class="btn danger" data-act="lgsairok">Sair</button><button class="btn sec" data-act="keep">Voltar</button></div>`);
