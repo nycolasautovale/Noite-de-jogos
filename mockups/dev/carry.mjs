@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "./_base.mjs";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const errs = []; p.on("pageerror", e => errs.push(e.message));

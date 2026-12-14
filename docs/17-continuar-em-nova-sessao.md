@@ -17,7 +17,7 @@ Tema padrão **noite** (#243059); alternativas feltro (#15523F) e vinho (#5A2040
 ## Como abrir e testar
 Parâmetros de URL: `?demo=noite` (noite de exemplo), `?cor=feltro|vinho|noite`, `?jogos=N` (jogos extras), `?sorteio=estante|carrossel`, `?jogos_ver=estante|grade`.
 Âncoras: `#home #games #night #spin #rank #profile #config`.
-O app começa **sem noite marcada**. Preferência de visualização fica por aparelho (localStorage `nj-vw`).
+O app começa **sem noite marcada** e, no primeiro acesso, mostra o **login simulado** (doc 18). Os testes antigos usam `mockups/dev/_base.mjs`, que já abre logado; `login.mjs` testa o login. Preferência de visualização fica por aparelho (localStorage `nj-vw`).
 
 Ferramentas e testes: `mockups/dev/README.md`.
 

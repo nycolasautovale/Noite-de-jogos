@@ -1,4 +1,4 @@
-import { chromium } from "playwright"; import fs from "fs";
+import { chromium } from "./_base.mjs"; import fs from "fs";
 const out = "/projects/sandbox/.kiro/artifacts/screenshots";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
 const imgs = [];
