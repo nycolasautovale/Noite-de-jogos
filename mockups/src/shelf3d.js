@@ -30,10 +30,11 @@ export function mount(el, opts = {}) {
   const scene = new Scene(), cam = new PerspectiveCamera(38, 1, 0.1, 80);
   scene.add(new AmbientLight(0xffffff, 0.75));
   const key = new DirectionalLight(0xfff1dd, 1.6); key.position.set(-3, 6, 9); scene.add(key);
-  const fill = new PointLight(0x9db4ff, 14, 30); fill.position.set(4, 2, 7); scene.add(fill);
+  const P = { wood: "#2c3a6b", woodS: "rgba(10,14,40,", back: "#1b2446", table: "#3a2e22", felt: 0x1f6b52, fill: 0x9db4ff, ...(o.pal || {}) };
+  const fill = new PointLight(P.fill, 14, 30); fill.position.set(4, 2, 7); scene.add(fill);
 
-  const wood = new MeshStandardMaterial({ map: woodTexture("#2c3a6b", "rgba(10,14,40,"), roughness: 0.55, metalness: 0.05 });
-  const backMat = new MeshStandardMaterial({ map: woodTexture("#1b2446", "rgba(0,0,0,"), roughness: 0.9 });
+  const wood = new MeshStandardMaterial({ map: woodTexture(P.wood, P.woodS), roughness: 0.55, metalness: 0.05 });
+  const backMat = new MeshStandardMaterial({ map: woodTexture(P.back, "rgba(0,0,0,"), roughness: 0.9 });
   const SHELF_W = COLS * GX + 0.5, top = BOARD0 + H + 0.32, bottom = BOARD0 - ROW_H * (ROWS - 1) - 0.14;
   const add = (w, h, d, m, x, y, z) => { const b = new Mesh(new BoxGeometry(w, h, d), m); b.position.set(x, y, z); scene.add(b); return b; };
   add(SHELF_W, top - bottom + 0.1, 0.08, backMat, 0, (top + bottom) / 2, -0.42);
@@ -41,8 +42,8 @@ export function mount(el, opts = {}) {
   add(0.16, top - bottom + 0.2, 0.9, wood, SHELF_W / 2 + 0.02, (top + bottom) / 2, 0);
   add(SHELF_W + 0.36, 0.14, 0.95, wood, 0, top + 0.06, 0);
   for (let r = 0; r < ROWS; r++) add(SHELF_W, 0.12, 0.9, wood, 0, BOARD0 - ROW_H * r - 0.06, 0);
-  add(14, 0.2, 9, new MeshStandardMaterial({ map: woodTexture("#3a2e22", "rgba(0,0,0,"), roughness: 0.7 }), 0, TABLE_Y - 0.1, 3.6);
-  const felt = new Mesh(new PlaneGeometry(5.6, 2.9), new MeshStandardMaterial({ color: 0x1f6b52, roughness: 1 })); felt.rotation.x = -Math.PI / 2; felt.position.set(0, TABLE_Y + 0.005, 3.2); scene.add(felt);
+  add(14, 0.2, 9, new MeshStandardMaterial({ map: woodTexture(P.table, "rgba(0,0,0,"), roughness: 0.7 }), 0, TABLE_Y - 0.1, 3.6);
+  const felt = new Mesh(new PlaneGeometry(5.6, 2.9), new MeshStandardMaterial({ color: P.felt, roughness: 1 })); felt.rotation.x = -Math.PI / 2; felt.position.set(0, TABLE_Y + 0.005, 3.2); scene.add(felt);
 
   /* ---------- Caixas ---------- */
   const meshes = new Map(), texs = [];
