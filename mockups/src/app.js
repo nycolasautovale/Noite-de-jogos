@@ -878,6 +878,7 @@ function renderProfile() {
     ${(sessao() || CONTAS[0]).id === "bruno" ? convCard() : ""}
     <div class="sec-h"><h2>Conta</h2></div>
     <div class="card cfgcard"><div class="lg-conta static"><span class="lg-av">${(sessao() || CONTAS[0]).nome[0]}</span><span><b>${(sessao() || CONTAS[0]).nome}</b><small>${(sessao() || CONTAS[0]).email}</small></span></div><p class="note" style="margin:10px 0 12px">Conectado com Google. Você continua conectado neste aparelho até sair.</p><button class="btn sec" data-act="lgsair">Sair da conta</button></div>
+    <p class="vers">Versão ${window.__VERSAO || "dev"} · estilo ${RETRO() ? "Retrô" : "Papel"}</p>
     <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>`;
 }
 function allAch() {
