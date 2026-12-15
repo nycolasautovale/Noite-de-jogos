@@ -27,21 +27,26 @@ def font_css():
 css = font_css() + "".join((src / n).read_text() for n in ("base.css", "theme-b.css", "theme-c.css", "theme-papel.css", "theme-retro.css", "theme-opala.css"))
 parts = {k: (src / f).read_text() for k, f in (("art", "art.js"), ("retro", "retro.js"), ("sons", "sons.js"), ("medal", "medal3d.bundle.js"), ("shelf", "shelf3d.bundle.js"), ("app", "app.js"))}
 import hashlib
-VERSAO = hashlib.sha1((css + "".join(parts.values())).encode()).hexdigest()[:7]
-html = f"""<!doctype html>
+
+def montar(nome, titulo, css_extra="", js_extra="", pre_js=""):
+    css_all = css + css_extra
+    todas = "".join(parts.values()) + js_extra
+    versao = hashlib.sha1((css_all + todas).encode()).hexdigest()[:7]
+    html = f"""<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#243059">
-<title>Noite de Jogos</title>
+<title>{titulo}</title>
 <style>
-{css}
+{css_all}
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="{VERSAO}";</script>
+<script>window.__VERSAO="{versao}";</script>
+{pre_js}
 <script>
 {parts['art']}
 </script>
@@ -60,8 +65,15 @@ html = f"""<!doctype html>
 <script>
 {parts['app']}
 </script>
+{('<script>' + chr(10) + js_extra + chr(10) + '</script>') if js_extra else ''}
 </body>
 </html>
 """
-(root / "index.html").write_text(html, encoding="utf-8")
-print("ok", VERSAO)
+    (root / nome).write_text(html, encoding="utf-8")
+    return versao
+
+v1 = montar("index.html", "Noite de Jogos")
+# mockup à parte: novo Início (abre direto na demonstração, já logado)
+pre = '<script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>'
+v2 = montar("inicio-novo.html", "Noite de Jogos: novo Início (mockup)", (src / "inicio.css").read_text(), (src / "inicio.js").read_text(), pre)
+print("ok", v1, v2)
