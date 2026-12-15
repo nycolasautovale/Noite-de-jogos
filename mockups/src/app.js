@@ -214,11 +214,14 @@ function homeTail() {
     <div class="sec-h"><h2>Agora há pouco</h2></div>
     <button class="feed card" data-act="medal" data-id="emalta"><span style="flex:none;display:flex">${M(ach("emalta"), 44)}</span><div><b>Ana desbloqueou Em Alta</b><span class="s">há 12 minutos, 3 vitórias seguidas no UNO</span></div></button>`;
 }
+/* gancho para o mockup do novo início (inicio-novo.html); no app normal não faz nada */
+function homeHook() { if (window.__homeNovo) window.__homeNovo(window.__app); }
 function renderHomeEmpty() {
   $("#v-home").innerHTML = `
     <header class="hdr"><div><p class="hello">Olá,<br>Bruno</p><p class="sub">${gsub()}</p></div><button data-go="profile" aria-label="Meu perfil">${av("bruno", 48)}</button></header>
     ${emptyNight("home")}
     ${homeTail()}`;
+  homeHook();
 }
 function renderHome() {
   if (!S.ev) return renderHomeEmpty();
@@ -249,6 +252,7 @@ function renderHome() {
     <div class="sec-h"><h2>Agora há pouco</h2></div>
     <button class="feed card" data-act="medal" data-id="emalta"><span style="flex:none;display:flex">${M(ach("emalta"), 44)}</span><div><b>Ana desbloqueou Em Alta</b><span class="s">há 12 minutos, 3 vitórias seguidas no UNO</span></div></button>`;
   bindTicket();
+  homeHook();
 }
 /* rasgar o ticket: arrastar a tesoura pelo picote (ou tocar nela) */
 let tearing = false;
@@ -1046,6 +1050,7 @@ app.addEventListener("click", (e) => {
 });
 
 buildNav();
+window.__app = { S, PPL, MEMBERS, av, M, ach, RANK, WDS, MO, hT, go, toast, going, pending, evDate, EV, rankRow, sfx, renderHome, gname };
 window.__sh = { J: () => shJ, S: () => shS };
 
 /* ---------- Login (simulado: não fala com o Google) ---------- */
