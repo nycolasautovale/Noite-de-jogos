@@ -37,7 +37,7 @@ Plataforma PWA para um grupo fixo de amigos que se reúne a cada ~15 dias para j
 | [16-fila-de-espera.md](docs/16-fila-de-espera.md) | Sorteio de quem joga e fila de espera quando o jogo não comporta todos |
 | [17-continuar-em-nova-sessao.md](docs/17-continuar-em-nova-sessao.md) | Resumo, decisões, pendências e prompt para continuar em outra sessão |
 | [18-login-e-sessao.md](docs/18-login-e-sessao.md) | Login com Google por convite e sessão que continua conectada |
-| [19-temas-fofos.md](docs/19-temas-fofos.md) | Três opções de tema delicado (Confeitaria, Jardim e Opala) para escolher |
+| [19-tema-opala.md](docs/19-tema-opala.md) | Tema Opala (delicado, madrepérola e céu ao entardecer), escolhido entre três opções |
 | [mockups/](mockups/) | Protótipo clicável (`mockups/index.html`, arquivo único, responsivo). Abre **sem noite marcada**; `index.html?demo=noite` carrega uma noite de exemplo. Código-fonte em `mockups/src/`, montagem com `python3 mockups/build.py`. Ferramentas e testes em `mockups/dev/` |
 
 ## Ordem de leitura sugerida

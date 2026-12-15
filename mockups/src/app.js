@@ -1,6 +1,6 @@
 /* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; } { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (["retro", "confeitaria", "jardim", "opala"].includes(t)) { document.documentElement.dataset.tema = t; if (t !== "retro") document.documentElement.dataset.fofo = "1"; } } } catch (e) {}
+try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; } { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (["retro", "opala"].includes(t)) document.documentElement.dataset.tema = t; } } catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -142,9 +142,9 @@ const ICO = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
   filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
 };
-const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["confeitaria", "Confeitaria (prévia)"], ["jardim", "Jardim (prévia)"], ["opala", "Opala (prévia)"]];
-const TEMA_COR = { papel: "#243059", retro: "#1A1410", confeitaria: "#FFF2E2", jardim: "#1D2B25", opala: "#2D2A63" };
-const shelfPal = () => ({ confeitaria: { wood: "#E6C7A0", woodS: "rgba(120,70,40,", back: "#F4E0C6", table: "#C99B6D", felt: 0xA9CB90, fill: 0xFFD9C0 }, jardim: { wood: "#4D6657", woodS: "rgba(0,0,0,", back: "#263A30", table: "#3A2E22", felt: 0x3F6F57, fill: 0xC9D9BE }, opala: { wood: "#7467BF", woodS: "rgba(20,10,60,", back: "#3B3579", table: "#4B4094", felt: 0x9A86E0, fill: 0xFFD6C4 } })[document.documentElement.dataset.tema] || null;
+const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["opala", "Opala"]];
+const TEMA_COR = { papel: "#243059", retro: "#1A1410", opala: "#2D2A63" };
+const shelfPal = () => (document.documentElement.dataset.tema === "opala" ? { wood: "#7467BF", woodS: "rgba(20,10,60,", back: "#3B3579", table: "#4B4094", felt: 0x9A86E0, fill: 0xFFD6C4 } : null);
 const RETRO = () => document.documentElement.dataset.tema === "retro";
 const PIXART = () => RETRO() && document.documentElement.dataset.arte !== "orig";
 const icone = (k, extra) => (RETRO() && window.__pxIcon && window.__pxIcon(k, extra)) || `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
@@ -163,7 +163,6 @@ app.innerHTML = `
   <section class="layer login" id="login" aria-label="Entrar"></section>
   <div class="scrim" id="scrim"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-  <div class="alt" id="alt" aria-label="Prévia dos temas"></div>
   <div class="toast" id="toast" role="status"></div>`;
 
 let toastT;
@@ -171,12 +170,6 @@ function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("o
 
 /* ---------- Navegação ---------- */
 const RENDER = { home: () => renderHome(), games: () => renderGames(), night: () => renderNight(), spin: () => renderSpin(), rank: () => renderRank(), profile: () => renderProfile(), config: () => renderConfig() };
-function renderAlt() {
-  const d = document.documentElement, t = d.dataset.tema, el = $("#alt"); if (!el) return;
-  if (!d.dataset.fofo) { el.innerHTML = ""; el.classList.remove("on"); return; }
-  el.classList.add("on");
-  el.innerHTML = `<span>Prévia</span>${[["confeitaria", "A Confeitaria"], ["jardim", "B Jardim"], ["opala", "C Opala"]].map(([k, l]) => `<button data-act="tema" data-id="${k}" class="${t === k ? "on" : ""}" aria-pressed="${t === k}">${l}</button>`).join("")}<button data-act="tema" data-id="papel" aria-label="Voltar ao estilo Papel">Sair</button>`;
-}
 function buildNav() { $("#nav").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" aria-label="${l}">${icone(k)}<span class="lb">${l}</span></button>`).join(""); markNav(S.tab || "home"); }
 function markNav(tab) {
   const navTab = tab === "spin" ? "night" : tab === "config" ? "home" : tab;
@@ -1043,7 +1036,7 @@ app.addEventListener("click", (e) => {
     case "lgsair": lgSair(); break;
     case "lgsairok": setSessao(null); closeSheet(); CONTAS.find((c) => c.id === "marina").convidado = false; renderLogin("entrada"); break;
     case "gsave": { const v = ($("#gnome").value || "").trim().slice(0, 30); try { if (v) localStorage.setItem(GNK, v); else localStorage.removeItem(GNK); } catch (e) {} renderProfile(); renderHome(); toast(v ? "Nome do grupo salvo" : "Voltou ao nome padrão"); break; }
-    case "tema": { const d = document.documentElement; if (id === "papel") { delete d.dataset.tema; delete d.dataset.fofo; } else { d.dataset.tema = id; if (id === "retro") delete d.dataset.fofo; else d.dataset.fofo = "1"; } try { localStorage.setItem("nj-tema", id); } catch (e) {} const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = TEMA_COR[id] || TEMA_COR.papel; buildNav(); go(S.tab); renderAlt(); window.__retroScan && window.__retroScan(); sfx("coin"); break; }
+    case "tema": { const d = document.documentElement; if (id === "papel") delete d.dataset.tema; else d.dataset.tema = id; try { localStorage.setItem("nj-tema", id); } catch (e) {} const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = TEMA_COR[id] || TEMA_COR.papel; buildNav(); go(S.tab); window.__retroScan && window.__retroScan(); sfx("coin"); break; }
     case "arte": { if (id === "orig") document.documentElement.dataset.arte = "orig"; else delete document.documentElement.dataset.arte; try { localStorage.setItem("nj-arte", id); } catch (e) {} go(S.tab); window.__retroScan && window.__retroScan(); sfx("tap"); break; }
     case "som": { window.__sfx.set(id === "on"); renderProfile(); sfx("tap"); break; }
     case "cor": document.documentElement.dataset.cor = id; try { localStorage.setItem("nj-cor", id); } catch (e) {} renderProfile(); break;
@@ -1052,7 +1045,7 @@ app.addEventListener("click", (e) => {
   }
 });
 
-buildNav(); renderAlt();
+buildNav();
 window.__sh = { J: () => shJ, S: () => shS };
 
 /* ---------- Login (simulado: não fala com o Google) ---------- */
