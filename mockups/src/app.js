@@ -1050,7 +1050,7 @@ app.addEventListener("click", (e) => {
 });
 
 buildNav();
-window.__app = { S, PPL, MEMBERS, av, M, ach, RANK, WDS, MO, hT, go, toast, going, pending, evDate, EV, rankRow, sfx, renderHome, gname };
+window.__app = { S, PPL, MEMBERS, av, M, ach, RANK, WDS, MO, hT, go, toast, going, pending, evDate, EV, rankRow, sfx, renderHome, gname, openSheet, closeSheet };
 window.__sh = { J: () => shJ, S: () => shS };
 
 /* ---------- Login (simulado: não fala com o Google) ---------- */
