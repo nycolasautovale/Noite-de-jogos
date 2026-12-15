@@ -7,7 +7,7 @@ const mk = async (extra = {}) => { const c = await b.newContext({ viewport: { wi
 const names = [];
 const shot = async (p, n) => { await p.waitForTimeout(450); await p.screenshot({ path: `${dir}/${String(names.length + 1).padStart(2, "0")}-${n}.png` }); names.push(`${String(names.length + 1).padStart(2, "0")}-${n}`); };
 const T = (n, fn) => async () => { try { await fn(); } catch (e) { console.log("falhou", n, e.message.split("\n")[0]); } };
-const q = `tema=${tema === "retro" ? "retro" : "papel"}`;
+const q = `tema=${tema}`;
 let p = await mk();
 const go = async (h, extra = "") => { await p.goto(`${url}?demo=noite&${q}${extra}#${h}`); await p.reload(); await p.waitForTimeout(500); };
 const nav = (k) => p.click(`#nav [data-go=${k}]`);
