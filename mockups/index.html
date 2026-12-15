@@ -370,6 +370,7 @@ a.btn{text-decoration:none}
 #cvlink{text-overflow:ellipsis}
 .cvdias{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:13.5px;font-weight:700}
 .cvdias .chips{margin:0}
+.vers{margin:22px 2px 0;font-size:12px;opacity:.6;text-align:center;letter-spacing:.04em}
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
@@ -754,6 +755,7 @@ html[data-tema="retro"] .pc{font:400 .8em "Jersey 15";margin-left:3px}
 </head>
 <body>
 <div class="app" id="app"></div>
+<script>window.__VERSAO="eef633d";</script>
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */
 let _uid = 0;
@@ -10363,6 +10365,7 @@ function renderProfile() {
     ${(sessao() || CONTAS[0]).id === "bruno" ? convCard() : ""}
     <div class="sec-h"><h2>Conta</h2></div>
     <div class="card cfgcard"><div class="lg-conta static"><span class="lg-av">${(sessao() || CONTAS[0]).nome[0]}</span><span><b>${(sessao() || CONTAS[0]).nome}</b><small>${(sessao() || CONTAS[0]).email}</small></span></div><p class="note" style="margin:10px 0 12px">Conectado com Google. Você continua conectado neste aparelho até sair.</p><button class="btn sec" data-act="lgsair">Sair da conta</button></div>
+    <p class="vers">Versão ${window.__VERSAO || "dev"} · estilo ${RETRO() ? "Retrô" : "Papel"}</p>
     <div style="margin-top:18px"><button class="btn sec" data-act="demo">Ver desbloqueio de conquista lendária</button></div>`;
 }
 function allAch() {

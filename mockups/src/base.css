@@ -356,3 +356,4 @@ a.btn{text-decoration:none}
 #cvlink{text-overflow:ellipsis}
 .cvdias{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:13.5px;font-weight:700}
 .cvdias .chips{margin:0}
+.vers{margin:22px 2px 0;font-size:12px;opacity:.6;text-align:center;letter-spacing:.04em}

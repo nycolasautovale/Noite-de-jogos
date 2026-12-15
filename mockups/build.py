@@ -22,6 +22,8 @@ def font_css():
 
 css = font_css() + "".join((src / n).read_text() for n in ("base.css", "theme-b.css", "theme-c.css", "theme-papel.css", "theme-retro.css"))
 parts = {k: (src / f).read_text() for k, f in (("art", "art.js"), ("retro", "retro.js"), ("sons", "sons.js"), ("medal", "medal3d.bundle.js"), ("shelf", "shelf3d.bundle.js"), ("app", "app.js"))}
+import hashlib
+VERSAO = hashlib.sha1((css + "".join(parts.values())).encode()).hexdigest()[:7]
 html = f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -35,6 +37,7 @@ html = f"""<!doctype html>
 </head>
 <body>
 <div class="app" id="app"></div>
+<script>window.__VERSAO="{VERSAO}";</script>
 <script>
 {parts['art']}
 </script>
@@ -57,4 +60,4 @@ html = f"""<!doctype html>
 </html>
 """
 (root / "index.html").write_text(html, encoding="utf-8")
-print("ok")
+print("ok", VERSAO)
