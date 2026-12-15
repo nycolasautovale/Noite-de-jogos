@@ -1,4 +1,4 @@
-/* Estilo Retrô: arte em pixel (capas e medalhas), ícones de pixel e sons de 8 bits.
+/* Estilo Retrô: arte em pixel (capas e medalhas) e ícones de pixel.
    Tudo isso só age com html[data-tema="retro"]; no estilo Papel este arquivo não faz nada. */
 (() => {
 const root = document.documentElement;
@@ -86,29 +86,4 @@ function glyph(name) {
   return { w: W, h: rows.length, d };
 }
 window.__pxIcon = (name, cls = "") => { const g = glyph(name); if (!g) return ""; return `<svg class="px ${cls}" viewBox="0 0 ${g.w} ${g.h}" aria-hidden="true"><path d="${g.d}"/></svg>`; };
-
-/* ---------- sons de 8 bits (onda quadrada, volume baixo) ---------- */
-const SOM = "nj-som";
-const somLigado = () => { try { return localStorage.getItem(SOM) !== "off"; } catch (e) { return true; } };
-let ac = null;
-function ctx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (ac.state === "suspended") ac.resume(); return ac; }
-function tone(freq, t0, dur, type = "square", vol = 0.05, slide = 0) {
-  const a = ctx(); if (!a) return;
-  const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(freq, a.currentTime + t0);
-  if (slide) o.frequency.linearRampToValueAtTime(freq + slide, a.currentTime + t0 + dur);
-  g.gain.setValueAtTime(vol, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
-  o.connect(g); g.connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.02);
-}
-const seq = (notes, step = 0.09, type = "square", vol = 0.05) => notes.forEach((n, i) => tone(n, i * step, step * 1.1, type, vol));
-window.__sfx = {
-  tap() { if (on() && somLigado()) tone(660, 0, 0.05, "square", 0.04); },
-  ok() { if (on() && somLigado()) seq([523, 659, 784], 0.07); },
-  no() { if (on() && somLigado()) { tone(220, 0, 0.12, "square", 0.05, -60); tone(165, 0.1, 0.16, "square", 0.05, -40); } },
-  win() { if (on() && somLigado()) seq([523, 659, 784, 1047, 784, 1047], 0.09); },
-  spin() { if (on() && somLigado()) tone(880, 0, 0.03, "square", 0.025); },
-  coin() { if (on() && somLigado()) { tone(988, 0, 0.07, "square", 0.05); tone(1319, 0.07, 0.22, "square", 0.05); } },
-  ligado: somLigado,
-  set(v) { try { localStorage.setItem(SOM, v ? "on" : "off"); } catch (e) {} },
-};
-document.addEventListener("pointerdown", (e) => { if (on() && e.target.closest && e.target.closest("button,a.btn,.chip,[data-act],[data-go]")) window.__sfx.tap(); }, true);
 })();

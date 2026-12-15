@@ -547,6 +547,70 @@ html[data-cor="vinho"]{--page:#120b0f; --bg:#5A2040; --bg-dots:#481833; --bg-dee
 .unlock .hint{color:#fff}
 .unlock .small{color:var(--ink)}
 .live b{font-weight:800}
+/* Estilo Papel, acabamento premium: papel com grão, tinta com extrusão, relevo nos botões, capas impressas, ingresso com fita e código de barras.
+   Tudo escopado a html:not([data-tema="retro"]) para não mexer no Retrô. Vem depois do theme-c.css. */
+html:not([data-tema="retro"]){
+  --panel:#FBF5E6;
+  --grain-p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .30 0 0 0 0 .20 0 0 0 .26 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .30 0 0 0 0 .20 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ext:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink);
+  --ext-s:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink);
+  --card-sh:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(150,120,60,.13),5px 5px 0 var(--ink),11px 18px 24px -10px rgba(0,0,0,.5);
+  --btn-sh:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.14),4px 4px 0 var(--ink);
+  --btn-sh-s:inset 0 2px 0 #fff,inset 0 -4px 0 rgba(120,90,40,.12),4px 4px 0 var(--ink);
+  --btn-sh-active:inset 0 3px 0 rgba(0,0,0,.2),1px 1px 0 var(--ink);
+  --stat-sh:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.12),4px 4px 0 var(--ink);
+  --sel-sh:var(--btn-sh); --seg-on-sh:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.14),2px 2px 0 var(--ink);
+  --die-sh:var(--btn-sh-s); --tagx-sh:inset 0 2px 0 rgba(255,255,255,.55),3px 3px 0 var(--ink);
+  --bignum-sh:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink);
+  --it-sh:5px 7px 0 rgba(0,0,0,.3); --it-sh-c:6px 6px 0 var(--ink),12px 18px 28px -6px rgba(0,0,0,.6);
+}
+/* ---------- fundo: meio-tom em duas camadas, luz no alto, grão por cima ---------- */
+html:not([data-tema="retro"]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,7px 7px}
+html:not([data-tema="retro"]) .app::after{content:"";position:absolute;inset:0;z-index:120;pointer-events:none;background-image:var(--grain-g);background-size:180px 180px;mix-blend-mode:soft-light;opacity:.55}
+/* ---------- papel nas superfícies ---------- */
+html:not([data-tema="retro"]) :is(.card,.row,.who-row,.gcard,.stats div,.slot,.acell,.search,.res,.nav,.sheet,.live,.kv div,.kv3 div,.kv4 div,.tkt .tmain,.tkt .stub2,.tkt .perf2,.rules,.lg-conta,.seg,.chip,.btn.sec,.fld input,.fld select,.fld textarea,.toast){background-image:var(--grain-p);background-size:180px 180px;background-blend-mode:multiply}
+html:not([data-tema="retro"]) :is(.btn.pri,.chip.on,.nav button.on,.seg button.on,.tagx,.lvl,.stats div:nth-child(n),.podium .bar){background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 52%),var(--grain-p);background-size:auto,180px 180px;background-blend-mode:normal,multiply}
+/* ---------- tinta: títulos com extrusão ---------- */
+html:not([data-tema="retro"]) :is(.hdr .hello,.title.sh){text-shadow:var(--ext)}
+html:not([data-tema="retro"]) .sec-h h2{text-shadow:var(--ext-s)}
+html:not([data-tema="retro"]) .emptyt h2{text-shadow:var(--ext-s)}
+html:not([data-tema="retro"]) .sec-h button{text-decoration-thickness:2px}
+/* ---------- botões, chips e abas com relevo ---------- */
+html:not([data-tema="retro"]) .btn{transition:transform .14s cubic-bezier(.3,1.7,.5,1),box-shadow .14s}
+html:not([data-tema="retro"]) .chip{box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(0,0,0,.08),2px 3px 0 var(--ink);transition:transform .14s cubic-bezier(.3,1.7,.5,1)}
+html:not([data-tema="retro"]) .chip.on{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.14),2px 3px 0 var(--ink)}
+html:not([data-tema="retro"]) .chip:active{transform:translate(2px,2px);box-shadow:inset 0 2px 0 rgba(0,0,0,.16),0 0 0 var(--ink)}
+html:not([data-tema="retro"]) .nav{background-color:#FFFCF3;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(150,120,60,.14),4px 4px 0 var(--ink),10px 16px 24px -8px rgba(0,0,0,.55)}
+html:not([data-tema="retro"]) .nav button.on{box-shadow:inset 0 3px 0 rgba(0,0,0,.14),inset 0 -2px 0 rgba(255,255,255,.45)}
+html:not([data-tema="retro"]) .seg{box-shadow:inset 0 3px 0 rgba(0,0,0,.1)}
+html:not([data-tema="retro"]) :is(.fld input,.fld select,.fld textarea,.search){box-shadow:inset 0 3px 0 rgba(0,0,0,.1)}
+html:not([data-tema="retro"]) .gcard,html:not([data-tema="retro"]) .row,html:not([data-tema="retro"]) .who-row{transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .16s}
+html:not([data-tema="retro"]) .gcard:active{transform:translate(2px,3px) scale(.99)}
+/* ---------- avatares com brilho ---------- */
+html:not([data-tema="retro"]) .av{position:relative;overflow:hidden;isolation:isolate}
+html:not([data-tema="retro"]) .av::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
+/* ---------- capas impressas: meio-tom, brilho de caixa e borda de papelão ---------- */
+html:not([data-tema="retro"]) :is(.cover,.carousel .it){position:relative}
+html:not([data-tema="retro"]) :is(.cover,.carousel .it)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 31%),radial-gradient(rgba(0,0,0,.11) .8px,transparent 1.1px) 0 0/4px 4px,linear-gradient(180deg,rgba(255,255,255,.18),transparent 14%,transparent 82%,rgba(0,0,0,.2));mix-blend-mode:normal}
+/* ---------- barra de XP ---------- */
+html:not([data-tema="retro"]) .xp .bar{box-shadow:inset 0 3px 0 rgba(0,0,0,.18)}
+html:not([data-tema="retro"]) .xp .bar i{background:repeating-linear-gradient(115deg,rgba(255,255,255,.3) 0 7px,transparent 7px 14px),var(--bar-fill);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.14)}
+/* ---------- ingresso: fita, serrilhado e código de barras ---------- */
+html:not([data-tema="retro"]) .tkt::before{content:"";position:absolute;z-index:6;top:-13px;left:50%;width:92px;height:28px;margin-left:-46px;transform:rotate(-3deg);background:repeating-linear-gradient(135deg,rgba(255,225,130,.9) 0 9px,rgba(255,240,185,.9) 9px 18px);clip-path:polygon(0 0,4% 18%,0 36%,4% 54%,0 72%,4% 100%,100% 100%,96% 82%,100% 64%,96% 46%,100% 28%,96% 0);box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+html:not([data-tema="retro"]) .tkt .tmain{box-shadow:inset 0 2px 0 rgba(255,255,255,.9)}
+.bc{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 4px 0;font:800 11px var(--body);letter-spacing:.16em;opacity:.75;color:var(--card-tx)}
+.bc i{display:block;flex:none;width:104px;height:22px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px)}
+/* ---------- movimento: telas entram em sequência ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-tema="retro"]) .view.on>*:not(.tkt):not(.emptyt):not(.stageSpin){animation:subir .42s cubic-bezier(.2,.9,.3,1.15) both}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(2){animation-delay:.04s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(3){animation-delay:.08s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(4){animation-delay:.12s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(5){animation-delay:.16s}
+  html:not([data-tema="retro"]) .view.on>*:nth-child(n+6){animation-delay:.2s}
+}
+@keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* Estilo Retrô: console de bolso. Pixel de verdade: quinas em degrau (clip-path), relevo interno, fonte de pixel,
    arte e ícones em baixa resolução (ver retro.js), linhas de tela e sons de 8 bits. Só vale com html[data-tema="retro"]. */
 html[data-tema="retro"]{
@@ -810,7 +874,7 @@ function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
 
 </script>
 <script>
-/* Estilo Retrô: arte em pixel (capas e medalhas), ícones de pixel e sons de 8 bits.
+/* Estilo Retrô: arte em pixel (capas e medalhas) e ícones de pixel.
    Tudo isso só age com html[data-tema="retro"]; no estilo Papel este arquivo não faz nada. */
 (() => {
 const root = document.documentElement;
@@ -898,11 +962,17 @@ function glyph(name) {
   return { w: W, h: rows.length, d };
 }
 window.__pxIcon = (name, cls = "") => { const g = glyph(name); if (!g) return ""; return `<svg class="px ${cls}" viewBox="0 0 ${g.w} ${g.h}" aria-hidden="true"><path d="${g.d}"/></svg>`; };
+})();
 
-/* ---------- sons de 8 bits (onda quadrada, volume baixo) ---------- */
+</script>
+<script>
+/* Sons da interface (WebAudio, sem arquivos). Dois conjuntos: 8 bits no estilo Retrô e "papel" (toques macios) no estilo Papel.
+   Liga e desliga em Perfil > Sons. Começam só depois do primeiro toque, como os navegadores exigem. */
+(() => {
+const root = document.documentElement, retro = () => root.dataset.tema === "retro";
 const SOM = "nj-som";
-const somLigado = () => { try { return localStorage.getItem(SOM) !== "off"; } catch (e) { return true; } };
-let ac = null;
+const ligado = () => { try { return localStorage.getItem(SOM) !== "off"; } catch (e) { return true; } };
+let ac = null, ruido = null;
 function ctx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (ac.state === "suspended") ac.resume(); return ac; }
 function tone(freq, t0, dur, type = "square", vol = 0.05, slide = 0) {
   const a = ctx(); if (!a) return;
@@ -911,18 +981,28 @@ function tone(freq, t0, dur, type = "square", vol = 0.05, slide = 0) {
   g.gain.setValueAtTime(vol, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
   o.connect(g); g.connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.02);
 }
-const seq = (notes, step = 0.09, type = "square", vol = 0.05) => notes.forEach((n, i) => tone(n, i * step, step * 1.1, type, vol));
+/* papel: estalo de papel (ruído filtrado), sino suave e baque abafado */
+function estalo(t0, dur, freq = 2200, vol = 0.05) {
+  const a = ctx(); if (!a) return;
+  if (!ruido) { ruido = a.createBuffer(1, a.sampleRate * 0.2, a.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = ruido; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 3;
+  g.gain.setValueAtTime(vol, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0); s.stop(a.currentTime + t0 + dur + 0.02);
+}
+function sino(freq, t0, dur = 0.5, vol = 0.05) { tone(freq, t0, dur, "sine", vol); tone(freq * 2.01, t0, dur * 0.6, "sine", vol * 0.28); }
+function baque(t0 = 0, vol = 0.09) { tone(150, t0, 0.14, "sine", vol, -90); estalo(t0, 0.05, 900, vol * 0.5); }
+const seq = (notes, step, type, vol) => notes.forEach((n, i) => tone(n, i * step, step * 1.1, type, vol));
 window.__sfx = {
-  tap() { if (on() && somLigado()) tone(660, 0, 0.05, "square", 0.04); },
-  ok() { if (on() && somLigado()) seq([523, 659, 784], 0.07); },
-  no() { if (on() && somLigado()) { tone(220, 0, 0.12, "square", 0.05, -60); tone(165, 0.1, 0.16, "square", 0.05, -40); } },
-  win() { if (on() && somLigado()) seq([523, 659, 784, 1047, 784, 1047], 0.09); },
-  spin() { if (on() && somLigado()) tone(880, 0, 0.03, "square", 0.025); },
-  coin() { if (on() && somLigado()) { tone(988, 0, 0.07, "square", 0.05); tone(1319, 0.07, 0.22, "square", 0.05); } },
-  ligado: somLigado,
+  tap() { if (!ligado()) return; if (retro()) tone(660, 0, 0.05, "square", 0.04); else { estalo(0, 0.035, 2600, 0.045); tone(480, 0, 0.03, "sine", 0.02); } },
+  ok() { if (!ligado()) return; if (retro()) seq([523, 659, 784], 0.07, "square", 0.05); else { baque(0, 0.08); sino(784, 0.06, 0.45, 0.05); sino(1047, 0.16, 0.55, 0.04); } },
+  no() { if (!ligado()) return; if (retro()) { tone(220, 0, 0.12, "square", 0.05, -60); tone(165, 0.1, 0.16, "square", 0.05, -40); } else { estalo(0, 0.18, 900, 0.05); tone(196, 0.02, 0.22, "triangle", 0.05, -50); } },
+  win() { if (!ligado()) return; if (retro()) seq([523, 659, 784, 1047, 784, 1047], 0.09, "square", 0.05); else { [523, 659, 784, 1047, 1319].forEach((n, i) => sino(n, i * 0.09, 0.6, 0.045)); estalo(0.45, 0.25, 5200, 0.03); } },
+  spin() { if (!ligado()) return; if (retro()) tone(880, 0, 0.03, "square", 0.025); else estalo(0, 0.02, 3000, 0.03); },
+  coin() { if (!ligado()) return; if (retro()) { tone(988, 0, 0.07, "square", 0.05); tone(1319, 0.07, 0.22, "square", 0.05); } else { sino(880, 0, 0.3, 0.05); sino(1320, 0.07, 0.45, 0.04); } },
+  ligado,
   set(v) { try { localStorage.setItem(SOM, v ? "on" : "off"); } catch (e) {} },
 };
-document.addEventListener("pointerdown", (e) => { if (on() && e.target.closest && e.target.closest("button,a.btn,.chip,[data-act],[data-go]")) window.__sfx.tap(); }, true);
+document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("button,a.btn,.chip,[data-act],[data-go]")) window.__sfx.tap(); }, true);
 })();
 
 </script>
@@ -9636,7 +9716,7 @@ function renderHome() {
   const lbl = mine === "nao" ? "Mudar de ideia" : "Arraste";
   card = `<article class="tkt ${torn ? "torn" : ""} ${mine === "nao" || canc ? "dim" : ""} ${canc ? "torn canc" : ""}" id="tkt">
     <div class="tmain">${when}<div class="who">${who}</div>${stamp}${zigzag()}</div>
-    ${torn || canc ? "" : (() => { const piece = `<div class="perf2"></div><div class="stub2"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+    ${torn || canc ? "" : (() => { const piece = `<div class="perf2"></div><div class="stub2"><p>${mine === "nao" ? "Mudou de ideia? Rasgue aqui." : "Rasgue o ticket para confirmar presença"}</p><div class="chev" aria-hidden="true"><i></i><i></i><i></i></div><div class="bc" aria-hidden="true"><span>Nº ${String(evDate().getDate()).padStart(4, "0")}</span><i></i></div></div>`;
       return `<div class="stubwrap ${fx === "stubin" ? "stubin" : ""}" id="tkStub"><div class="sp ghost" aria-hidden="true">${piece}</div><div class="spall">${Array.from({ length: 18 }, () => `<div class="sp s" aria-hidden="true">${piece}</div>`).join("")}<div class="sp r" aria-hidden="true">${piece}</div></div><i class="notch nl"></i><i class="notch nr"></i><button class="tkH" id="tkH" aria-label="${mine === "nao" ? "Mudar de ideia e confirmar presença" : "Confirmar presença"}: arraste para rasgar o ticket, ou toque">${SCISSORS}<span>${lbl}</span></button></div>`; })()}
   </article>
   ${canc ? `<p class="tkn" style="color:#fff;font-weight:800">Noite cancelada. O grupo foi avisado.</p><div class="row2 tka"><button class="btn pri" data-act="reactivate">Reativar noite</button><button class="btn sec" data-act="another">Marcar outra noite</button></div>`
@@ -10276,7 +10356,7 @@ function renderProfile() {
     <div class="fav card"><div class="cover">${GAMES[0].cv()}</div><div><b class="title" style="font-size:28px">Catan</b><span>22 partidas, 9 vitórias</span></div></div>
     ${`<div class="sec-h"><h2>Estilo</h2></div><div class="chips" id="estilos">${[["papel", "Papel"], ["retro", "Retrô"]].map(([k, l]) => `<button class="chip ${(document.documentElement.dataset.tema || "papel") === k ? "on" : ""}" data-act="tema" data-id="${k}" aria-pressed="${(document.documentElement.dataset.tema || "papel") === k}">${l}</button>`).join("")}</div>`}
     ${RETRO() ? `<div class="sec-h"><h2>Arte dos jogos e medalhas</h2></div><div class="chips" id="arte">${[["pixel", "Pixel"], ["orig", "Original"]].map(([k, l]) => `<button class="chip ${(PIXART() ? "pixel" : "orig") === k ? "on" : ""}" data-act="arte" data-id="${k}" aria-pressed="${(PIXART() ? "pixel" : "orig") === k}">${l}</button>`).join("")}</div>` : ""}
-    ${RETRO() ? `<div class="sec-h"><h2>Sons</h2></div><div class="chips" id="sons">${[["on", "Ligados"], ["off", "Desligados"]].map(([k, l]) => `<button class="chip ${(window.__sfx.ligado() ? "on" : "off") === k ? "on" : ""}" data-act="som" data-id="${k}" aria-pressed="${(window.__sfx.ligado() ? "on" : "off") === k}">${l}</button>`).join("")}</div>` : ""}
+    ${`<div class="sec-h"><h2>Sons</h2></div><div class="chips" id="sons">${[["on", "Ligados"], ["off", "Desligados"]].map(([k, l]) => `<button class="chip ${(window.__sfx.ligado() ? "on" : "off") === k ? "on" : ""}" data-act="som" data-id="${k}" aria-pressed="${(window.__sfx.ligado() ? "on" : "off") === k}">${l}</button>`).join("")}</div>`}
     ${document.documentElement.dataset.tema === "retro" ? "" : `<div class="sec-h"><h2>Cor do tema</h2></div><div class="chips" id="cores">${["noite", "feltro", "vinho"].map((k) => `<button class="chip ${document.documentElement.dataset.cor === k ? "on" : ""}" data-act="cor" data-id="${k}" aria-pressed="${document.documentElement.dataset.cor === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`}
     <div class="sec-h"><h2>Nome do grupo</h2></div>
     <div class="card cfgcard"><label class="fld"><span>Aparece no início, ao lado da temporada</span><input id="gnome" type="text" maxlength="30" value="${gname().replace(/"/g, "&quot;")}" placeholder="${GN_PAD}" autocomplete="off"></label><button class="btn sec" data-act="gsave">Salvar nome</button><p class="note" style="margin:8px 0 0">No app real, só os admins editam.</p></div>
