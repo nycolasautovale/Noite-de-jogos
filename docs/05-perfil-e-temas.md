@@ -15,7 +15,7 @@
 
 Cada pessoa escolhe o seu tema em Perfil, e a escolha fica salva (no protótipo, no aparelho; no app real, na conta). São duas coisas separadas:
 
-- **Estilo:** muda a forma de tudo (fonte dos títulos, quinas, contornos, sombras, fundo). Hoje há dois no protótipo: **Papel** (padrão) e **Retrô** (fliperama de bolso).
+- **Estilo:** muda a forma de tudo (fonte dos títulos, quinas, contornos, sombras, fundo). Hoje há três no protótipo: **Papel** (padrão), **Retrô** (fliperama de bolso) e **Opala** (delicado, céu ao entardecer).
 - **Sons** (nos dois estilos, em Perfil > Sons): toques de papel no Papel e 8 bits no Retrô.
 - **Cor** (só no estilo Papel): Noite (padrão), Feltro e Vinho.
 
@@ -23,7 +23,7 @@ Cada pessoa escolhe o seu tema em Perfil, e a escolha fica salva (no protótipo,
 |---|---|---|
 | Papel | Papel e tinta com acabamento premium: papel com grão, relevo nos botões e painéis, títulos com extrusão de tinta, meio-tom no fundo, capas com brilho de caixa e trama impressa, ingresso com fita, serrilhado e código de barras, telas que entram em sequência e sons macios de papel. Fontes Bowlby One e Figtree | Pronto, é o padrão |
 | Retrô | Console de bolso em pixel de verdade: quinas em degrau, relevo interno nos painéis, títulos em Silkscreen e texto em Jersey 15 (ambas OFL), capas e medalhas convertidas para pixel art (grade fina, paleta de até 28 cores tirada da própria imagem, para manter as cores fiéis), ícones desenhados em pixel, medalha e estante 3D em baixa resolução, linhas de tela e vinheta, confete quadrado e sons de 8 bits (liga e desliga em Perfil > Sons) | Pronto no protótipo (`?tema=retro` ou Perfil > Estilo) |
-| Confeitaria, Jardim, Opala | Três opções delicadas em prévia, ver `19` | Em escolha |
+| Opala | Delicado: índigo e lavanda com estrelas, painéis de madrepérola com borda iridescente, botões de opala, navegação de vidro, fontes Fredoka e Nunito (ver `19`) | Pronto no protótipo (`?tema=opala` ou Perfil > Estilo) |
 | Madeira / tabuleiro clássico | Tons quentes, estilo mesa de jogo | Ideia, não feito |
 
 Descartado: Neon (roxo e ciano), por parecer genérico.

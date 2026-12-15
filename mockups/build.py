@@ -11,15 +11,8 @@ FONTS = [("Bowlby One", 400, "bowlby-one-latin-400-normal.woff2"),
          ("Silkscreen", 400, "silkscreen-latin-400-normal.woff2"),
          ("Silkscreen", 700, "silkscreen-latin-700-normal.woff2"),
          ("Jersey 15", 400, "jersey-15-latin-400-normal.woff2"),
-         ("Fraunces", 700, "fraunces-latin-700-normal.woff2"),
-         ("Fraunces", 600, "fraunces-latin-600-italic.woff2", "italic"),
          ("Nunito", 600, "nunito-latin-600-normal.woff2"),
          ("Nunito", 800, "nunito-latin-800-normal.woff2"),
-         ("Cormorant Garamond", 600, "cormorant-garamond-latin-600-normal.woff2"),
-         ("Cormorant Garamond", 700, "cormorant-garamond-latin-700-normal.woff2"),
-         ("Cormorant Garamond", 600, "cormorant-garamond-latin-600-italic.woff2", "italic"),
-         ("Quicksand", 600, "quicksand-latin-600-normal.woff2"),
-         ("Quicksand", 700, "quicksand-latin-700-normal.woff2"),
          ("Fredoka", 600, "fredoka-latin-600-normal.woff2")]
 
 def font_css():
@@ -31,7 +24,7 @@ def font_css():
         out.append(f'@font-face{{font-family:"{fam}";font-weight:{w};font-style:{est};font-display:block;{adj}src:url(data:font/woff2;base64,{b64}) format("woff2")}}')
     return "\n".join(out)
 
-css = font_css() + "".join((src / n).read_text() for n in ("base.css", "theme-b.css", "theme-c.css", "theme-papel.css", "theme-retro.css", "theme-fofo.css"))
+css = font_css() + "".join((src / n).read_text() for n in ("base.css", "theme-b.css", "theme-c.css", "theme-papel.css", "theme-retro.css", "theme-opala.css"))
 parts = {k: (src / f).read_text() for k, f in (("art", "art.js"), ("retro", "retro.js"), ("sons", "sons.js"), ("medal", "medal3d.bundle.js"), ("shelf", "shelf3d.bundle.js"), ("app", "app.js"))}
 import hashlib
 VERSAO = hashlib.sha1((css + "".join(parts.values())).encode()).hexdigest()[:7]
