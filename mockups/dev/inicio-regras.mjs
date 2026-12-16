@@ -20,4 +20,24 @@ t("entrar abre a sala sozinha", await p.evaluate(() => window.__app.S.open === t
 await set("estado", "semNoite");
 t("sem noite: qualquer um vê Marcar a noite", (await p.locator('.x-sug [data-act="newnight"]').count()) === 1);
 t("sem seletor de papel no painel", (await p.locator('#rev [data-r^="papel"]').count()) === 0);
+/* datas: votar em várias, propor outra, ver todas, retirar, marcar com a mais votada */
+const cards = () => p.locator(".x-date");
+const txt = async (i) => (await cards().nth(i).innerText()).replace(/\s+/g, " ");
+t("3 datas de exemplo", (await cards().count()) === 3);
+await p.locator('.x-date[data-id="2026-12-27"]').click(); await p.locator('.x-date[data-id="2026-12-26"]').click(); await p.waitForTimeout(200);
+t("vota em várias datas", (await p.locator(".x-date.on").count()) === 2);
+t("voto soma na data (26: 2 para 3)", (await p.locator('.x-date[data-id="2026-12-26"]').innerText()).includes("3 votos"));
+const propor = async (d) => { await p.click('[data-x="propor-abrir"]'); await p.waitForTimeout(300); if (d) await p.fill("#xpD", d); await p.click('[data-x="propor-ok"]'); await p.waitForTimeout(300); };
+await propor(null); t("sem data: pede para escolher", (await p.locator("#xpErr").innerText()).includes("Escolha uma data"));
+await p.fill("#xpD", "2026-12-10"); await p.click('[data-x="propor-ok"]'); t("data passada é recusada", (await p.locator("#xpErr").innerText()).includes("a partir de amanhã"));
+await p.fill("#xpD", "2026-12-30"); await p.click('[data-x="propor-ok"]'); await p.waitForTimeout(400);
+t("data nova entra com o voto de quem propôs", (await p.locator('.x-date[data-id="2026-12-30"]').innerText()).includes("1 voto") && (await p.locator('.x-date[data-id="2026-12-30"].on').count()) === 1);
+t("quem propôs vê Retirar", (await p.locator('[data-x="retirar"]').count()) === 1);
+await propor("2026-12-19"); t("data repetida só soma o voto (19: 3 para 4)", (await p.locator('.x-date[data-id="2026-12-19"]').innerText()).includes("4 votos") && (await p.locator('.x-date').count()) === 4);
+await propor("2027-01-02"); await propor("2027-01-03");
+t("mais de 4 datas mostra só 4 e Ver todas", (await cards().count()) === 4 && (await p.locator('[data-x="todas"]').innerText()).includes("6"));
+await p.click('[data-x="todas"]'); await p.waitForTimeout(200); t("Ver todas mostra as 6", (await cards().count()) === 6);
+await p.click('[data-x="retirar"] >> nth=0'); await p.waitForTimeout(200); t("retirar tira a data", (await cards().count()) === 5);
+await p.click('.x-sug [data-act="newnight"]'); await p.waitForTimeout(600);
+t("Marcar a noite vem com a data mais votada (19/12)", (await p.inputValue("#cfDate")) === "2026-12-19");
 console.log(ok ? "TUDO OK" : "HÁ FALHAS", "| erros:", errs.join("|") || "nenhum"); await b.close();
