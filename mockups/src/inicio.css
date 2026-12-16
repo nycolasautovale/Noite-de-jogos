@@ -160,3 +160,14 @@
 .x-vz{display:flex;flex-direction:column;gap:2px;padding:14px;margin-bottom:12px;border-radius:var(--rb);background:rgba(0,0,0,.05);text-align:center;color:var(--card-tx)}.x-vz b{font-size:15px}.x-vz span{font-size:13px;opacity:.75}
 .x-prop:disabled{opacity:.55}
 .x-full{margin:8px 0 2px}
+
+/* data com autor e botão de remover */
+.x-dw{position:relative;display:flex}
+.x-dw .x-date{width:100%}
+.x-by{position:absolute;z-index:2;top:-9px;left:-7px;line-height:0;border-radius:50%;box-shadow:0 0 0 2.5px var(--card-bg,#FBF5E6);pointer-events:none}
+.x-by .av{width:24px !important;height:24px !important;font-size:11px !important}
+.x-rm{position:absolute;z-index:3;top:-10px;right:-8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink,#12131F);border:2.5px solid var(--ink,#12131F);box-shadow:2px 2px 0 var(--ink,#12131F);padding:0}
+.x-rm::after{content:"";position:absolute;inset:-8px}
+.x-rm:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink,#12131F);background:var(--tomato,#FF5436);color:#fff}
+.x-danger{background:var(--tomato,#FF5436) !important;color:#fff !important}
+.x-sug .x-dates{margin-top:14px}

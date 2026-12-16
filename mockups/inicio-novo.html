@@ -1116,11 +1116,22 @@ html[data-tema="opala"] .shelfbox{background:radial-gradient(120% 90% at 50% 0%,
 .x-prop:disabled{opacity:.55}
 .x-full{margin:8px 0 2px}
 
+/* data com autor e botão de remover */
+.x-dw{position:relative;display:flex}
+.x-dw .x-date{width:100%}
+.x-by{position:absolute;z-index:2;top:-9px;left:-7px;line-height:0;border-radius:50%;box-shadow:0 0 0 2.5px var(--card-bg,#FBF5E6);pointer-events:none}
+.x-by .av{width:24px !important;height:24px !important;font-size:11px !important}
+.x-rm{position:absolute;z-index:3;top:-10px;right:-8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink,#12131F);border:2.5px solid var(--ink,#12131F);box-shadow:2px 2px 0 var(--ink,#12131F);padding:0}
+.x-rm::after{content:"";position:absolute;inset:-8px}
+.x-rm:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink,#12131F);background:var(--tomato,#FF5436);color:#fff}
+.x-danger{background:var(--tomato,#FF5436) !important;color:#fff !important}
+.x-sug .x-dates{margin-top:14px}
+
 </style>
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="12cfe47";</script>
+<script>window.__VERSAO="b9f588a";</script>
 <script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */
@@ -11011,7 +11022,7 @@ const dt = (id) => { const [y, m, d] = id.split("-").map(Number); return new Dat
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const MAXD = 3;
 /* A lista de datas começa zerada no app real. Nos exemplos do mockup ela vem com 3 datas e votos de teste. */
-const base = () => (R.demo === "exemplo" ? [{ id: "2026-12-19", t: "20:00", v: 3, meu: false }, { id: "2026-12-26", t: "20:00", v: 2, meu: false }, { id: "2026-12-27", t: "20:00", v: 0, meu: false }] : []);
+const base = () => (R.demo === "exemplo" ? [{ id: "2026-12-19", t: "20:00", v: 3, meu: false, por: "ana" }, { id: "2026-12-26", t: "20:00", v: 2, meu: false, por: "carla" }, { id: "2026-12-27", t: "20:00", v: 0, meu: false, por: "diego" }] : []);
 R.datas = base();
 /* datas que já passaram saem da lista sozinhas */
 const ordenadas = () => R.datas.filter((o) => dt(o.id) >= HOJE).map((o) => ({ ...o, tot: o.v + (o.meu ? 1 : 0), d: dt(o.id) })).sort((a, b) => b.tot - a.tot || a.id.localeCompare(b.id));
@@ -11047,15 +11058,14 @@ function recap() {
 }
 function proxima() {
   const todas = ordenadas(), melhor = todas[0], cheia = todas.length >= MAXD;
-  const ops = todas.map((o) => `<button class="x-date ${o.meu ? "on" : ""}" data-x="voto" data-id="${o.id}" aria-pressed="${o.meu}"><small>${DIA[o.d.getDay()]}</small><b>${o.d.getDate()}</b><span>${MES[o.d.getMonth()]}</span><em>${o.tot ? plural(o.tot, "voto", "votos") : "sem votos"}</em></button>`).join("");
-  const retirar = todas.filter((o) => o.prop && o.tot === 1).map((o) => `<button class="x-link" data-x="retirar" data-id="${o.id}">Retirar ${o.d.getDate()} ${MES[o.d.getMonth()]}</button>`).join("");
+  const pode = (o) => o.por === "bruno" || R.papel === "admin";
+  const ops = todas.map((o) => `<div class="x-dw"><span class="x-by" title="Proposta por ${A.PPL[o.por].n}">${A.av(o.por, 24)}</span><button class="x-date ${o.meu ? "on" : ""}" data-x="voto" data-id="${o.id}" aria-pressed="${o.meu}" aria-label="${DIAL[o.d.getDay()]}, ${o.d.getDate()} de ${MES[o.d.getMonth()]}, ${o.tot ? plural(o.tot, "voto", "votos") : "sem votos"}, proposta por ${A.PPL[o.por].n}"><small>${DIA[o.d.getDay()]}</small><b>${o.d.getDate()}</b><span>${MES[o.d.getMonth()]}</span><em>${o.tot ? plural(o.tot, "voto", "votos") : "sem votos"}</em></button>${pode(o) ? `<button class="x-rm" data-x="remover" data-id="${o.id}" aria-label="Remover ${o.d.getDate()} de ${MES[o.d.getMonth()]}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ""}</div>`).join("");
   const lista = todas.length ? `<div class="x-dates">${ops}</div>` : `<div class="x-vz"><b>Ninguém propôs uma data ainda</b><span>Proponha uma para o grupo votar, ou marque a noite direto.</span></div>`;
   return `<section class="card x-sug"><h3>Quando vai ser a próxima?</h3><p>${todas.length ? "Toque nas datas em que você pode. Dá para votar em várias." : "O grupo ainda não escolheu uma data."} São até ${MAXD} datas na votação.</p>${lista}
-    ${retirar ? `<div class="x-links">${retirar}</div>` : ""}
     <button class="btn sec x-prop" data-x="propor-abrir" ${cheia ? "disabled" : ""}>${cheia ? "Já há 3 datas" : "Propor outra data"}</button>
-    ${cheia ? `<small class="x-hint x-full">Vote numa delas ou retire uma sua. Se nenhuma serve, use Marcar a noite.</small>` : ""}
+    ${cheia ? `<small class="x-hint x-full">Vote numa delas ou remova uma que não serve. Se nenhuma serve, use Marcar a noite.</small>` : ""}
     <button class="btn pri x-mark" data-act="newnight">Marcar a noite</button>
-    <small class="x-hint">${melhor && melhor.tot ? `Já vem com a data mais votada: ${DIAL[melhor.d.getDay()]}, ${melhor.d.getDate()} ${MES[melhor.d.getMonth()]}. Dá para trocar.` : "Qualquer pessoa do grupo pode marcar."}</small></section>`;
+    <small class="x-hint">${todas.some(pode) ? "Quem propôs uma data, ou um admin, pode removê-la no X. " : ""}${melhor && melhor.tot ? `Já vem com a data mais votada: ${DIAL[melhor.d.getDay()]}, ${melhor.d.getDate()} ${MES[melhor.d.getMonth()]}. Dá para trocar.` : "Qualquer pessoa do grupo pode marcar."}</small></section>`;
 }
 function aoVivo() {
   const g = A.going();
@@ -11158,11 +11168,18 @@ function montar(a) {
 }
 
 /* ---------- interações ---------- */
+function retirarData(id, msg) { R.datas = R.datas.filter((x) => x.id !== id); if (document.querySelector("#sheet.on")) A.closeSheet(); A.sfx("tap"); A.renderHome(); A.toast(msg); }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-x]"); if (!t || !A) return;
   const k = t.dataset.x, id = t.dataset.id;
   if (k === "voto") { const o = R.datas.find((x) => x.id === id); if (o) { o.meu = !o.meu; A.sfx(o.meu ? "ok" : "tap"); } A.renderHome(); }
-  else if (k === "retirar") { R.datas = R.datas.filter((x) => x.id !== id); A.sfx("tap"); A.toast("Data retirada"); A.renderHome(); }
+  else if (k === "remover") {
+    const o = ordenadas().find((x) => x.id === id); if (!o) return;
+    if (o.v === 0) { retirarData(id, "Data removida"); return; }
+    const por = o.por === "bruno" ? "Você propôs esta data" : `${A.PPL[o.por].n} propôs esta data`, adm = o.por !== "bruno" ? " Você pode remover porque é admin." : "";
+    A.openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Remover ${DIAL[o.d.getDay()]}, ${o.d.getDate()} ${MES[o.d.getMonth()]}?</h3><p class="muted" style="font-size:14px;margin-bottom:14px">${por}. ${plural(o.tot, "pessoa já votou", "pessoas já votaram")} nela e os votos serão perdidos.${adm} O grupo será avisado.</p><div class="cmd1"><button class="btn pri x-danger" data-x="retirar" data-id="${id}">Remover data</button><button class="btn sec" data-act="keep">Voltar</button></div>`);
+  }
+  else if (k === "retirar") { retirarData(id, "Data removida. O grupo foi avisado"); }
   else if (k === "propor-abrir") {
     const amanha = new Date(HOJE); amanha.setDate(amanha.getDate() + 1);
     A.openSheet(`<h3 class="title t-m" style="margin-bottom:6px">Propor outra data</h3><p class="muted" style="font-size:14px;margin-bottom:12px">A data entra na lista com o seu voto, e o grupo vota nela.</p>
@@ -11174,9 +11191,9 @@ document.addEventListener("click", (e) => {
     if (!v) { err.textContent = "Escolha uma data."; return; }
     if (dt(v) <= HOJE) { err.textContent = "Escolha uma data a partir de amanhã."; return; }
     const ex = R.datas.find((x) => x.id === v); let msg;
-    if (!ex && ordenadas().length >= MAXD) { err.textContent = "Já há 3 datas na votação. Vote numa delas ou retire uma sua."; return; }
+    if (!ex && ordenadas().length >= MAXD) { err.textContent = "Já há 3 datas na votação. Vote numa delas ou remova uma."; return; }
     if (ex) { msg = ex.meu ? "Essa data já está na lista, e você já votou nela" : "Essa data já estava na lista. Seu voto foi somado"; ex.meu = true; }
-    else { R.datas.push({ id: v, t: h, v: 0, meu: true, prop: true }); msg = "Data proposta. O grupo foi avisado"; }
+    else { R.datas.push({ id: v, t: h, v: 0, meu: true, por: "bruno" }); msg = "Data proposta. O grupo foi avisado"; }
     A.closeSheet(); A.sfx("ok"); A.renderHome(); A.toast(msg);
   }
   else if (k === "recap") { R.recapAberto = !R.recapAberto; A.renderHome(); }
@@ -11199,13 +11216,14 @@ document.addEventListener("click", (e) => {
 }, true);
 
 /* ---------- painel de revisão ---------- */
-const CHECK = [["Topo que muda com o momento", 1, 1, 1], ["Votação com até 3 datas: votar, propor, retirar", 1, 1, 1], ["Sala abre sozinha, qualquer confirmado encerra", 1, 1, 1], ["Seu momento: posição, sequência e próxima conquista", 1, 1, 1], ["Última noite em cartão grande", 1, 1, 0], ["Última noite compacta (toque abre)", 0, 0, 1], ["Pra você em cartões na home", 0, 1, 0], ["Pra você no sino (folha por cima)", 0, 0, 1], ["Pódio grande do placar", 0, 1, 1]];
+const CHECK = [["Topo que muda com o momento", 1, 1, 1], ["Votação com até 3 datas: votar, propor, remover (autor ou admin)", 1, 1, 1], ["Sala abre sozinha, qualquer confirmado encerra", 1, 1, 1], ["Seu momento: posição, sequência e próxima conquista", 1, 1, 1], ["Última noite em cartão grande", 1, 1, 0], ["Última noite compacta (toque abre)", 0, 0, 1], ["Pra você em cartões na home", 0, 1, 0], ["Pra você no sino (folha por cima)", 0, 0, 1], ["Pódio grande do placar", 0, 1, 1]];
 function painel() {
   const cx = (k, v, l) => `<button data-r="${k}:${v}" class="${R[k] === v ? "on" : ""}">${l}</button>`;
   const el = $("#rev") || document.body.appendChild(Object.assign(document.createElement("aside"), { id: "rev", className: "rev" }));
   el.innerHTML = `<h4>Revisão do novo Início</h4>
     <p>Estado da tela</p><div class="seg3">${cx("estado", "semNoite", "Sem noite")}${cx("estado", "marcada", "Noite marcada")}${cx("estado", "aberta", "Sala aberta")}</div>
     <p>Datas da votação</p><div class="seg2">${cx("demo", "exemplo", "Com exemplos")}${cx("demo", "zerada", "Zerada")}</div>
+    <p>Seu papel</p><div class="seg2">${cx("papel", "membro", "Membro")}${cx("papel", "admin", "Admin")}</div>
     <p>Versão</p><div class="seg3">${cx("versao", "A", "A enxuta")}${cx("versao", "B", "B completa")}${cx("versao", "C", "C organizada")}</div>
     <ul>${CHECK.map(([t, a, b, c]) => `<li class="${({ A: a, B: b, C: c })[R.versao] ? "ok" : "no"}">${t}</li>`).join("")}</ul>
     <small>Dados de exemplo. Hoje = 14/12/2026. Toque nos itens da tela para testar. Qualquer membro marca a noite. A sala abre sozinha quando o primeiro confirmado entra.</small>`;
