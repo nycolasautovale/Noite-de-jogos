@@ -6,11 +6,11 @@
 
 O app **começa sem nenhuma noite marcada**. O ciclo é:
 
-1. **Sem noite:** o início mostra "Nenhuma noite marcada". O anfitrião e os admins veem o botão **Marcar a próxima noite**; os outros membros veem só o aviso. A sala da noite também fica vazia, e não dá para iniciar jogo nem sortear.
+1. **Sem noite:** o início mostra "Nenhuma noite marcada". **Qualquer membro** pode votar numa data sugerida ou usar **Marcar a noite**; quem marca vira o anfitrião daquela noite. Só pode haver uma noite futura marcada por vez. A sala da noite também fica vazia, e não dá para iniciar jogo nem sortear.
 2. **Marcar a noite:** a tela de detalhes abre em modo de cadastro, com os campos vazios (horário sugerido: 20h). Ao escolher a data, o prazo para confirmar se preenche sozinho um dia antes (pode ser mudado). O botão **Repetir a última noite** só aparece quando já existe uma noite anterior. Ao criar, o grupo é avisado, todas as respostas começam como "sem resposta" e o ticket aparece no início.
 3. **Antes da noite:** confirmações, edição dos detalhes e, se preciso, cancelamento.
-4. **Durante a noite:** o anfitrião ou um admin abre a sala. Jogos e sorteios só funcionam com a sala aberta.
-5. **Encerrar a noite:** botão na sala, com confirmação. A sala fecha, as respostas são zeradas, a noite vai para o arquivo e o app volta ao estado sem noite marcada. A noite arquivada alimenta o "Repetir a última noite".
+4. **Durante a noite:** a **sala abre sozinha** quando o primeiro confirmado toca em "Entrar na sala", a qualquer hora, sem depender do horário marcado nem de permissão. Entrar na sala também confirma a presença de quem ainda não respondeu. Jogos e sorteios só funcionam com a sala aberta.
+5. **Encerrar a noite:** qualquer confirmado pode encerrar, pelo botão na sala, com confirmação. Se ninguém encerrar, a sala fecha sozinha depois de cerca de 8 horas sem atividade (valor a validar). O anfitrião ou um admin pode reabrir se alguém encerrar por engano. A sala fecha, as respostas são zeradas, a noite vai para o arquivo e o app volta ao estado sem noite marcada. A noite arquivada alimenta o "Repetir a última noite".
 6. **Noite cancelada:** o ticket mostra "CANCELADA" e oferece **Reativar noite** ou **Marcar outra noite**.
 
 Nada fica preenchido de antemão: nem data, nem local, nem confirmações.
@@ -42,7 +42,7 @@ O ticket respeita "reduzir movimento": a animação fica curta e sem pedaços de
 
 ## Detalhes da noite (configuração)
 
-O anfitrião e os admins configuram cada noite na tela **Detalhes da noite**, aberta pelo botão "Editar detalhes da noite" no início e pelo cartão do local na sala. O que for salvo aparece na hora no ticket, na sala e nos lembretes. A tela tem uma pré-visualização que muda enquanto se digita.
+O anfitrião da noite e os admins configuram cada noite na tela **Detalhes da noite**, aberta pelo botão "Editar detalhes da noite" no início e pelo cartão do local na sala. O que for salvo aparece na hora no ticket, na sala e nos lembretes. A tela tem uma pré-visualização que muda enquanto se digita.
 
 | Grupo | Campos |
 |---|---|

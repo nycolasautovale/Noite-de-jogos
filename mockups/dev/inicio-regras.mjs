@@ -1,0 +1,23 @@
+/* Regras do novo Início: sino, sala que abre sozinha, qualquer membro marca a noite, sem dado. */
+import { chromium } from "playwright";
+const b = await chromium.launch({ args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+await p.goto("file:///projects/sandbox/noite-de-jogos/mockups/inicio-novo.html"); await p.waitForTimeout(900);
+let ok = true; const t = (n, c) => { console.log(c ? "OK   " : "FALHA", n); if (!c) ok = false; };
+const set = async (k, v) => { await p.click("#revBtn"); await p.click(`#rev [data-r="${k}:${v}"]`); await p.evaluate(() => document.querySelector("#rev").classList.remove("on")); await p.waitForTimeout(400); };
+await set("versao", "C");
+t("sem dado na tela", (await p.locator(".x-die,.x-cube").count()) === 0);
+t("botão do ticket diz Entrar na sala", (await p.locator('.tka [data-go="night"]').first().innerText()).includes("Entrar na sala"));
+t("sino mostra 4", (await p.locator(".x-bell-n").innerText()) === "4");
+await p.click(".x-bell"); await p.waitForTimeout(400);
+t("folha com 4 itens", (await p.locator("#sheet .x-pr").count()) === 4);
+await p.locator('#sheet [data-x="feito"]').first().click(); await p.waitForTimeout(700);
+t("validar baixa para 3 e reabre a folha", (await p.locator(".x-bell-n").innerText()) === "3" && (await p.locator("#sheet .x-pr").count()) === 3);
+await p.evaluate(() => document.querySelector("#scrim").click()); await p.waitForTimeout(300);
+t("pódio na home da C", (await p.locator(".x-pod .bar").count()) === 3);
+await p.locator('.tka [data-go="night"]').first().click(); await p.waitForTimeout(600);
+t("entrar abre a sala sozinha", await p.evaluate(() => window.__app.S.open === true && window.__app.S.m.bruno.st === "vai"));
+await set("estado", "semNoite");
+t("sem noite: qualquer um vê Marcar a noite", (await p.locator('.x-sug [data-act="newnight"]').count()) === 1);
+t("sem seletor de papel no painel", (await p.locator('#rev [data-r^="papel"]').count()) === 0);
+console.log(ok ? "TUDO OK" : "HÁ FALHAS", "| erros:", errs.join("|") || "nenhum"); await b.close();

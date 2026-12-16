@@ -11,7 +11,6 @@ await shot("marcada-B");
 await set("versao", "A"); await shot("marcada-A");
 await set("estado", "semNoite"); await shot("sem-membro-A");
 await set("versao", "B"); await shot("sem-membro-B");
-await set("papel", "anfitriao"); await shot("sem-anfitriao-B");
 await set("estado", "aberta"); await shot("aberta-B");
 console.log("erros:", errs.join("|") || "nenhum"); console.log(nomes.length, "capturas");
 const m = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
