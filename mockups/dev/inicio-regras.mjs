@@ -19,7 +19,7 @@ await p.locator('.tka [data-go="night"]').first().click(); await p.waitForTimeou
 t("entrar abre a sala sozinha", await p.evaluate(() => window.__app.S.open === true && window.__app.S.m.bruno.st === "vai"));
 await set("estado", "semNoite");
 t("sem noite: qualquer um vê Marcar a noite", (await p.locator('.x-sug [data-act="newnight"]').count()) === 1);
-t("sem seletor de papel no painel", (await p.locator('#rev [data-r^="papel"]').count()) === 0);
+t("painel só distingue Membro e Admin (sem anfitrião)", (await p.locator('#rev [data-r^="papel"]').count()) === 2 && (await p.locator('#rev [data-r="papel:anfitriao"]').count()) === 0);
 /* votação de datas: máximo 3, começa zerada no app real, descartada ao marcar */
 const cards = () => p.locator(".x-date");
 const votos = async (id) => (await p.locator(`.x-date[data-id="${id}"]`).innerText()).replace(/\s+/g, " ");
@@ -28,6 +28,17 @@ await p.locator('.x-date[data-id="2026-12-27"]').click(); await p.locator('.x-da
 t("vota em várias datas", (await p.locator(".x-date.on").count()) === 2);
 t("voto soma (26: 2 para 3)", (await votos("2026-12-26")).includes("3 votos"));
 t("com 3 datas o botão de propor fica desativado", await p.locator('[data-x="propor-abrir"]').isDisabled());
+t("membro não vê X nas datas dos outros", (await p.locator(".x-rm").count()) === 0);
+await set("papel", "admin");
+t("admin vê X nas 3 datas", (await p.locator(".x-rm").count()) === 3);
+await p.click('.x-rm[data-id="2026-12-26"]'); await p.waitForTimeout(400);
+t("remover data com votos pede confirmação", (await p.locator("#sheet").innerText()).includes("votaram") && (await cards().count()) === 3);
+await p.click('#sheet [data-act="keep"]'); await p.waitForTimeout(300);
+t("Voltar mantém a data", (await cards().count()) === 3);
+await p.click('.x-rm[data-id="2026-12-26"]'); await p.waitForTimeout(400); await p.click('#sheet [data-x="retirar"]'); await p.waitForTimeout(400);
+t("admin remove data de outra pessoa", (await cards().count()) === 2 && (await p.locator('.x-date[data-id="2026-12-26"]').count()) === 0);
+t("autor aparece em cada data", (await p.locator(".x-by").count()) === 2);
+await set("papel", "membro");
 await set("demo", "zerada");
 t("zerada: mensagem de lista vazia e 0 datas", (await cards().count()) === 0 && (await p.locator(".x-vz").count()) === 1);
 const propor = async (d) => { await p.click('[data-x="propor-abrir"]'); await p.waitForTimeout(300); if (d) await p.fill("#xpD", d); await p.click('[data-x="propor-ok"]'); await p.waitForTimeout(300); };
@@ -42,8 +53,8 @@ t("repetir a data não duplica: voto continua 1", (await cards().count()) === 1 
 await propor("2027-01-02"); await propor("2027-01-03");
 t("3 datas na lista", (await cards().count()) === 3);
 t("cheia: botão desativado e aviso", (await p.locator('[data-x="propor-abrir"]').isDisabled()) && (await p.locator(".x-full").count()) === 1);
-await p.click('[data-x="retirar"] >> nth=0'); await p.waitForTimeout(250);
-t("retirar libera a vaga", (await cards().count()) === 2 && !(await p.locator('[data-x="propor-abrir"]').isDisabled()));
+await p.click('[data-x="remover"] >> nth=0'); await p.waitForTimeout(250);
+t("autor remove a própria data e libera a vaga", (await cards().count()) === 2 && !(await p.locator('[data-x="propor-abrir"]').isDisabled()));
 await p.evaluate(() => { window.__inicioR.datas.push({ id: "2026-12-10", t: "20:00", v: 5, meu: false }); window.__app.renderHome(); }); await p.waitForTimeout(200);
 t("data que já passou sai da lista sozinha", (await cards().count()) === 2 && (await p.locator('.x-date[data-id="2026-12-10"]').count()) === 0);
 await p.click('.x-sug [data-act="newnight"]'); await p.waitForTimeout(600);
