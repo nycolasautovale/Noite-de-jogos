@@ -1,0 +1,75 @@
+/* Mockup de comparação de estilos (estilos.html). Painel para trocar o estilo (Papel, Retrô, Opala, Arena), ligar o capricho
+   e pular para as telas que mostram as diferenças. Injeta o selo de raridade e os raios do carrossel. Não faz parte do app normal. */
+(() => {
+const html = document.documentElement, $ = (s, r = document) => r.querySelector(s);
+const E = { tema: "papel", cap: false, rar: "legend" };
+const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["opala", "Opala"], ["arena", "Arena"]];
+const RAR = [["common", "Comum", "critico"], ["rare", "Rara", "emalta"], ["epic", "Épica", "trinca"], ["legend", "Lendária", "ano"]];
+const RAR_N = { Comum: "common", Rara: "rare", "Épica": "epic", "Lendária": "legend" };
+const clicar = (attrs) => { const b = document.createElement("button"); Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v)); b.hidden = true; ($("#app") || document.body).appendChild(b); b.click(); b.remove(); };
+const rev = (k, v) => { const b = $(`#rev [data-r="${k}:${v}"]`); if (b) b.click(); };
+const limpar = () => {
+  const u = $("#unlock"); if (u && u.classList.contains("on")) { const b = u.querySelector('[data-act="uprof"]'); if (b) b.click(); }
+  const sh = $("#sheet"); if (sh && sh.classList.contains("on")) $("#scrim").click();
+};
+
+function aplicarTema(id) { E.tema = id; clicar({ "data-act": "tema", "data-id": id }); }
+function aplicarCap(on) { E.cap = on; html.toggleAttribute("data-capricho", on); }
+
+function ir(dest) {
+  limpar();
+  const A = window.__app, R = window.__inicioR;
+  if (dest === "inicio") { rev("versao", "C"); rev("estado", "semNoite"); R.recapAberto = true; A.renderHome(); A.go("home"); const v = $("#v-home"); if (v) v.scrollTop = 0; }
+  else if (dest === "conquista") { const r = RAR.find((x) => x[0] === E.rar); setTimeout(() => clicar({ "data-act": "medal", "data-id": r[2] }), 60); }
+  else if (dest === "desbloqueio") setTimeout(() => clicar({ "data-act": "demo" }), 60);
+  else if (dest === "sorteio") { rev("estado", "marcada"); setTimeout(() => A.go("spin"), 60); }
+}
+
+function painel() {
+  const b = (k, v, l, extra = "") => `<button data-e="${k}:${v}" class="${(k === "tema" ? E.tema === v : k === "cap" ? String(E.cap) === v : k === "rar" ? E.rar === v : false) ? "on" : ""}" ${extra}>${l}</button>`;
+  const arena = E.tema === "arena";
+  const el = $("#est") || document.body.appendChild(Object.assign(document.createElement("aside"), { id: "est", className: "rev" }));
+  el.innerHTML = `<h4>Comparação de estilos</h4>
+    <p>Estilo</p><div class="seg2">${TEMAS.map(([k, l]) => b("tema", k, l)).join("")}</div>
+    <p>Visual</p><div class="seg2">${b("cap", "false", "Atual", arena ? "disabled" : "")}${b("cap", "true", "Com capricho", arena ? "disabled" : "")}</div>
+    ${arena ? `<small>A Arena já nasce com o capricho.</small>` : ""}
+    <p>Ir para a tela</p><div class="seg2"><button data-e="ir:inicio">Início</button><button data-e="ir:conquista">Conquista</button><button data-e="ir:desbloqueio">Desbloqueio</button><button data-e="ir:sorteio">Sorteio</button></div>
+    <p>Raridade na tela Conquista</p><div class="seg4">${RAR.map(([k, l]) => b("rar", k, l)).join("")}</div>
+    <ul><li class="ok">Raios girando atrás do campeão e da medalha</li><li class="ok">Selo de raridade grande</li><li class="ok">Sorteio: jogo central ampliado, vizinhos recuados</li></ul>
+    <small>Para comparar, troque Atual e Com capricho na mesma tela. O estilo escolhido vale para todas as telas.</small>`;
+  const btn = $("#estBtn") || document.body.appendChild(Object.assign(document.createElement("button"), { id: "estBtn", className: "rev-btn", textContent: "Estilos" }));
+  btn.onclick = () => el.classList.toggle("on");
+  el.onclick = (e) => {
+    const t = e.target.closest("[data-e]"); if (!t || t.disabled) return;
+    const [k, v] = t.dataset.e.split(":");
+    if (k === "tema") aplicarTema(v);
+    else if (k === "cap") aplicarCap(v === "true");
+    else if (k === "rar") E.rar = v;
+    else if (k === "ir") { ir(v); if (matchMedia("(max-width:939px)").matches) el.classList.remove("on"); }
+    painel();
+  };
+}
+
+/* selo de raridade e raios do carrossel entram no DOM quando a tela aparece */
+function injetar() {
+  for (const root of [$("#sheet"), $("#unlock")]) {
+    if (!root) continue;
+    const w = root.querySelector(".m3dwrap"); if (!w || root.querySelector(".x-seal")) continue;
+    const b = [...root.querySelectorAll("b")].find((x) => /^(Comum|Rara|Épica|Lendária)\./.test(x.textContent.trim())); if (!b) continue;
+    const nome = b.textContent.replace(".", "").trim(), s = document.createElement("div");
+    s.className = "x-seal"; s.dataset.r = RAR_N[nome]; s.innerHTML = `<i></i>${nome.toUpperCase()}`;
+    w.insertAdjacentElement("afterend", s);
+  }
+  document.querySelectorAll(".carousel").forEach((c) => { if (!c.querySelector(".x-cray")) c.insertAdjacentHTML("afterbegin", '<i class="x-cray" aria-hidden="true"></i>'); });
+}
+new MutationObserver(injetar).observe(document.body, { childList: true, subtree: true });
+
+window.addEventListener("load", () => setTimeout(() => {
+  const q = new URLSearchParams(location.search);
+  rev("versao", "C"); rev("estado", "semNoite");
+  if (window.__inicioR) { window.__inicioR.recapAberto = true; window.__app.renderHome(); }
+  if (q.get("capricho") === "1") aplicarCap(true);
+  const t = q.get("estilo"); if (t && TEMAS.some(([k]) => k === t)) aplicarTema(t);
+  painel(); injetar();
+}, 450));
+})();

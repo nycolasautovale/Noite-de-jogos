@@ -114,8 +114,10 @@ function atividadeC() {
   const r = (ic, t, s, id) => `<button class="x-fr" ${id ? `data-act="medal" data-id="${id}"` : ""}><span>${ic}</span><div><b>${t}</b><em>${s}</em></div></button>`;
   return `<div class="sec-h"><h2>Agora há pouco</h2></div><div class="card x-feed1">${r(A.M(A.ach("emalta"), 34), "Ana desbloqueou Em Alta", "há 12 minutos, 3 vitórias seguidas no UNO", "emalta")}${r(A.av("carla", 34), "Carla sugeriu sábado, 19", "há 2 horas", "")}${r(A.av("diego", 34), "Diego foi campeão da noite", "5 de dezembro, 24 pontos", "")}</div>`;
 }
+/* faixas de seção: invisíveis nos estilos atuais (display:contents), usadas pela Arena para cortes diagonais de cor */
+const band = (n, s) => `<div class="x-band b${n}">${s}</div>`;
 function cauda() {
-  if (R.versao === "C") return momentoC() + podio() + atividadeC();
+  if (R.versao === "C") return band(2, momentoC()) + band(3, podio() + atividadeC());
   const B = R.versao === "B";
   return (B ? paraVoce() : "") + retrato() + (B ? podio() : lista()) + atividade();
 }
@@ -126,26 +128,19 @@ function montar(a) {
   const S = A.S;
   if (S.ev) R.datas = base(); /* noite marcada: a votação cumpriu a função e é descartada */
   const tk = $("#tkt", v), tka = $(".tka", v), tkn = $(".tkn", v), edit = $(".editrow", v);
-  let html = "", mover = [];
+  let html = "", topo = "", mover = [];
   if (!S.ev) {
     const d = diasAte(new Date(2026, 11, 5));
     const dd = Math.abs(d);
-    html += cabecalho(`Última noite há ${dd} dias`, "Hora de<br>marcar", "Qualquer pessoa do grupo pode marcar a próxima");
-    html += pessoas("grupo");
-    html += proxima();
-    if (R.versao === "C") html += recapMini() + momentoC() + podio() + atividadeC();
-    else html += recap() + cauda();
+    topo = cabecalho(`Última noite há ${dd} dias`, "Hora de<br>marcar", "Qualquer pessoa do grupo pode marcar a próxima") + pessoas("grupo") + proxima();
+    html += R.versao === "C" ? band(1, topo) + band(2, recapMini() + momentoC()) + band(3, podio() + atividadeC()) : topo + recap() + cauda();
   } else if (S.open) {
-    html += cabecalho(`${S.ev.place} · agora`, "A noite<br>começou", `${A.WDS[A.evDate().getDay()]}, ${A.hT(S.ev.time)}`);
-    html += pessoas("sala");
-    html += aoVivo();
-    html += cauda();
+    topo = cabecalho(`${S.ev.place} · agora`, "A noite<br>começou", `${A.WDS[A.evDate().getDay()]}, ${A.hT(S.ev.time)}`) + pessoas("sala") + aoVivo();
+    html += (R.versao === "C" ? band(1, topo) : topo) + cauda();
   } else {
     const ed = A.evDate(), dias = diasAte(ed);
-    html += cabecalho(`${A.WDS[ed.getDay()]}, ${ed.getDate()} de ${A.MO[ed.getMonth()]} · ${A.hT(S.ev.time)}`, S.ev.cancelled ? "Noite<br>cancelada" : dias <= 0 ? "É hoje" : dias === 1 ? "Falta<br>1 dia" : `Faltam<br>${dias} dias`, S.ev.place);
-    html += pessoas("presenca");
-    html += `<div id="x-tk"></div>`;
-    html += cauda();
+    topo = cabecalho(`${A.WDS[ed.getDay()]}, ${ed.getDate()} de ${A.MO[ed.getMonth()]} · ${A.hT(S.ev.time)}`, S.ev.cancelled ? "Noite<br>cancelada" : dias <= 0 ? "É hoje" : dias === 1 ? "Falta<br>1 dia" : `Faltam<br>${dias} dias`, S.ev.place) + pessoas("presenca") + `<div id="x-tk"></div>`;
+    html += (R.versao === "C" ? band(1, topo) : topo) + cauda();
     mover = [tk, tkn, tka, edit].filter(Boolean);
   }
   v.innerHTML = html;
