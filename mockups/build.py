@@ -28,8 +28,8 @@ css = font_css() + "".join((src / n).read_text() for n in ("base.css", "theme-b.
 parts = {k: (src / f).read_text() for k, f in (("art", "art.js"), ("retro", "retro.js"), ("sons", "sons.js"), ("medal", "medal3d.bundle.js"), ("shelf", "shelf3d.bundle.js"), ("app", "app.js"))}
 import hashlib
 
-def montar(nome, titulo, css_extra="", js_extra="", pre_js=""):
-    css_all = css + css_extra
+def montar(nome, titulo, css_extra="", js_extra="", pre_js="", fonts_extra=""):
+    css_all = css + fonts_extra + css_extra
     todas = "".join(parts.values()) + js_extra
     versao = hashlib.sha1((css_all + todas).encode()).hexdigest()[:7]
     html = f"""<!doctype html>
@@ -76,4 +76,9 @@ v1 = montar("index.html", "Noite de Jogos")
 # mockup à parte: novo Início (abre direto na demonstração, já logado)
 pre = '<script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>'
 v2 = montar("inicio-novo.html", "Noite de Jogos: novo Início (mockup)", (src / "inicio.css").read_text(), (src / "inicio.js").read_text(), pre)
-print("ok", v1, v2)
+# mockup à parte: comparação de estilos (atuais, com capricho e Arena)
+lil = base64.b64encode((src / "fonts" / "lilita-one-latin-400-normal.woff2").read_bytes()).decode()
+fonte_arena = f'@font-face{{font-family:"Lilita One";font-weight:400;font-style:normal;font-display:block;src:url(data:font/woff2;base64,{lil}) format("woff2")}}'
+extra = "".join((src / n).read_text() for n in ("inicio.css", "theme-arena.css", "capricho.css"))
+v3 = montar("estilos.html", "Noite de Jogos: comparação de estilos (mockup)", extra, (src / "inicio.js").read_text() + "\n" + (src / "capricho.js").read_text(), pre, fonte_arena)
+print("ok", v1, v2, v3)
