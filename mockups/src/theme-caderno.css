@@ -1,0 +1,109 @@
+/* Estilo Caderno (mockup de comparação, só entra em estilos.html): tentativa de um tema que lembre papel de verdade.
+   Página de caderno pautada com margem vermelha, cartões de papel com sombra suave e leve inclinação, fita adesiva,
+   títulos à mão com marca-texto, caneta azul e vermelha, selo de borracha. Fonte de títulos: Caveat Brush (OFL). Corpo: Figtree.
+   Só age com html[data-tema="caderno"]. Vem depois do capricho.css. */
+html[data-tema="caderno"]{
+  --ink:#232B3E; --pen:#2F5DA8; --red:#D5422C; --hl:#FFE066; --paper:#FFFDF6; --desk:#3A2F25;
+  --tomato:#D5422C; --sun:#F2B632; --mint:#7CCFA0; --sky:#8DB7E8; --pink:#F2A0B8;
+  --page:#3A2F25; --bg:#F4ECD8; --bg-dots:transparent; --bg-deep:#2E2B3F; --bg-rays:#3C3856;
+  --panel:#FFFDF6; --line:#232B3E;
+  --tx:#232B3E; --tx2:rgba(35,43,62,.72); --card-tx:#232B3E;
+  --accent:#FFD84D; --on-accent:#232B3E; --focus:#2F5DA8; --grab:rgba(35,43,62,.3);
+  --disp:"Caveat Brush",cursive; --disp-w:400; --disp-tt:none; --disp-ls:0;
+  --xl:58px; --l:44px; --m:32px;
+  --h2:400 31px "Caveat Brush",cursive; --hello:400 46px "Caveat Brush",cursive;
+  --r:6px; --rb:8px; --die-r:8px;
+  --card-bd:1px solid rgba(80,60,20,.14); --card-sh:inset 0 1px 0 #fff,0 1px 2px rgba(60,40,10,.2),0 12px 18px -12px rgba(60,40,10,.45);
+  --btn-f:400 23px "Caveat Brush",cursive; --btn-bd:2px solid var(--ink); --btn-sh:2px 3px 0 var(--ink);
+  --sec-bg:#fff; --sec-tx:var(--ink); --btn-bd-s:2px solid var(--ink); --btn-sh-s:2px 3px 0 var(--ink);
+  --press-x:2px; --press-y:3px; --btn-sh-active:0 0 0 var(--ink);
+  --chip-f:800 14px "Figtree",sans-serif; --chip-bg:#fff; --chip-tx:var(--ink); --chip-bd:1.5px solid var(--ink); --chip-sh:1px 2px 0 var(--ink);
+  --chip-on-bg:var(--hl); --chip-on-tx:var(--ink); --chip-on-bd:1.5px solid var(--ink);
+  --av-w:400; --av-bd:2px solid var(--ink); --kv-bg:#fff; --kv-bd:1.5px solid rgba(35,43,62,.5);
+  --num-f:400 30px "Caveat Brush",cursive;
+  --toast-bg:var(--ink); --toast-tx:#FFFDF6; --toast-bd:1.5px solid var(--ink); --toast-sh:2px 3px 0 rgba(0,0,0,.3);
+  --bignum-f:400 112px "Caveat Brush",cursive; --bignum-s:112px; --bignum-c:var(--red); --bignum-sh:none;
+  --when-f:400 27px "Caveat Brush",cursive;
+  --first-c:var(--red); --up:#2F8F5B; --dn:#C23A27;
+  --tag-bg:var(--hl); --tag-tx:var(--ink); --cv-bd:1.5px solid var(--ink);
+  --sel-bg:var(--hl); --sel-tx:var(--ink); --sel-bd:2px solid var(--ink); --sel-sh:2px 3px 0 var(--ink);
+  --die-bg:#fff; --die-tx:var(--ink); --die-bd:2px solid var(--ink); --die-sh:2px 3px 0 var(--ink);
+  --seg-bg:#fff; --seg-bd:1.5px solid var(--ink); --seg-on:var(--hl); --seg-on-tx:var(--ink); --seg-on-sh:1px 2px 0 var(--ink); --seg-on-bd:1.5px solid var(--ink);
+  --lvl-bg:var(--red); --lvl-tx:#fff; --lvl-bd:2px solid var(--ink);
+  --tagx-bg:var(--hl); --tagx-tx:var(--ink); --tagx-bd:1.5px solid var(--ink); --tagx-sh:1px 2px 0 var(--ink);
+  --bar-bg:#fff; --bar-bd:1.5px solid var(--ink); --bar-fill:var(--mint);
+  --stat-bg:#fff; --stat-tx:var(--ink); --stat-bd:1.5px solid rgba(35,43,62,.5); --stat-sh:1px 2px 0 rgba(35,43,62,.5);
+  --ic-w:2; --empty-bd:rgba(35,43,62,.45); --empty-tx:var(--ink); --fld-bg:#fff; --fld-tx:var(--ink); --fld-bd:1.5px solid var(--ink); --scheme:light;
+  --live-bg:#fff; --live-tx:var(--ink); --live-bd:1.5px solid var(--ink);
+  --it-sh:2px 3px 0 rgba(0,0,0,.28); --it-sh-c:3px 5px 0 rgba(0,0,0,.35);
+  --sun-a:rgba(242,182,50,.5);--sun-b:rgba(242,182,50,0);--sun-d:rgba(255,230,140,.22);--sun-w:7.5deg;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .2 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* página: pauta azul, margem vermelha, fibra de papel e sombra nas bordas */
+html[data-tema="caderno"] .bgfx{background-image:
+  linear-gradient(90deg,transparent 33px,rgba(213,66,44,.5) 33px 35px,transparent 35px),
+  repeating-linear-gradient(180deg,transparent 0 31px,rgba(47,93,168,.2) 31px 32px),
+  var(--grain),
+  radial-gradient(130% 80% at 50% 40%,transparent 60%,rgba(110,80,30,.18));background-size:auto,auto,160px 160px,auto;background-position:0 12px,0 12px,0 0,0 0}
+/* furos de caderno na lateral */
+html[data-tema="caderno"] .bgfx::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:13px;
+  background:radial-gradient(circle at 50% 50%,#3A2F25 0 5.5px,rgba(0,0,0,.25) 6px 7px,transparent 7.5px) 0 40px/13px 150px repeat-y}
+
+/* títulos à mão, com marca-texto e sublinhado ondulado */
+html[data-tema="caderno"] :is(.hdr .hello,.sec-h h2,.title.sh,.emptyt h2){color:var(--ink);text-shadow:none;line-height:1.02;letter-spacing:.01em}
+html[data-tema="caderno"] .hdr .hello{transform:rotate(-1.5deg);transform-origin:0 70%;display:inline;background:linear-gradient(transparent 58%,rgba(255,216,77,.85) 58% 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 6px 0 2px}
+html[data-tema="caderno"] .sec-h h2{text-decoration:underline wavy var(--red) 2px;text-underline-offset:7px;text-decoration-skip-ink:none}
+html[data-tema="caderno"] .hdr .sub{color:var(--tx2);font-weight:600}
+html[data-tema="caderno"] #v-home .x-kick{color:var(--red);font-weight:800}
+html[data-tema="caderno"] .sec-h button{color:var(--pen);text-decoration:underline;font-weight:800}
+html[data-tema="caderno"] .muted{color:var(--tx2)}
+
+/* cartões: folha de papel com fibra, sombra suave, leve inclinação alternada e fita adesiva */
+html[data-tema="caderno"] :is(.card,.row,.who-row,.gcard,.stats div,.kv div,.kv3 div,.kv4 div,.live,.sheet,.fld input,.fld select,.fld textarea,.search){background-image:var(--grain);background-size:160px 160px;background-blend-mode:multiply}
+html[data-tema="caderno"] .view .card{position:relative}
+html[data-tema="caderno"] .view>.card:nth-of-type(odd),html[data-tema="caderno"] .x-band>.card:nth-of-type(odd){transform:rotate(-.45deg)}
+html[data-tema="caderno"] .view>.card:nth-of-type(even),html[data-tema="caderno"] .x-band>.card:nth-of-type(even){transform:rotate(.4deg)}
+html[data-tema="caderno"] .view .card::before{content:"";position:absolute;z-index:4;top:-11px;left:50%;width:78px;height:23px;margin-left:-39px;transform:rotate(-2.5deg);pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,236,160,.82),rgba(255,226,130,.7));box-shadow:0 1px 3px rgba(60,40,10,.25);
+  clip-path:polygon(0 0,3% 20%,0 40%,3% 60%,0 80%,2% 100%,100% 100%,97% 80%,100% 60%,97% 40%,100% 20%,97% 0)}
+html[data-tema="caderno"] .view>.card:nth-of-type(even)::before{transform:rotate(3deg);background:linear-gradient(90deg,rgba(166,205,238,.8),rgba(146,190,230,.68))}
+html[data-tema="caderno"] .x-recapm::before,html[data-tema="caderno"] .unlock .card::before{display:none}
+
+/* botões: contorno a caneta, sombra deslocada, marca-texto no principal */
+html[data-tema="caderno"] .btn.pri{background:var(--accent)}
+html[data-tema="caderno"] .btn.sec{background:#fff}
+html[data-tema="caderno"] .btn{letter-spacing:.01em}
+html[data-tema="caderno"] .chip{text-transform:none}
+html[data-tema="caderno"] .x-date{border-radius:3px}
+html[data-tema="caderno"] .x-date b,html[data-tema="caderno"] .x-big b{font-family:"Caveat Brush",cursive;font-weight:400}
+html[data-tema="caderno"] .x-date.on{background:var(--hl);transform:rotate(-1.2deg)}
+html[data-tema="caderno"] .x-tag{background:var(--red);color:#fff;border:1.5px solid var(--ink);border-radius:3px;transform:rotate(-2deg)}
+html[data-tema="caderno"] .x-count,html[data-tema="caderno"] .x-bell-n{background:var(--red);border:1.5px solid var(--ink)}
+
+/* barras e avatares */
+html[data-tema="caderno"] .xp .bar,html[data-tema="caderno"] .bar{box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+html[data-tema="caderno"] .podium .bar{border:1.5px solid var(--ink);box-shadow:2px 3px 0 var(--ink);font-family:"Caveat Brush",cursive;font-size:36px}
+html[data-tema="caderno"] .podium .bar small{font:400 17px "Caveat Brush",cursive}
+html[data-tema="caderno"] .podium .nmx{font:400 19px "Caveat Brush",cursive;color:var(--ink)}
+
+/* navegação: tira de papel com costura; aba ativa em marca-texto */
+html[data-tema="caderno"] .nav{background-color:var(--paper);background-image:var(--grain);background-size:160px 160px;background-blend-mode:multiply;border:1px solid rgba(80,60,20,.2);border-radius:8px;box-shadow:0 2px 3px rgba(60,40,10,.25),0 12px 18px -10px rgba(60,40,10,.5);color:var(--ink);position:relative}
+html[data-tema="caderno"] .nav::after{content:"";position:absolute;left:8px;right:8px;top:4px;border-top:1.5px dashed rgba(35,43,62,.3);pointer-events:none}
+html[data-tema="caderno"] .nav button{color:var(--ink);opacity:.75}
+html[data-tema="caderno"] .nav button.on{background:var(--hl);opacity:1;border-radius:6px;box-shadow:1px 2px 0 var(--ink);border:1.5px solid var(--ink);transform:rotate(-2deg)}
+
+/* folha de baixo e tela de desbloqueio */
+html[data-tema="caderno"] .sheet{border-top:1px solid rgba(80,60,20,.25);border-radius:14px 14px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.3)}
+html[data-tema="caderno"] .unlock{background:var(--bg-deep)}
+html[data-tema="caderno"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+html[data-tema="caderno"] .unlock .hint,html[data-tema="caderno"] .unlock .muted{color:#FFFDF6}
+html[data-tema="caderno"] .unlock h2,html[data-tema="caderno"] .unlock .title{color:var(--ink)}
+html[data-tema="caderno"] .unlock .meta{background:var(--hl);border:1.5px solid var(--ink)}
+html[data-tema="caderno"] .carousel .it{border:2px solid #fff;border-radius:3px;box-shadow:2px 4px 8px rgba(0,0,0,.35)}
+html[data-tema="caderno"] .carousel .it.c{border-color:#fff}
+
+/* selo de raridade vira carimbo de borracha */
+html[data-tema="caderno"] .x-seal{background:transparent;background-image:none;animation:none;color:var(--rc);border:3px double var(--rc);border-radius:6px;box-shadow:none;transform:rotate(-6deg);
+  font:400 25px "Caveat Brush",cursive;letter-spacing:.12em;padding:3px 16px 2px;mix-blend-mode:multiply;opacity:.92}
+html[data-tema="caderno"] .x-seal[data-r="common"]{--rc:#5C6272}html[data-tema="caderno"] .x-seal[data-r="rare"]{--rc:#2F5DA8}
+html[data-tema="caderno"] .x-seal[data-r="epic"]{--rc:#7B3FA8}html[data-tema="caderno"] .x-seal[data-r="legend"]{--rc:#C8561A}

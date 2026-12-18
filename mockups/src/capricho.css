@@ -1,4 +1,4 @@
-/* Capricho (mockup de comparação, só entra em estilos.html): raios atrás dos destaques, selo de raridade e carrossel com item central ampliado.
+/* Capricho (mockup de comparação, só entra em estilos.html): raios atrás da medalha (o cartão do campeão no Início não tem raios), selo de raridade e carrossel com item central ampliado.
    Liga com html[data-capricho]. A Arena já nasce com tudo isso ligado. O visual "Atual" não recebe nada deste arquivo. */
 
 /* cores dos raios por estilo: --sun-a sobre superfície clara, --sun-d sobre fundo escuro */
@@ -10,20 +10,15 @@ html[data-tema="arena"]{--sun-a:rgba(255,106,31,.5);--sun-b:rgba(255,106,31,0);-
 @keyframes xsun{to{transform:rotate(360deg)}}
 @keyframes xshine{from{background-position:130% 0}to{background-position:-130% 0}}
 
-/* ---------- 1. raios atrás do campeão e da medalha ---------- */
-html[data-capricho] .x-champ-av,html[data-tema="arena"] .x-champ-av,
+/* ---------- 1. raios atrás da medalha ---------- */
 html[data-capricho] .sheet .m3dwrap,html[data-tema="arena"] .sheet .m3dwrap{isolation:isolate}
-html[data-capricho] .x-champ-av,html[data-tema="arena"] .x-champ-av{--sunS:168px}
-html[data-capricho] .x-recapm .x-champ-av,html[data-tema="arena"] .x-recapm .x-champ-av{--sunS:116px}
 html[data-capricho] .sheet .m3dwrap,html[data-tema="arena"] .sheet .m3dwrap{--sunS:380px;position:relative}
-html[data-capricho] :is(.x-champ-av,.sheet .m3dwrap)::before,html[data-tema="arena"] :is(.x-champ-av,.sheet .m3dwrap)::before{
+html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dwrap::before{
   content:"";position:absolute;left:50%;top:50%;width:var(--sunS);height:var(--sunS);margin:calc(var(--sunS) / -2) 0 0 calc(var(--sunS) / -2);z-index:-1;pointer-events:none;border-radius:50%;
   background:repeating-conic-gradient(var(--sun-a) 0 var(--sun-w),var(--sun-b) var(--sun-w) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:xsun 60s linear infinite}
-html[data-capricho][data-tema="retro"] :is(.x-champ-av,.sheet .m3dwrap)::before{-webkit-mask-image:none;mask-image:none;border-radius:0;
+html[data-capricho][data-tema="retro"] .sheet .m3dwrap::before{-webkit-mask-image:none;mask-image:none;border-radius:0;
   clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:none}
-html[data-capricho] .x-champ>div:last-child,html[data-tema="arena"] .x-champ>div:last-child,
-html[data-capricho] .x-rm-t,html[data-tema="arena"] .x-rm-t{position:relative;z-index:1}
 
 /* ---------- 2. selo de raridade ---------- */
 .x-seal{display:none}
@@ -53,7 +48,7 @@ html[data-capricho] .x-cray,html[data-tema="arena"] .x-cray{display:block;positi
   -webkit-mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%);mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%)}
 html[data-capricho][data-tema="retro"] .x-cray{-webkit-mask-image:none;mask-image:none;opacity:.7}
 
-@media (prefers-reduced-motion:reduce){html[data-capricho] :is(.x-champ-av,.sheet .m3dwrap)::before,html[data-tema="arena"] :is(.x-champ-av,.sheet .m3dwrap)::before,.x-seal{animation:none !important}}
+@media (prefers-reduced-motion:reduce){html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dwrap::before,.x-seal{animation:none !important}}
 
 /* ---------- painel do mockup de estilos ---------- */
 #rev,#revBtn{display:none !important}

@@ -1,0 +1,10 @@
+/* Papel com as letras do Arena (mockup de comparação): troca Bowlby One por Lilita One nos títulos e números de destaque.
+   Sem caixa alta e sem contorno. Texto corrido, botões e listas continuam em Figtree. Liga com html[data-letras]. */
+html:not([data-tema])[data-letras]{
+  --disp:"Lilita One","Bowlby One",sans-serif;
+  --h2:400 25px "Lilita One",sans-serif; --hello:400 36px "Lilita One",sans-serif;
+  --num-f:400 28px "Lilita One",sans-serif; --bignum-f:400 112px "Lilita One",sans-serif;
+  --xl:54px; --l:40px; --m:30px;
+}
+html:not([data-tema])[data-letras] :is(.hdr .hello,.sec-h h2,.title.sh,.emptyt h2){letter-spacing:.01em;line-height:1}
+html:not([data-tema])[data-letras] :is(.x-date b,.x-big b,.podium .bar,.podium .bar small,.podium .nmx){font-family:"Lilita One",sans-serif}
