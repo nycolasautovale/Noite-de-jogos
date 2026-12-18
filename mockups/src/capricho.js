@@ -4,7 +4,11 @@
 const html = document.documentElement, $ = (s, r = document) => r.querySelector(s);
 const E = { tema: "papel", cap: false, rar: "legend" };
 const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["opala", "Opala"], ["arena", "Arena"], ["caderno", "Caderno"]];
-const RAR = [["common", "Comum", "critico"], ["rare", "Rara", "emalta"], ["epic", "Épica", "trinca"], ["legend", "Lendária", "ano"]];
+/* Antes: a Rara apontava para "emalta" ("Em Alta"), que é um exemplo bloqueado e em progresso (2 de 3) nos
+   dados de app.js. Ao comparar as quatro raridades lado a lado, a Rara saía clara e com cadeado, parecendo
+   "quebrada" perto das outras três, que são exemplos desbloqueados. Depois: aponta para "fogo" ("Sequência
+   de Fogo"), uma rara já desbloqueada, para as quatro raridades mostrarem o mesmo estado (concedida). */
+const RAR = [["common", "Comum", "critico"], ["rare", "Rara", "fogo"], ["epic", "Épica", "trinca"], ["legend", "Lendária", "ano"]];
 const RAR_N = { Comum: "common", Rara: "rare", "Épica": "epic", "Lendária": "legend" };
 const clicar = (attrs) => { const b = document.createElement("button"); Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v)); b.hidden = true; ($("#app") || document.body).appendChild(b); b.click(); b.remove(); };
 const rev = (k, v) => { const b = $(`#rev [data-r="${k}:${v}"]`); if (b) b.click(); };
