@@ -1,9 +1,21 @@
-/* Mockup de comparação de estilos (estilos.html). Painel para trocar o estilo (Papel, Retrô, Opala, Arena), ligar o capricho
-   e pular para as telas que mostram as diferenças. Injeta o selo de raridade e os raios do carrossel. Não faz parte do app normal. */
+/* Mockup de comparação de estilos (estilos.html). Painel para trocar o estilo (Papel, Retrô, Opala, Caderno),
+   a cor de cada um e pular para as telas que mostram as diferenças. Injeta o selo de raridade e os raios do
+   carrossel. Não faz parte do app normal.
+   Antes: a Arena era um quinto estilo, que só existia para "nascer com o capricho ligado" por padrão — ela não
+   tinha cor própria nem fazia parte da proposta de temas do app (doc 05). Removida: o capricho (raios, selo de
+   raridade grande, carrossel ampliado) agora vale sempre, para qualquer estilo, sem precisar de alternância. */
 (() => {
 const html = document.documentElement, $ = (s, r = document) => r.querySelector(s);
-const E = { tema: "papel", cap: false, rar: "legend" };
-const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["opala", "Opala"], ["arena", "Arena"], ["caderno", "Caderno"]];
+const E = { tema: "papel", rar: "legend", cor: { papel: "noite", retro: "carvao", opala: "entardecer", caderno: "escolar" } };
+const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["opala", "Opala"], ["caderno", "Caderno"]];
+/* Cores por estilo: mesma ideia do Papel (muda o fundo e os tons de apoio, sem tocar nos materiais,
+   na tipografia nem no acento funcional de cada tema). Primeira de cada lista é o padrão do tema. */
+const CORES = {
+  papel: [["noite", "Noite"], ["feltro", "Feltro"], ["vinho", "Vinho"]],
+  retro: [["carvao", "Carvão"], ["fosforo", "Verde-fósforo"], ["noturno", "Azul-noturno"]],
+  opala: [["entardecer", "Entardecer"], ["aurora", "Aurora"], ["estrelada", "Noite estrelada"]],
+  caderno: [["escolar", "Escolar"], ["quadriculado", "Quadriculado"], ["kraft", "Kraft"]],
+};
 /* Antes: a Rara apontava para "emalta" ("Em Alta"), que é um exemplo bloqueado e em progresso (2 de 3) nos
    dados de app.js. Ao comparar as quatro raridades lado a lado, a Rara saía clara e com cadeado, parecendo
    "quebrada" perto das outras três, que são exemplos desbloqueados. Depois: aponta para "fogo" ("Sequência
@@ -17,8 +29,15 @@ const limpar = () => {
   const sh = $("#sheet"); if (sh && sh.classList.contains("on")) $("#scrim").click();
 };
 
-function aplicarTema(id) { E.tema = id; clicar({ "data-act": "tema", "data-id": id }); }
-function aplicarCap(on) { E.cap = on; html.toggleAttribute("data-capricho", on); }
+/* data-cor só existe no CSS para as variações (ex. data-tema="retro" data-cor="fosforo"); a cor padrão de cada
+   tema (carvao, entardecer, escolar, e a Noite do Papel) não tem regra própria, então o atributo é removido. */
+function aplicarCor(tema, cor) {
+  E.cor[tema] = cor;
+  const padrao = CORES[tema][0][0];
+  if (cor === padrao) delete html.dataset.cor; else html.dataset.cor = cor;
+  try { localStorage.setItem("nj-cor-" + tema, cor); } catch (e) {}
+}
+function aplicarTema(id) { E.tema = id; clicar({ "data-act": "tema", "data-id": id }); aplicarCor(id, E.cor[id]); }
 
 function ir(dest) {
   limpar();
@@ -30,24 +49,22 @@ function ir(dest) {
 }
 
 function painel() {
-  const b = (k, v, l, extra = "") => `<button data-e="${k}:${v}" class="${(k === "tema" ? E.tema === v : k === "cap" ? String(E.cap) === v : k === "rar" ? E.rar === v : false) ? "on" : ""}" ${extra}>${l}</button>`;
-  const arena = E.tema === "arena";
+  const b = (k, v, l, extra = "") => `<button data-e="${k}:${v}" class="${(k === "tema" ? E.tema === v : k === "rar" ? E.rar === v : k === "cor" ? E.cor[E.tema] === v : false) ? "on" : ""}" ${extra}>${l}</button>`;
   const el = $("#est") || document.body.appendChild(Object.assign(document.createElement("aside"), { id: "est", className: "rev" }));
   el.innerHTML = `<h4>Comparação de estilos</h4>
     <p>Estilo</p><div class="seg2">${TEMAS.map(([k, l]) => b("tema", k, l)).join("")}</div>
-    <p>Visual</p><div class="seg2">${b("cap", "false", "Atual", arena ? "disabled" : "")}${b("cap", "true", "Com capricho", arena ? "disabled" : "")}</div>
-    ${arena ? `<small>A Arena já nasce com o capricho.</small>` : ""}
+    <p>Cor</p><div class="seg2">${CORES[E.tema].map(([k, l]) => b("cor", k, l)).join("")}</div>
     <p>Ir para a tela</p><div class="seg2"><button data-e="ir:inicio">Início</button><button data-e="ir:conquista">Conquista</button><button data-e="ir:desbloqueio">Desbloqueio</button><button data-e="ir:sorteio">Sorteio</button></div>
     <p>Raridade na tela Conquista</p><div class="seg4">${RAR.map(([k, l]) => b("rar", k, l)).join("")}</div>
     <ul><li class="ok">Raios girando atrás da medalha</li><li class="ok">Selo de raridade grande</li><li class="ok">Sorteio: jogo central ampliado, vizinhos recuados</li></ul>
-    <small>Para comparar, troque Atual e Com capricho na mesma tela. O estilo escolhido vale para todas as telas.</small>`;
+    <small>O estilo e a cor escolhidos valem para todas as telas.</small>`;
   const btn = $("#estBtn") || document.body.appendChild(Object.assign(document.createElement("button"), { id: "estBtn", className: "rev-btn", textContent: "Estilos" }));
   btn.onclick = () => el.classList.toggle("on");
   el.onclick = (e) => {
     const t = e.target.closest("[data-e]"); if (!t || t.disabled) return;
     const [k, v] = t.dataset.e.split(":");
     if (k === "tema") aplicarTema(v);
-    else if (k === "cap") aplicarCap(v === "true");
+    else if (k === "cor") aplicarCor(E.tema, v);
     else if (k === "rar") E.rar = v;
     else if (k === "ir") { ir(v); if (matchMedia("(max-width:939px)").matches) el.classList.remove("on"); }
     painel();
@@ -76,8 +93,13 @@ window.addEventListener("load", () => setTimeout(() => {
   const q = new URLSearchParams(location.search);
   rev("versao", "C"); rev("estado", "semNoite");
   if (window.__inicioR) { window.__inicioR.recapAberto = true; window.__app.renderHome(); }
-  if (q.get("capricho") === "1") aplicarCap(true);
-  const t = q.get("estilo"); if (t && TEMAS.some(([k]) => k === t)) aplicarTema(t);
+  html.setAttribute("data-capricho", "");
+  const t = q.get("estilo"); if (t && TEMAS.some(([k]) => k === t)) E.tema = t;
+  for (const [tema, cores] of Object.entries(CORES)) {
+    let salva = null; try { salva = localStorage.getItem("nj-cor-" + tema); } catch (e) {}
+    if (salva && cores.some(([k]) => k === salva)) E.cor[tema] = salva;
+  }
+  aplicarTema(E.tema);
   painel(); injetar();
 }, 450));
 })();
