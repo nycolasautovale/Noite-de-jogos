@@ -546,6 +546,11 @@ a.btn{text-decoration:none}
 }
 html[data-cor="feltro"]{--page:#0c100e; --bg:#15523F; --bg-dots:#0F4332; --bg-deep:#0A2A22; --bg-rays:#0F3B30}
 html[data-cor="vinho"]{--page:#120b0f; --bg:#5A2040; --bg-dots:#481833; --bg-deep:#2A0F1E; --bg-rays:#3A1428}
+
+/* Cores do Retrô: a carcaça do console muda, sem tocar no acento âmbar nem no painel creme.
+   Carvão é o padrão (em theme-retro.css); Verde-fosfo lembra tela CRT antiga; Azul-noturno, um console em edição especial. */
+html[data-tema="retro"][data-cor="fosforo"]{--bg:#13271C; --bg-dots:#1C3A28; --bg-deep:#0B1812; --bg-rays:#1F3B2A}
+html[data-tema="retro"][data-cor="noturno"]{--bg:#101E2B; --bg-dots:#1A2E3F; --bg-deep:#0A151E; --bg-rays:#1C3144}
 .bgfx{background-image:radial-gradient(var(--bg-dots) 2.2px,transparent 2.6px);background-size:14px 14px}
 .carousel .it{border:2.5px solid var(--ink);border-radius:16px}
 .carousel .it:not(.c){opacity:.7;filter:none}
@@ -938,7 +943,7 @@ html[data-tema="opala"] .bc i{background:radial-gradient(circle,var(--t-hot) 2.2
 /* ============================== C. OPALA ============================== */
 html[data-tema="opala"]{
   --t-opal:linear-gradient(135deg,#FFD6C4 0%,#D8C8FF 38%,#BDEBE4 68%,#FFF0BE 100%);
-  --t-page:#0C0A22; --t-frame:#3B3578; --t-bg:#2B2860; --t-bg2:#1A1745; --t-panel:#F8F4FF; --t-ink:#2B2860;
+  --t-page:#0C0A22; --t-frame:#3B3578; --t-bg:#2B2860; --t-bg2:#1A1745; --t-bgm:#3C3680; --t-bgh:#4B3F8F; --t-panel:#F8F4FF; --t-ink:#2B2860;
   --t-tx:#F7F3FF; --t-tx2:rgba(247,243,255,.78); --t-sheet-tx2:#6F6A9C; --t-line:rgba(43,40,96,.12); --t-line2:rgba(43,40,96,.26);
   --t-accent:#C9B6FF; --t-on-accent:#2B2860; --t-hot:#E88FA8; --t-shadow:rgba(10,8,40,.5);
   --t-soft1:#CDEFE6; --t-soft2:#FFE6B6; --t-soft3:#E4D6FF; --t-soft4:#CFE0FF;
@@ -960,7 +965,14 @@ html[data-tema="opala"]{
   --t-it-sh:0 16px 26px -14px rgba(8,6,40,.9); --t-it-sh-c:0 0 0 3px #fff,0 0 0 6px rgba(201,182,255,.55),0 0 34px 6px rgba(201,182,255,.55); --t-rays:#3E3A82;
   --scheme:light;
 }
-html[data-tema="opala"] .bgfx{background-image:radial-gradient(1.6px 1.6px at 72% 8%,#fff 96%,transparent),radial-gradient(2.6px 2.6px at 88% 24%,#FFE6B6 96%,transparent),radial-gradient(1.6px 1.6px at 58% 62%,#fff 96%,transparent),radial-gradient(2.6px 2.6px at 92% 74%,#fff 96%,transparent),radial-gradient(1.8px 1.8px at 78% 46%,#FFE6B6 96%,transparent),radial-gradient(80% 40% at 100% 0%,rgba(255,200,180,.28),transparent 60%),radial-gradient(90% 45% at 0% 100%,rgba(168,230,221,.22),transparent 62%),linear-gradient(180deg,#2B2860 0%,#3C3680 55%,#4B3F8F 100%)}
+html[data-tema="opala"] .bgfx{background-image:radial-gradient(1.6px 1.6px at 72% 8%,#fff 96%,transparent),radial-gradient(2.6px 2.6px at 88% 24%,#FFE6B6 96%,transparent),radial-gradient(1.6px 1.6px at 58% 62%,#fff 96%,transparent),radial-gradient(2.6px 2.6px at 92% 74%,#fff 96%,transparent),radial-gradient(1.8px 1.8px at 78% 46%,#FFE6B6 96%,transparent),var(--t-bgfx-glow,radial-gradient(80% 40% at 100% 0%,rgba(255,200,180,.28),transparent 60%)),radial-gradient(90% 45% at 0% 100%,rgba(168,230,221,.22),transparent 62%),linear-gradient(180deg,var(--t-bg) 0%,var(--t-bgm) 55%,var(--t-bgh) 100%)}
+/* Cores da Opala: a hora do dia da cena muda (o degradê do céu e o brilho no canto), sem tocar no painel
+   branco-perolado nem na navegação de vidro. Entardecer é o padrão (ver bloco de variáveis acima);
+   Aurora é mais quente (ameixa/rosa-queimado); Noite estrelada é mais fria e profunda (azul-petróleo). */
+html[data-tema="opala"][data-cor="aurora"]{--t-page:#190B1C; --t-frame:#5E3160; --t-bg:#4A2A4F; --t-bg2:#2E1830; --t-bgm:#623A66; --t-bgh:#8A5470; --t-rays:#5A3458;
+  --t-bgfx-glow:radial-gradient(80% 40% at 100% 0%,rgba(255,180,150,.32),transparent 60%)}
+html[data-tema="opala"][data-cor="estrelada"]{--t-page:#070E1E; --t-frame:#28406B; --t-bg:#16284A; --t-bg2:#0C1830; --t-bgm:#223C66; --t-bgh:#2E5078; --t-rays:#223A5E;
+  --t-bgfx-glow:radial-gradient(80% 40% at 100% 0%,rgba(150,190,255,.26),transparent 60%)}
 html[data-tema="opala"] :is(.card,.row,.who-row,.slot,.acell,.search,.res,.live,.fav,.rules,.gcard,.lg-conta){border:1.5px solid transparent;background:linear-gradient(var(--t-panel),var(--t-panel)) padding-box,var(--t-opal) border-box}
 html[data-tema="opala"] .row.first{background:linear-gradient(#FFF1D3,#FFF1D3) padding-box,var(--t-opal) border-box}
 html[data-tema="opala"] .btn.sec{border:1.5px solid transparent;background:linear-gradient(var(--t-panel),var(--t-panel)) padding-box,var(--t-opal) border-box}
@@ -984,7 +996,7 @@ html[data-tema="opala"] .tkt .perf2{background-color:#F4EEFF}
 html[data-tema="opala"] .tkt .tmain::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--t-opal);border-radius:28px 28px 0 0}
 html[data-tema="opala"] .podium .c:nth-child(1) .bar{background:#CDEFE6}
 html[data-tema="opala"] .podium .c:nth-child(3) .bar{background:#E4D6FF}
-html[data-tema="opala"] .unlock{background:#1A1745}
+html[data-tema="opala"] .unlock{background:var(--t-bg2)}
 html[data-tema="opala"] .sheet{background:linear-gradient(180deg,#FFFFFF,#F2EBFF)}
 
 html[data-tema="opala"] .shelfbox{background:radial-gradient(120% 90% at 50% 0%,#5B4FB0 0,#3B3579 55%,#221F54 100%)}
@@ -993,7 +1005,7 @@ html[data-tema="opala"] .shelfbox{background:radial-gradient(120% 90% at 50% 0%,
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="d5282ba";</script>
+<script>window.__VERSAO="a73bef8";</script>
 
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */

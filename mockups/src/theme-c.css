@@ -4,6 +4,11 @@
 }
 html[data-cor="feltro"]{--page:#0c100e; --bg:#15523F; --bg-dots:#0F4332; --bg-deep:#0A2A22; --bg-rays:#0F3B30}
 html[data-cor="vinho"]{--page:#120b0f; --bg:#5A2040; --bg-dots:#481833; --bg-deep:#2A0F1E; --bg-rays:#3A1428}
+
+/* Cores do Retrô: a carcaça do console muda, sem tocar no acento âmbar nem no painel creme.
+   Carvão é o padrão (em theme-retro.css); Verde-fosfo lembra tela CRT antiga; Azul-noturno, um console em edição especial. */
+html[data-tema="retro"][data-cor="fosforo"]{--bg:#13271C; --bg-dots:#1C3A28; --bg-deep:#0B1812; --bg-rays:#1F3B2A}
+html[data-tema="retro"][data-cor="noturno"]{--bg:#101E2B; --bg-dots:#1A2E3F; --bg-deep:#0A151E; --bg-rays:#1C3144}
 .bgfx{background-image:radial-gradient(var(--bg-dots) 2.2px,transparent 2.6px);background-size:14px 14px}
 .carousel .it{border:2.5px solid var(--ink);border-radius:16px}
 .carousel .it:not(.c){opacity:.7;filter:none}
