@@ -16,15 +16,15 @@ const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 /* ---------- Dados de exemplo ---------- */
 const PPL = {
-  ana: { n: "Ana", l: "A", c: "#8FB4FF" },
-  bruno: { n: "Bruno", l: "B", c: "#FFC72C" },
-  carla: { n: "Carla", l: "C", c: "#6EE0B0" },
-  diego: { n: "Diego", l: "D", c: "#FF8FB8" },
-  eva: { n: "Eva", l: "E", c: "#FF5238" },
-  fabio: { n: "Fábio", l: "F", c: "#B9A4FF" },
-  gabi: { n: "Gabi", l: "G", c: "#9FE870" },
+  ana: { n: "Ana", l: "A", c: "#8FB4FF", gear: "band", expr: "happy" },
+  bruno: { n: "Bruno", l: "B", c: "#FFC72C", gear: "crown", expr: "cool" },
+  carla: { n: "Carla", l: "C", c: "#6EE0B0", gear: "bow", expr: "happy" },
+  diego: { n: "Diego", l: "D", c: "#FF8FB8", gear: "cap", expr: "sly" },
+  eva: { n: "Eva", l: "E", c: "#FF5238", gear: "glasses", expr: "cool" },
+  fabio: { n: "Fábio", l: "F", c: "#B9A4FF", gear: "mohawk", expr: "sly" },
+  gabi: { n: "Gabi", l: "G", c: "#9FE870", gear: "none", expr: "happy" },
 };
-const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${PPL[id].c};font-size:${Math.round(s * 0.46)}px">${PPL[id].l}</span>`;
+const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px">${mascotSvg(PPL[id].c, PPL[id].gear, PPL[id].expr)}</span>`;
 /* presença: pend = sem resposta, vai = confirmou, nao = não vai */
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
@@ -867,7 +867,7 @@ function renderRank() {
 function renderProfile() {
   const slots = ["ano", "trinca", "fogo", "dez"].map((id) => `<button class="slot" data-act="medal" data-id="${id}" aria-label="${ach(id).n}">${M(ach(id), 100)}</button>`).join("");
   $("#v-profile").innerHTML = `
-    <div class="me"><div class="avwrap"><span class="av big" style="background:${"#FFC72C"}">B</span><span class="lvl">12</span></div>
+    <div class="me"><div class="avwrap"><span class="av big">${mascotSvg(PPL.bruno.c, PPL.bruno.gear, PPL.bruno.expr)}</span><span class="lvl">12</span></div>
       <div><h1 class="title t-l sh" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
     <p class="muted" style="font-size:14px;margin:6px 2px 0">@brunodados</p>
     <div class="xp"><div class="bar"><i></i></div><small><span>2.840 de 3.500 XP</span><span>Nível 13 em 660 XP</span></small></div>

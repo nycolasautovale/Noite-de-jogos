@@ -69,7 +69,8 @@ input{font:inherit;color:inherit}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:38px;padding:0 14px;border-radius:99px;font:var(--chip-f);background:var(--chip-bg);color:var(--chip-tx);border:var(--chip-bd);display:inline-flex;align-items:center}
 .chip.on{background:var(--chip-on-bg);color:var(--chip-on-tx);border:var(--chip-on-bd)}
-.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--disp);font-weight:var(--av-w);color:#0d1117;flex:none;border:var(--av-bd)}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--disp);font-weight:var(--av-w);color:#0d1117;flex:none;border:var(--av-bd);overflow:visible}
+.av .mascot{width:132%;height:132%;flex:none;overflow:visible}
 .stack{display:flex}
 .stack .av{margin-left:-9px}
 .stack .av:first-child{margin-left:0}
@@ -559,6 +560,7 @@ html:not([data-tema]){
   --grain-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .30 0 0 0 0 .20 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --ext:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink);
   --ext-s:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink);
+  --ext-xs:1px 1px 0 var(--ink),2px 2px 0 var(--ink);
   --card-sh:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(150,120,60,.13),5px 5px 0 var(--ink),11px 18px 24px -10px rgba(0,0,0,.5);
   --btn-sh:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.14),4px 4px 0 var(--ink);
   --btn-sh-s:inset 0 2px 0 #fff,inset 0 -4px 0 rgba(120,90,40,.12),4px 4px 0 var(--ink);
@@ -569,14 +571,21 @@ html:not([data-tema]){
   --bignum-sh:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink);
   --it-sh:5px 7px 0 rgba(0,0,0,.3); --it-sh-c:6px 6px 0 var(--ink),12px 18px 28px -6px rgba(0,0,0,.6);
 }
-/* ---------- fundo: meio-tom em duas camadas, luz no alto, grão por cima ---------- */
-html:not([data-tema]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,7px 7px}
+/* ---------- fundo: mesa com vinheta, luz no alto, trama de tecido e grão por cima ----------
+   Antes: cor sólida sob os cartões de papel, sem relação com o material deles.
+   Depois: a mesma cor ganha profundidade (vinheta + trama leve), como um tampo por trás do papel. */
+html:not([data-tema]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),radial-gradient(160% 90% at 50% 100%,rgba(0,0,0,.35),transparent 60%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.035) 0 2px,transparent 2px 5px),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,auto,auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,0 0,0 0,0 0,7px 7px}
 html:not([data-tema]) .app::after{content:"";position:absolute;inset:0;z-index:120;pointer-events:none;background-image:var(--grain-g);background-size:180px 180px;mix-blend-mode:soft-light;opacity:.55}
 /* ---------- papel nas superfícies ---------- */
 html:not([data-tema]) :is(.card,.row,.who-row,.gcard,.stats div,.slot,.acell,.search,.res,.nav,.sheet,.live,.kv div,.kv3 div,.kv4 div,.tkt .tmain,.tkt .stub2,.tkt .perf2,.rules,.lg-conta,.seg,.chip,.btn.sec,.fld input,.fld select,.fld textarea,.toast){background-image:var(--grain-p);background-size:180px 180px;background-blend-mode:multiply}
 html:not([data-tema]) :is(.btn.pri,.chip.on,.nav button.on,.seg button.on,.tagx,.lvl,.stats div:nth-child(n),.podium .bar){background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 52%),var(--grain-p);background-size:auto,180px 180px;background-blend-mode:normal,multiply}
-/* ---------- tinta: títulos com extrusão ---------- */
-html:not([data-tema]) :is(.hdr .hello,.title.sh){text-shadow:var(--ext)}
+/* ---------- tinta: títulos com extrusão ----------
+   Antes: toda tela abria com o mesmo título gigante em extrusão de 4 camadas (Início, Jogos, Roleta, Sala, Placar...),
+   o que faz a decoração virar padrão em vez de destaque. Depois: a extrusão forte fica só na Home (tela-âncora,
+   onde o ticket é o elemento memorável) e no título de desbloqueio; as demais telas usam a extrusão leve de 2 camadas. */
+html:not([data-tema]) .title.sh{text-shadow:var(--ext)}
+html:not([data-tema]) #v-home .hdr .hello{text-shadow:var(--ext)}
+html:not([data-tema]) .hdr .hello{text-shadow:var(--ext-xs)}
 html:not([data-tema]) .sec-h h2{text-shadow:var(--ext-s)}
 html:not([data-tema]) .emptyt h2{text-shadow:var(--ext-s)}
 html:not([data-tema]) .sec-h button{text-decoration-thickness:2px}
@@ -592,8 +601,9 @@ html:not([data-tema]) :is(.fld input,.fld select,.fld textarea,.search){box-shad
 html:not([data-tema]) .gcard,html:not([data-tema]) .row,html:not([data-tema]) .who-row{transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .16s}
 html:not([data-tema]) .gcard:active{transform:translate(2px,3px) scale(.99)}
 /* ---------- avatares com brilho ---------- */
-html:not([data-tema]) .av{position:relative;overflow:hidden;isolation:isolate}
-html:not([data-tema]) .av::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
+html:not([data-tema]) .av{position:relative;isolation:isolate}
+html:not([data-tema]) .av:not(:has(.mascot)){overflow:hidden}
+html:not([data-tema]) .av:not(:has(.mascot))::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
 /* ---------- capas impressas: meio-tom, brilho de caixa e borda de papelão ---------- */
 html:not([data-tema]) :is(.cover,.carousel .it){position:relative}
 html:not([data-tema]) :is(.cover,.carousel .it)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 31%),radial-gradient(rgba(0,0,0,.11) .8px,transparent 1.1px) 0 0/4px 4px,linear-gradient(180deg,rgba(255,255,255,.18),transparent 14%,transparent 82%,rgba(0,0,0,.2));mix-blend-mode:normal}
@@ -605,6 +615,22 @@ html:not([data-tema]) .tkt::before{content:"";position:absolute;z-index:6;top:-1
 html:not([data-tema]) .tkt .tmain{box-shadow:inset 0 2px 0 rgba(255,255,255,.9)}
 .bc{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 4px 0;font:800 11px var(--body);letter-spacing:.16em;opacity:.75;color:var(--card-tx)}
 .bc i{display:block;flex:none;width:104px;height:22px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px)}
+/* ---------- pódio: cerimônia para o 1º lugar ----------
+   Antes: três blocos coloridos do mesmo jeito, só a altura mudava — era uma leitura de tabela, não um momento.
+   Depois: holofote atrás do 1º lugar, o bloco dele sobe com um leve atraso e ganha brilho, e o mascote do
+   campeão recebe uma coroa. As outras posições continuam sóbrias, para não competir com o destaque. */
+html:not([data-tema]) .podium{position:relative;padding-top:6px}
+html:not([data-tema]) .podium::before{content:"";position:absolute;left:50%;top:-18px;width:220px;height:220px;margin-left:-110px;background:radial-gradient(circle,rgba(255,199,44,.55),rgba(255,199,44,0) 68%);pointer-events:none;z-index:0}
+html:not([data-tema]) .podium .c{position:relative;z-index:1}
+html:not([data-tema]) .podium .c:nth-child(2){animation:podsobe .5s .1s cubic-bezier(.2,.9,.3,1.15) both}
+html:not([data-tema]) .podium .c:nth-child(1){animation:podsobe .45s cubic-bezier(.2,.9,.3,1.15) both}
+html:not([data-tema]) .podium .c:nth-child(3){animation:podsobe .45s .05s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes podsobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+html:not([data-tema]) .podium .c:nth-child(2) .av{position:relative}
+html:not([data-tema]) .podium .c:nth-child(2) .bar{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -4px 0 rgba(0,0,0,.14),5px 5px 0 var(--ink),0 0 0 2px rgba(255,255,255,.5)}
+html:not([data-tema]) .podium .c:nth-child(2)::after{content:"";position:absolute;left:50%;top:-30px;width:26px;height:22px;margin-left:-13px;z-index:3;background:#FFC72C;clip-path:polygon(0% 100%,10% 40%,30% 70%,50% 20%,70% 70%,90% 40%,100% 100%);filter:drop-shadow(1px 2px 0 #12131F)}
+@media (prefers-reduced-motion:reduce){html:not([data-tema]) .podium .c{animation:none}}
+
 /* ---------- movimento: telas entram em sequência ---------- */
 @media (prefers-reduced-motion:no-preference){
   html:not([data-tema]) .view.on>*:not(.tkt):not(.emptyt):not(.stageSpin){animation:subir .42s cubic-bezier(.2,.9,.3,1.15) both}
@@ -1131,7 +1157,7 @@ html[data-tema="opala"] .shelfbox{background:radial-gradient(120% 90% at 50% 0%,
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="0bd753d";</script>
+<script>window.__VERSAO="3156c16";</script>
 <script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */
@@ -1224,6 +1250,34 @@ function coverAbstract(seed, pal) {
   return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
 }
 
+/* ---------- Mascote (peão de papel, com rosto e acessório por pessoa) ---------- */
+/* Acessórios curtos, para diferenciar cada pessoa sem depender só da cor. Formas simples, traço grosso. */
+const MASCOT_GEAR = {
+  none: "",
+  crown: `<path d="M31 6 L37 18 L47 4 L50 18 L53 4 L63 18 L69 6 L67 20 H33 Z" fill="var(--mg-gear,#FFC72C)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/>`,
+  cap: `<path d="M27 10 A23 17 0 0 1 73 10 V16 H27Z" fill="var(--mg-gear,#5B8DEF)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/><rect x="60" y="5" width="20" height="9" rx="3" fill="var(--mg-gear,#5B8DEF)" stroke="#12131F" stroke-width="4"/>`,
+  bow: `<path d="M26 10 L16 2 V18 Z M26 10 L36 2 V18 Z" fill="var(--mg-gear,#FF6F9C)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/><circle cx="26" cy="10" r="5" fill="var(--mg-gear,#FF6F9C)" stroke="#12131F" stroke-width="4"/>`,
+  band: `<rect x="24" y="6" width="52" height="9" rx="4.5" fill="var(--mg-gear,#9FE870)" stroke="#12131F" stroke-width="4"/><circle cx="50" cy="4" r="7" fill="var(--mg-gear,#9FE870)" stroke="#12131F" stroke-width="4"/>`,
+  glasses: `<circle cx="40" cy="41" r="8.5" fill="none" stroke="#12131F" stroke-width="4"/><circle cx="60" cy="41" r="8.5" fill="none" stroke="#12131F" stroke-width="4"/><path d="M48.5 41 H51.5 M31.5 41 H25 M74.5 41 H68" stroke="#12131F" stroke-width="4" stroke-linecap="round"/>`,
+  mohawk: `<path d="M42 2 L50 20 L58 2 L63 22 L50 17 L37 22 Z" fill="var(--mg-gear,#B9A4FF)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/>`,
+};
+/* Corpo do peão (como as fichas de tabuleiro), rosto expressivo, sombra recortada igual ao resto do tema Papel. */
+function mascotSvg(color, gear = "none", expr = "happy") {
+  const mouth = expr === "sly" ? `<path d="M40 70 Q50 76 62 68" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    : expr === "cool" ? `<path d="M40 70 H62" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M38 66 Q50 80 64 64" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  return `<svg class="art mascot" viewBox="0 -8 100 108" xmlns="http://www.w3.org/2000/svg" style="--mg-gear:${color}">
+  <ellipse cx="52" cy="90" rx="30" ry="7" fill="rgba(18,19,31,.18)"/>
+  <path d="M50 14 C30 14 22 32 24 52 C25 68 30 86 32 94 H68 C70 86 75 68 76 52 C78 32 70 14 50 14Z" fill="${color}" stroke="#12131F" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 40 C30 24 38 16 50 16 C62 16 70 24 70 40 C70 48 62 54 50 54 C38 54 30 48 30 40Z" fill="${color}" stroke="#12131F" stroke-width="5" stroke-linejoin="round"/>
+  ${gear !== "none" ? MASCOT_GEAR[gear] : ""}
+  <circle cx="40" cy="42" r="5.5" fill="#12131F"/><circle cx="60" cy="42" r="5.5" fill="#12131F"/>
+  <circle cx="38.3" cy="40.3" r="1.6" fill="#fff"/><circle cx="58.3" cy="40.3" r="1.6" fill="#fff"/>
+  ${mouth}
+  <ellipse cx="30" cy="54" rx="6" ry="3.4" fill="#FF9E9E" opacity=".75"/><ellipse cx="70" cy="54" rx="6" ry="3.4" fill="#FF9E9E" opacity=".75"/>
+  </svg>`;
+}
+
 /* ---------- Adesivo (direção B) ---------- */
 function burstPts(cx, cy, ro, ri, n) {
   const p = [];
@@ -1236,18 +1290,21 @@ const STK = {
   epic: { f: "#FF8FB8", shape: "hex" },
   legend: { f: "#FFC72C", shape: "burst" },
 };
+/* Antes: todo selo bloqueado virava cinza uniforme (#d9d3c2), perdendo a cor de raridade — comum e lendária
+   bloqueadas ficavam idênticas. Depois: a forma e a cor de raridade continuam visíveis, só dessaturadas e
+   mais claras, e o selo ganha um fecho (cadeado) em vez de ficar genérico. */
 function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
   const k = STK[rarity], ink = "#12131F";
   const body = k.shape === "burst" ? `<polygon points="${burstPts(100, 100, 92, 76, 14)}"/>`
     : k.shape === "shield" ? `<path d="M100 10 L176 34 V100 C176 144 142 176 100 192 C58 176 24 144 24 100 V34Z"/>`
     : k.shape === "hex" ? `<polygon points="${hexPts(100, 100, 88)}"/>`
     : `<circle cx="100" cy="100" r="84"/>`;
-  const fill = locked ? "#d9d3c2" : k.f, st = locked ? "#8e8977" : ink;
+  const fill = locked ? `${k.f}55` : k.f, st = locked ? "#8e8977" : ink;
   return `<svg class="art stk" viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
   <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${body}</g>
-  <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round">${body}</g>
-  <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${ICONS[icon]}</g>
-  ${locked ? "" : '<path d="M40 58 Q52 36 78 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>'}
+  <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round" opacity="${locked ? .8 : 1}">${body}</g>
+  <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="${locked ? .75 : 1}">${ICONS[icon]}</g>
+  ${locked ? `<g transform="translate(142 142)"><circle r="21" fill="#fff" stroke="${ink}" stroke-width="5"/><rect x="-9" y="-2" width="18" height="15" rx="3" fill="${ink}"/><path d="M-6 -2 V-7 A6 6 0 0 1 6 -7 V-2" fill="none" stroke="${ink}" stroke-width="4.5"/></g>` : '<path d="M40 58 Q52 36 78 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>'}
   </svg>`;
 }
 
@@ -9880,15 +9937,15 @@ const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 /* ---------- Dados de exemplo ---------- */
 const PPL = {
-  ana: { n: "Ana", l: "A", c: "#8FB4FF" },
-  bruno: { n: "Bruno", l: "B", c: "#FFC72C" },
-  carla: { n: "Carla", l: "C", c: "#6EE0B0" },
-  diego: { n: "Diego", l: "D", c: "#FF8FB8" },
-  eva: { n: "Eva", l: "E", c: "#FF5238" },
-  fabio: { n: "Fábio", l: "F", c: "#B9A4FF" },
-  gabi: { n: "Gabi", l: "G", c: "#9FE870" },
+  ana: { n: "Ana", l: "A", c: "#8FB4FF", gear: "band", expr: "happy" },
+  bruno: { n: "Bruno", l: "B", c: "#FFC72C", gear: "crown", expr: "cool" },
+  carla: { n: "Carla", l: "C", c: "#6EE0B0", gear: "bow", expr: "happy" },
+  diego: { n: "Diego", l: "D", c: "#FF8FB8", gear: "cap", expr: "sly" },
+  eva: { n: "Eva", l: "E", c: "#FF5238", gear: "glasses", expr: "cool" },
+  fabio: { n: "Fábio", l: "F", c: "#B9A4FF", gear: "mohawk", expr: "sly" },
+  gabi: { n: "Gabi", l: "G", c: "#9FE870", gear: "none", expr: "happy" },
 };
-const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${PPL[id].c};font-size:${Math.round(s * 0.46)}px">${PPL[id].l}</span>`;
+const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px">${mascotSvg(PPL[id].c, PPL[id].gear, PPL[id].expr)}</span>`;
 /* presença: pend = sem resposta, vai = confirmou, nao = não vai */
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
@@ -10731,7 +10788,7 @@ function renderRank() {
 function renderProfile() {
   const slots = ["ano", "trinca", "fogo", "dez"].map((id) => `<button class="slot" data-act="medal" data-id="${id}" aria-label="${ach(id).n}">${M(ach(id), 100)}</button>`).join("");
   $("#v-profile").innerHTML = `
-    <div class="me"><div class="avwrap"><span class="av big" style="background:${"#FFC72C"}">B</span><span class="lvl">12</span></div>
+    <div class="me"><div class="avwrap"><span class="av big">${mascotSvg(PPL.bruno.c, PPL.bruno.gear, PPL.bruno.expr)}</span><span class="lvl">12</span></div>
       <div><h1 class="title t-l sh" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
     <p class="muted" style="font-size:14px;margin:6px 2px 0">@brunodados</p>
     <div class="xp"><div class="bar"><i></i></div><small><span>2.840 de 3.500 XP</span><span>Nível 13 em 660 XP</span></small></div>
