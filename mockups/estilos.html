@@ -1249,10 +1249,18 @@ html[data-tema="arena"]{--sun-a:rgba(255,106,31,.5);--sun-b:rgba(255,106,31,0);-
 
 /* ---------- 1. raios atrás da medalha ---------- */
 html[data-capricho] .sheet .m3dwrap,html[data-tema="arena"] .sheet .m3dwrap{isolation:isolate}
-html[data-capricho] .sheet .m3dwrap,html[data-tema="arena"] .sheet .m3dwrap{--sunS:380px;position:relative}
+html[data-capricho] .sheet .m3dwrap,html[data-tema="arena"] .sheet .m3dwrap{--sunS:380px;--sun-mul:1;--sun-sz:1;position:relative}
+/* A intensidade do raio sobe com a raridade, na mesma lógica do selo (sticker() em art.js): comum quase não
+   tem raio, lendária é a mais "impressionante". --sun-mul multiplica a opacidade da cor do raio (ver --sun-a/--sun-d
+   acima) e --sun-sz encolhe ou estica o alcance (--sunS), sem trocar a cor do tema por uma cor fixa de raridade. */
+html[data-capricho] .sheet .m3dwrap[data-r="common"],html[data-tema="arena"] .sheet .m3dwrap[data-r="common"]{--sun-mul:.18;--sun-sz:.72}
+html[data-capricho] .sheet .m3dwrap[data-r="rare"],html[data-tema="arena"] .sheet .m3dwrap[data-r="rare"]{--sun-mul:.45;--sun-sz:.86}
+html[data-capricho] .sheet .m3dwrap[data-r="epic"],html[data-tema="arena"] .sheet .m3dwrap[data-r="epic"]{--sun-mul:.75;--sun-sz:1}
+html[data-capricho] .sheet .m3dwrap[data-r="legend"],html[data-tema="arena"] .sheet .m3dwrap[data-r="legend"]{--sun-mul:1;--sun-sz:1.15}
 html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dwrap::before{
-  content:"";position:absolute;left:50%;top:50%;width:var(--sunS);height:var(--sunS);margin:calc(var(--sunS) / -2) 0 0 calc(var(--sunS) / -2);z-index:-1;pointer-events:none;border-radius:50%;
-  background:repeating-conic-gradient(var(--sun-a) 0 var(--sun-w),var(--sun-b) var(--sun-w) calc(var(--sun-w) * 2));
+  content:"";position:absolute;left:50%;top:50%;width:calc(var(--sunS) * var(--sun-sz));height:calc(var(--sunS) * var(--sun-sz));
+  margin:calc(var(--sunS) * var(--sun-sz) / -2) 0 0 calc(var(--sunS) * var(--sun-sz) / -2);z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--sun-a) calc(var(--sun-mul) * 100%),transparent) 0 var(--sun-w),var(--sun-b) var(--sun-w) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:xsun 60s linear infinite}
 /* Antes: no Retrô, o capricho tirava a máscara circular dos raios (mask-image:none) e os recortava com um octógono maior
    que a área visível, então as faixas saíam retas e cortadas nas bordas da tela, por trás do título e do selo.
@@ -1412,7 +1420,7 @@ html[data-tema="caderno"] .x-seal[data-r="epic"]{--rc:#7B3FA8}html[data-tema="ca
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="2141e05";</script>
+<script>window.__VERSAO="d0e6798";</script>
 <script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */
@@ -11608,9 +11616,13 @@ function injetar() {
     if (!root) continue;
     const w = root.querySelector(".m3dwrap"); if (!w || root.querySelector(".x-seal")) continue;
     const b = [...root.querySelectorAll("b")].find((x) => /^(Comum|Rara|Épica|Lendária)\./.test(x.textContent.trim())); if (!b) continue;
-    const nome = b.textContent.replace(".", "").trim(), s = document.createElement("div");
-    s.className = "x-seal"; s.dataset.r = RAR_N[nome]; s.innerHTML = `<i></i>${nome.toUpperCase()}`;
+    const nome = b.textContent.replace(".", "").trim(), r = RAR_N[nome], s = document.createElement("div");
+    s.className = "x-seal"; s.dataset.r = r; s.innerHTML = `<i></i>${nome.toUpperCase()}`;
     w.insertAdjacentElement("afterend", s);
+    /* Antes: os raios atrás da medalha (.m3dwrap::before) usavam só a cor do tema, a mesma intensidade para
+       qualquer raridade — uma conquista comum tinha o raio tão vistoso quanto uma lendária. Depois: o wrapper
+       recebe a raridade (data-r), e o CSS escala a opacidade e o alcance dos raios por ela. */
+    w.dataset.r = r;
   }
   document.querySelectorAll(".carousel").forEach((c) => { if (!c.querySelector(".x-cray")) c.insertAdjacentHTML("afterbegin", '<i class="x-cray" aria-hidden="true"></i>'); });
 }

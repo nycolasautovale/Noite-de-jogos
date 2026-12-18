@@ -60,9 +60,13 @@ function injetar() {
     if (!root) continue;
     const w = root.querySelector(".m3dwrap"); if (!w || root.querySelector(".x-seal")) continue;
     const b = [...root.querySelectorAll("b")].find((x) => /^(Comum|Rara|Épica|Lendária)\./.test(x.textContent.trim())); if (!b) continue;
-    const nome = b.textContent.replace(".", "").trim(), s = document.createElement("div");
-    s.className = "x-seal"; s.dataset.r = RAR_N[nome]; s.innerHTML = `<i></i>${nome.toUpperCase()}`;
+    const nome = b.textContent.replace(".", "").trim(), r = RAR_N[nome], s = document.createElement("div");
+    s.className = "x-seal"; s.dataset.r = r; s.innerHTML = `<i></i>${nome.toUpperCase()}`;
     w.insertAdjacentElement("afterend", s);
+    /* Antes: os raios atrás da medalha (.m3dwrap::before) usavam só a cor do tema, a mesma intensidade para
+       qualquer raridade — uma conquista comum tinha o raio tão vistoso quanto uma lendária. Depois: o wrapper
+       recebe a raridade (data-r), e o CSS escala a opacidade e o alcance dos raios por ela. */
+    w.dataset.r = r;
   }
   document.querySelectorAll(".carousel").forEach((c) => { if (!c.querySelector(".x-cray")) c.insertAdjacentHTML("afterbegin", '<i class="x-cray" aria-hidden="true"></i>'); });
 }
