@@ -1,0 +1,17 @@
+import { chromium } from "playwright"; import fs from "fs";
+const b = await chromium.launch({ args: ["--no-sandbox"] });
+const ctx = await b.newContext({ userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36" });
+const shots0 = JSON.parse(fs.readFileSync("/projects/sandbox/.work/shots.json")).filter(([h]) => /^\/shots\/\d+/.test(h));
+const shots = shots0.slice(0, 20); const D = "/projects/sandbox/.work/dr"; fs.mkdirSync(D, { recursive: true });
+const out = []; const t0 = Date.now();
+await Promise.all([0,1,2,3,4].map(async (w) => { const p = await ctx.newPage(); await p.route("**/*", r => ["image","media","font","stylesheet"].includes(r.request().resourceType()) ? r.abort() : r.continue());
+  for (let i = w; i < shots.length && Date.now() - t0 < 250000; i += 5) { const [h] = shots[i];
+    try { await p.goto("https://dribbble.com" + h, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await p.waitForSelector("meta[property='og:image']",{state:"attached",timeout:12000}); const m = await p.evaluate(() => ({ og: document.querySelector("meta[property='og:image']")?.content, t: document.querySelector("meta[property='og:title']")?.content, a: document.title }));
+      const url = (m.og || "").replace(/resize=\d+x\d+/, "resize=1000x750"); const r = await ctx.request.get(url, { timeout: 20000 });
+      if (r.ok()) fs.writeFileSync(`${D}/${String(i).padStart(3,"0")}.${/png/.test(url)?"png":"jpg"}`, await r.body());
+      out[i] = [i, h, m.a];
+    } catch (e) { out[i] = [i, h, "ERRO " + e.message.slice(0, 50)]; } } }));
+fs.writeFileSync(D + "/idx0.json", JSON.stringify(out));
+console.log(out.filter(Boolean).length, "de", shots.length, fs.readdirSync(D).length - 1, "imagens");
+await b.close();

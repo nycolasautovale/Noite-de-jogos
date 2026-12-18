@@ -88,6 +88,34 @@ function coverAbstract(seed, pal) {
   return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
 }
 
+/* ---------- Mascote (peão de papel, com rosto e acessório por pessoa) ---------- */
+/* Acessórios curtos, para diferenciar cada pessoa sem depender só da cor. Formas simples, traço grosso. */
+const MASCOT_GEAR = {
+  none: "",
+  crown: `<path d="M31 6 L37 18 L47 4 L50 18 L53 4 L63 18 L69 6 L67 20 H33 Z" fill="var(--mg-gear,#FFC72C)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/>`,
+  cap: `<path d="M27 10 A23 17 0 0 1 73 10 V16 H27Z" fill="var(--mg-gear,#5B8DEF)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/><rect x="60" y="5" width="20" height="9" rx="3" fill="var(--mg-gear,#5B8DEF)" stroke="#12131F" stroke-width="4"/>`,
+  bow: `<path d="M26 10 L16 2 V18 Z M26 10 L36 2 V18 Z" fill="var(--mg-gear,#FF6F9C)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/><circle cx="26" cy="10" r="5" fill="var(--mg-gear,#FF6F9C)" stroke="#12131F" stroke-width="4"/>`,
+  band: `<rect x="24" y="6" width="52" height="9" rx="4.5" fill="var(--mg-gear,#9FE870)" stroke="#12131F" stroke-width="4"/><circle cx="50" cy="4" r="7" fill="var(--mg-gear,#9FE870)" stroke="#12131F" stroke-width="4"/>`,
+  glasses: `<circle cx="40" cy="41" r="8.5" fill="none" stroke="#12131F" stroke-width="4"/><circle cx="60" cy="41" r="8.5" fill="none" stroke="#12131F" stroke-width="4"/><path d="M48.5 41 H51.5 M31.5 41 H25 M74.5 41 H68" stroke="#12131F" stroke-width="4" stroke-linecap="round"/>`,
+  mohawk: `<path d="M42 2 L50 20 L58 2 L63 22 L50 17 L37 22 Z" fill="var(--mg-gear,#B9A4FF)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/>`,
+};
+/* Corpo do peão (como as fichas de tabuleiro), rosto expressivo, sombra recortada igual ao resto do tema Papel. */
+function mascotSvg(color, gear = "none", expr = "happy") {
+  const mouth = expr === "sly" ? `<path d="M40 70 Q50 76 62 68" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    : expr === "cool" ? `<path d="M40 70 H62" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M38 66 Q50 80 64 64" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  return `<svg class="art mascot" viewBox="0 -8 100 108" xmlns="http://www.w3.org/2000/svg" style="--mg-gear:${color}">
+  <ellipse cx="52" cy="90" rx="30" ry="7" fill="rgba(18,19,31,.18)"/>
+  <path d="M50 14 C30 14 22 32 24 52 C25 68 30 86 32 94 H68 C70 86 75 68 76 52 C78 32 70 14 50 14Z" fill="${color}" stroke="#12131F" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 40 C30 24 38 16 50 16 C62 16 70 24 70 40 C70 48 62 54 50 54 C38 54 30 48 30 40Z" fill="${color}" stroke="#12131F" stroke-width="5" stroke-linejoin="round"/>
+  ${gear !== "none" ? MASCOT_GEAR[gear] : ""}
+  <circle cx="40" cy="42" r="5.5" fill="#12131F"/><circle cx="60" cy="42" r="5.5" fill="#12131F"/>
+  <circle cx="38.3" cy="40.3" r="1.6" fill="#fff"/><circle cx="58.3" cy="40.3" r="1.6" fill="#fff"/>
+  ${mouth}
+  <ellipse cx="30" cy="54" rx="6" ry="3.4" fill="#FF9E9E" opacity=".75"/><ellipse cx="70" cy="54" rx="6" ry="3.4" fill="#FF9E9E" opacity=".75"/>
+  </svg>`;
+}
+
 /* ---------- Adesivo (direção B) ---------- */
 function burstPts(cx, cy, ro, ri, n) {
   const p = [];
@@ -100,17 +128,20 @@ const STK = {
   epic: { f: "#FF8FB8", shape: "hex" },
   legend: { f: "#FFC72C", shape: "burst" },
 };
+/* Antes: todo selo bloqueado virava cinza uniforme (#d9d3c2), perdendo a cor de raridade — comum e lendária
+   bloqueadas ficavam idênticas. Depois: a forma e a cor de raridade continuam visíveis, só dessaturadas e
+   mais claras, e o selo ganha um fecho (cadeado) em vez de ficar genérico. */
 function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
   const k = STK[rarity], ink = "#12131F";
   const body = k.shape === "burst" ? `<polygon points="${burstPts(100, 100, 92, 76, 14)}"/>`
     : k.shape === "shield" ? `<path d="M100 10 L176 34 V100 C176 144 142 176 100 192 C58 176 24 144 24 100 V34Z"/>`
     : k.shape === "hex" ? `<polygon points="${hexPts(100, 100, 88)}"/>`
     : `<circle cx="100" cy="100" r="84"/>`;
-  const fill = locked ? "#d9d3c2" : k.f, st = locked ? "#8e8977" : ink;
+  const fill = locked ? `${k.f}55` : k.f, st = locked ? "#8e8977" : ink;
   return `<svg class="art stk" viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
   <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${body}</g>
-  <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round">${body}</g>
-  <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${ICONS[icon]}</g>
-  ${locked ? "" : '<path d="M40 58 Q52 36 78 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>'}
+  <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round" opacity="${locked ? .8 : 1}">${body}</g>
+  <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="${locked ? .75 : 1}">${ICONS[icon]}</g>
+  ${locked ? `<g transform="translate(142 142)"><circle r="21" fill="#fff" stroke="${ink}" stroke-width="5"/><rect x="-9" y="-2" width="18" height="15" rx="3" fill="${ink}"/><path d="M-6 -2 V-7 A6 6 0 0 1 6 -7 V-2" fill="none" stroke="${ink}" stroke-width="4.5"/></g>` : '<path d="M40 58 Q52 36 78 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>'}
   </svg>`;
 }
