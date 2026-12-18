@@ -31,6 +31,11 @@ input{font:inherit;color:inherit}
 .stage{position:relative;flex:1;min-height:0;z-index:1}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:max(20px,env(safe-area-inset-top)) 16px 28px;display:none;overscroll-behavior:contain}
 .view.on{display:block;animation:vin .18s ease-out}
+/* Antes: o botão "Girar" (ação principal da tela de sorteio) rolava junto com o resto do conteúdo e ficava
+   abaixo da dobra em telas comuns, atrás da navegação, sem indicar que era preciso rolar. Depois: o botão fica
+   fixo no rodapé da tela, sempre visível, como as ações principais de outras telas do app (.layer .foot). */
+.spinfoot{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:none;background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.spinfoot.on{display:block}
 @keyframes vin{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* navegação */
@@ -69,8 +74,7 @@ input{font:inherit;color:inherit}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:38px;padding:0 14px;border-radius:99px;font:var(--chip-f);background:var(--chip-bg);color:var(--chip-tx);border:var(--chip-bd);display:inline-flex;align-items:center}
 .chip.on{background:var(--chip-on-bg);color:var(--chip-on-tx);border:var(--chip-on-bd)}
-.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--disp);font-weight:var(--av-w);color:#0d1117;flex:none;border:var(--av-bd);overflow:visible}
-.av .mascot{width:132%;height:132%;flex:none;overflow:visible}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--disp);font-weight:var(--av-w);color:#0d1117;flex:none;border:var(--av-bd)}
 .stack{display:flex}
 .stack .av{margin-left:-9px}
 .stack .av:first-child{margin-left:0}
@@ -169,7 +173,10 @@ input{font:inherit;color:inherit}
 /* perfil */
 .me{display:flex;gap:16px;align-items:center;margin-bottom:6px}
 .me .av.big{width:96px;height:96px;font-size:48px;position:relative}
-.lvl{position:absolute;right:-6px;bottom:-4px;min-width:34px;height:30px;border-radius:9px;padding:0 6px;display:flex;align-items:center;justify-content:center;font:var(--num-f);font-size:20px;background:var(--lvl-bg);color:var(--lvl-tx);border:var(--lvl-bd)}
+/* Antes: right:-6px / bottom:-4px deixava o selo quase todo em cima do avatar (pouco "pendurado" na borda),
+   encostando no "B" das iniciais e, no avatar grande do Perfil, chegando perto do texto "@usuário" embaixo.
+   Depois: desloca mais para fora (metade do selo passa da borda do círculo), como um selo de nível de verdade. */
+.lvl{position:absolute;right:-14px;bottom:-12px;min-width:34px;height:30px;border-radius:9px;padding:0 6px;display:flex;align-items:center;justify-content:center;font:var(--num-f);font-size:20px;background:var(--lvl-bg);color:var(--lvl-tx);border:var(--lvl-bd)}
 .avwrap{position:relative;flex:none}
 .tagx{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:7px;font-weight:800;font-size:13.5px;background:var(--tagx-bg);color:var(--tagx-tx);border:var(--tagx-bd);box-shadow:var(--tagx-sh)}
 .xp{margin:16px 0 14px}
@@ -209,7 +216,10 @@ input{font:inherit;color:inherit}
 .hint{font-size:12.5px;opacity:.6;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .unlock .rays{pointer-events:none}
-.unlock .foot{position:relative;z-index:2}
+/* Antes: o rodapé de botões (z-index:2) ficava abaixo do confete (.conf, z-index:3), então o confete caía
+   por cima de "Ver no perfil" e "Compartilhar". Depois: o rodapé fica acima do confete, que some atrás dos
+   botões assim que chega lá embaixo. */
+.unlock .foot{position:relative;z-index:4}
 .row2 .btn{padding:0 10px;white-space:nowrap}
 .qty button{line-height:1}
 .hdr .hello{line-height:1.12}
@@ -238,10 +248,13 @@ input{font:inherit;color:inherit}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,77,.6)}50%{box-shadow:0 0 0 7px rgba(255,77,77,0)}}
 .m3dwrap{display:flex;justify-content:center;align-items:center;width:100%;touch-action:none}
 .m3dwrap canvas{max-width:100%}
+/* Antes: a explosão de confete nascia a 27% da altura da tela, uma posição fixa que caía bem em cima do título
+   da conquista (o layout é centralizado, então o título podia ficar nessa mesma altura). Depois: a explosão nasce
+   mais acima, perto da medalha, e o alcance para baixo é menor, para o confete não cobrir o nome da conquista. */
 .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 .conf i{position:absolute;display:block;will-change:transform}
 .conf .fa{top:-24px;animation:fall linear infinite}
-.conf .bu{left:50%;top:27%;animation:burst .95s cubic-bezier(.1,.8,.2,1) both}
+.conf .bu{left:50%;top:16%;animation:burst .95s cubic-bezier(.1,.8,.2,1) both}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),980px) rotate(var(--rot))}}
 @keyframes burst{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1) rotate(var(--rot));opacity:0}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
@@ -378,7 +391,10 @@ a.btn{text-decoration:none}
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
-  --page:#0b0e2a; --bg:#2A3FD6; --panel:#FBF7EE; --line:#12131F;
+  /* --bg aqui é só uma base: theme-c.css (carregado depois) sempre sobrescreve --page/--bg/--bg-dots/--bg-deep/--bg-rays
+     e .bgfx. O valor usado nesta base é o mesmo azul-marinho final da Direção C, não o cobalto original da B
+     (rejeitado por "forte demais" — ver docs/12), para não deixar uma cor morta e descartada no arquivo. */
+  --page:#0b0e18; --bg:#243059; --panel:#FBF7EE; --line:#12131F;
   --tx:#fff; --tx2:rgba(255,255,255,.8); --card-tx:#12131F;
   --accent:#FFC72C; --on-accent:#12131F; --focus:#fff; --grab:#12131F;
   --disp:"Bowlby One",sans-serif; --disp-w:400; --disp-tt:none; --disp-ls:0;
@@ -410,7 +426,7 @@ a.btn{text-decoration:none}
   --live-bg:#fff; --live-tx:var(--ink); --live-bd:2.5px solid var(--ink);
   --it-sh:4px 4px 0 var(--ink); --it-sh-c:6px 6px 0 var(--ink);
 }
-.bgfx{background-image:radial-gradient(#2336BC 2.2px,transparent 2.6px);background-size:14px 14px}
+.bgfx{background-image:radial-gradient(#1C2748 2.2px,transparent 2.6px);background-size:14px 14px}
 .hdr .hello,.sec-h h2,.title.sh{text-shadow:3px 3px 0 var(--ink)}
 .hdr .sub{color:var(--tx2);font-weight:600}
 .sec-h button{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px}
@@ -419,14 +435,6 @@ a.btn{text-decoration:none}
 .nav button{width:50px;height:50px;min-width:0;border-radius:15px;color:var(--ink)}
 .nav button.on{background:var(--accent);border:2.5px solid var(--ink)}
 .nav .lb{display:none}
-.next{padding:0;transform:rotate(-1deg);overflow:visible;position:relative}
-.next .top{padding:18px 18px 16px}
-.next .perf{position:relative;border-top:2.5px dashed var(--ink);margin:0 14px}
-.next .perf:before,.next .perf:after{content:"";position:absolute;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
-.next .perf:before{left:-28px}.next .perf:after{right:-28px}
-.next .btm{padding:16px 18px 18px}
-.next .when{align-items:center}
-.next .who{margin-top:0}
 .row.first{background:var(--sun)}
 .tabs .chip{flex:1;justify-content:center}
 .sheet{--tx:var(--ink);--tx2:#4a4b5c;background:var(--panel);color:var(--ink);border-radius:26px 26px 0 0;border-top:2.5px solid var(--ink)}
@@ -438,10 +446,6 @@ a.btn{text-decoration:none}
 .chips.k span{font:800 13.5px "Figtree";padding:6px 11px;border-radius:99px;border:2.5px solid var(--ink);background:#fff;color:var(--ink)}
 .chips.k span:nth-child(1){background:var(--mint)}.chips.k span:nth-child(2){background:var(--sun)}.chips.k span:nth-child(3){background:var(--sky)}
 .pool{color:var(--ink)}
-/* roleta: roda */
-.wheelbox{position:relative;width:min(100%,340px);aspect-ratio:1;margin:8px auto 14px}
-.wheelbox svg{width:100%;height:100%;overflow:visible;display:block}
-.wheelbox .ptr{position:absolute;top:-14px;left:50%;width:40px;height:46px;margin-left:-20px;z-index:3}
 /* pódio */
 .podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin:6px 0 20px}
 .podium .c{display:flex;flex-direction:column;align-items:center}
@@ -571,10 +575,13 @@ html:not([data-tema]){
   --bignum-sh:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink);
   --it-sh:5px 7px 0 rgba(0,0,0,.3); --it-sh-c:6px 6px 0 var(--ink),12px 18px 28px -6px rgba(0,0,0,.6);
 }
-/* ---------- fundo: mesa com vinheta, luz no alto, trama de tecido e grão por cima ----------
-   Antes: cor sólida sob os cartões de papel, sem relação com o material deles.
-   Depois: a mesma cor ganha profundidade (vinheta + trama leve), como um tampo por trás do papel. */
-html:not([data-tema]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),radial-gradient(160% 90% at 50% 100%,rgba(0,0,0,.35),transparent 60%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.035) 0 2px,transparent 2px 5px),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,auto,auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,0 0,0 0,0 0,7px 7px}
+/* ---------- fundo: mesa com vinheta e luz no alto ----------
+   Antes (nesta mesma revisão): o fundo empilhava vinheta + duas hachuras diagonais + dois conjuntos de pontos,
+   além do grão que já cobre o app inteiro (.app::after) e do grão que cada cartão já tem por cima (regra
+   seguinte). Resultado: textura em excesso, visível como ruído sobre o azul. Depois: o fundo fica só com a
+   vinheta (luz no alto, sombra embaixo) e os pontos originais, sem a hachura extra — o grão do papel já dá
+   textura ao resto da tela, não precisa de mais uma camada atrás. */
+html:not([data-tema]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),radial-gradient(160% 90% at 50% 100%,rgba(0,0,0,.3),transparent 60%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,0 0,7px 7px}
 html:not([data-tema]) .app::after{content:"";position:absolute;inset:0;z-index:120;pointer-events:none;background-image:var(--grain-g);background-size:180px 180px;mix-blend-mode:soft-light;opacity:.55}
 /* ---------- papel nas superfícies ---------- */
 html:not([data-tema]) :is(.card,.row,.who-row,.gcard,.stats div,.slot,.acell,.search,.res,.nav,.sheet,.live,.kv div,.kv3 div,.kv4 div,.tkt .tmain,.tkt .stub2,.tkt .perf2,.rules,.lg-conta,.seg,.chip,.btn.sec,.fld input,.fld select,.fld textarea,.toast){background-image:var(--grain-p);background-size:180px 180px;background-blend-mode:multiply}
@@ -601,9 +608,8 @@ html:not([data-tema]) :is(.fld input,.fld select,.fld textarea,.search){box-shad
 html:not([data-tema]) .gcard,html:not([data-tema]) .row,html:not([data-tema]) .who-row{transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .16s}
 html:not([data-tema]) .gcard:active{transform:translate(2px,3px) scale(.99)}
 /* ---------- avatares com brilho ---------- */
-html:not([data-tema]) .av{position:relative;isolation:isolate}
-html:not([data-tema]) .av:not(:has(.mascot)){overflow:hidden}
-html:not([data-tema]) .av:not(:has(.mascot))::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
+html:not([data-tema]) .av{position:relative;overflow:hidden;isolation:isolate}
+html:not([data-tema]) .av::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
 /* ---------- capas impressas: meio-tom, brilho de caixa e borda de papelão ---------- */
 html:not([data-tema]) :is(.cover,.carousel .it){position:relative}
 html:not([data-tema]) :is(.cover,.carousel .it)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 31%),radial-gradient(rgba(0,0,0,.11) .8px,transparent 1.1px) 0 0/4px 4px,linear-gradient(180deg,rgba(255,255,255,.18),transparent 14%,transparent 82%,rgba(0,0,0,.2));mix-blend-mode:normal}
@@ -947,7 +953,10 @@ html[data-tema="opala"]{
   --t-chip:#F8F4FF; --t-chip-on:#D7C8FF; --t-chip-on-tx:#2B2860; --t-chip-on-sh:inset 0 2px 0 rgba(255,255,255,.7),0 6px 12px -6px rgba(180,160,255,.7);
   --t-seg:#ECE4FB; --t-seg-on-sh:none; --t-bar:#DDD3F4; --t-xp:linear-gradient(90deg,#FFC9B5,#CBB8FF,#A8E6DD);
   --t-fld:#FFFFFF; --t-ic-w:1.8; --t-toast:#F8F4FF; --t-toast-tx:#2B2860; --t-empty:rgba(255,255,255,.06);
-  --t-nav:rgba(255,255,255,.14); --t-nav-sh:inset 0 0 0 1px rgba(255,255,255,.25),0 16px 30px -12px rgba(8,6,40,.8); --t-nav-ic:#F7F3FF; --t-nav-on:var(--t-opal); --t-nav-on-ic:#2B2860;
+  /* Antes: --t-nav a 14% de opacidade deixava o conteúdo que rola por trás (títulos, números) aparecer através
+     da barra de navegação, mesmo com o desfoque. Depois: opacidade maior (a cor de fundo ainda é a mesma,
+     só mais presente), suficiente para cobrir o que passa atrás sem perder o ar de vidro translúcido. */
+  --t-nav:rgba(43,37,96,.55); --t-nav-sh:inset 0 0 0 1px rgba(255,255,255,.25),0 16px 30px -12px rgba(8,6,40,.8); --t-nav-ic:#F7F3FF; --t-nav-on:var(--t-opal); --t-nav-on-ic:#2B2860;
   --t-it-sh:0 16px 26px -14px rgba(8,6,40,.9); --t-it-sh-c:0 0 0 3px #fff,0 0 0 6px rgba(201,182,255,.55),0 0 34px 6px rgba(201,182,255,.55); --t-rays:#3E3A82;
   --scheme:light;
 }
@@ -1226,16 +1235,6 @@ html[data-tema="arena"] .x-band.b3::before{clip-path:polygon(0 0,100% 36px,100% 
 html[data-tema="arena"] .x-band .sec-h:first-child{margin-top:0}
 html[data-tema="arena"] .x-band .sec-h{margin-top:14px}
 html[data-tema="arena"] .x-band.b3 .sec-h:first-child{margin-top:4px}
-/* Papel com as letras do Arena (mockup de comparação): troca Bowlby One por Lilita One nos títulos e números de destaque.
-   Sem caixa alta e sem contorno. Texto corrido, botões e listas continuam em Figtree. Liga com html[data-letras]. */
-html:not([data-tema])[data-letras]{
-  --disp:"Lilita One","Bowlby One",sans-serif;
-  --h2:400 25px "Lilita One",sans-serif; --hello:400 36px "Lilita One",sans-serif;
-  --num-f:400 28px "Lilita One",sans-serif; --bignum-f:400 112px "Lilita One",sans-serif;
-  --xl:54px; --l:40px; --m:30px;
-}
-html:not([data-tema])[data-letras] :is(.hdr .hello,.sec-h h2,.title.sh,.emptyt h2){letter-spacing:.01em;line-height:1}
-html:not([data-tema])[data-letras] :is(.x-date b,.x-big b,.podium .bar,.podium .bar small,.podium .nmx){font-family:"Lilita One",sans-serif}
 /* Capricho (mockup de comparação, só entra em estilos.html): raios atrás da medalha (o cartão do campeão no Início não tem raios), selo de raridade e carrossel com item central ampliado.
    Liga com html[data-capricho]. A Arena já nasce com tudo isso ligado. O visual "Atual" não recebe nada deste arquivo. */
 
@@ -1255,8 +1254,12 @@ html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dw
   content:"";position:absolute;left:50%;top:50%;width:var(--sunS);height:var(--sunS);margin:calc(var(--sunS) / -2) 0 0 calc(var(--sunS) / -2);z-index:-1;pointer-events:none;border-radius:50%;
   background:repeating-conic-gradient(var(--sun-a) 0 var(--sun-w),var(--sun-b) var(--sun-w) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:xsun 60s linear infinite}
-html[data-capricho][data-tema="retro"] .sheet .m3dwrap::before{-webkit-mask-image:none;mask-image:none;border-radius:0;
-  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:none}
+/* Antes: no Retrô, o capricho tirava a máscara circular dos raios (mask-image:none) e os recortava com um octógono maior
+   que a área visível, então as faixas saíam retas e cortadas nas bordas da tela, por trás do título e do selo.
+   Depois: os raios do Retrô mantêm a máscara radial (igual aos outros temas), só trocam o círculo suave por um
+   recorte em degrau para combinar com o resto do tema, sem vazar para fora da medalha. */
+html[data-capricho][data-tema="retro"] .sheet .m3dwrap::before{border-radius:0;
+  -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 68%);mask-image:radial-gradient(circle,#000 30%,transparent 68%);animation:xsun 60s linear infinite}
 
 /* ---------- 2. selo de raridade ---------- */
 .x-seal{display:none}
@@ -1284,7 +1287,9 @@ html[data-capricho] .carousel .ticks i.c,html[data-tema="arena"] .carousel .tick
 html[data-capricho] .x-cray,html[data-tema="arena"] .x-cray{display:block;position:absolute;left:0;right:0;top:-10px;bottom:-10px;pointer-events:none;
   background:repeating-conic-gradient(from 0deg at 50% 50%,var(--sun-d) 0 var(--sun-w),transparent var(--sun-w) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%);mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%)}
-html[data-capricho][data-tema="retro"] .x-cray{-webkit-mask-image:none;mask-image:none;opacity:.7}
+/* Antes: no carrossel do sorteio, o mesmo problema (raios sem máscara, retos e cortados). Depois: mantém a máscara,
+   só reduz um pouco a opacidade para combinar com o contraste mais alto do Retrô. */
+html[data-capricho][data-tema="retro"] .x-cray{opacity:.7}
 
 @media (prefers-reduced-motion:reduce){html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dwrap::before,.x-seal{animation:none !important}}
 
@@ -1407,7 +1412,7 @@ html[data-tema="caderno"] .x-seal[data-r="epic"]{--rc:#7B3FA8}html[data-tema="ca
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="5953eec";</script>
+<script>window.__VERSAO="dbd1917";</script>
 <script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */
@@ -1500,45 +1505,20 @@ function coverAbstract(seed, pal) {
   return `<svg class="art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${out}</svg>`;
 }
 
-/* ---------- Mascote (peão de papel, com rosto e acessório por pessoa) ---------- */
-/* Acessórios curtos, para diferenciar cada pessoa sem depender só da cor. Formas simples, traço grosso. */
-const MASCOT_GEAR = {
-  none: "",
-  crown: `<path d="M31 6 L37 18 L47 4 L50 18 L53 4 L63 18 L69 6 L67 20 H33 Z" fill="var(--mg-gear,#FFC72C)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/>`,
-  cap: `<path d="M27 10 A23 17 0 0 1 73 10 V16 H27Z" fill="var(--mg-gear,#5B8DEF)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/><rect x="60" y="5" width="20" height="9" rx="3" fill="var(--mg-gear,#5B8DEF)" stroke="#12131F" stroke-width="4"/>`,
-  bow: `<path d="M26 10 L16 2 V18 Z M26 10 L36 2 V18 Z" fill="var(--mg-gear,#FF6F9C)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/><circle cx="26" cy="10" r="5" fill="var(--mg-gear,#FF6F9C)" stroke="#12131F" stroke-width="4"/>`,
-  band: `<rect x="24" y="6" width="52" height="9" rx="4.5" fill="var(--mg-gear,#9FE870)" stroke="#12131F" stroke-width="4"/><circle cx="50" cy="4" r="7" fill="var(--mg-gear,#9FE870)" stroke="#12131F" stroke-width="4"/>`,
-  glasses: `<circle cx="40" cy="41" r="8.5" fill="none" stroke="#12131F" stroke-width="4"/><circle cx="60" cy="41" r="8.5" fill="none" stroke="#12131F" stroke-width="4"/><path d="M48.5 41 H51.5 M31.5 41 H25 M74.5 41 H68" stroke="#12131F" stroke-width="4" stroke-linecap="round"/>`,
-  mohawk: `<path d="M42 2 L50 20 L58 2 L63 22 L50 17 L37 22 Z" fill="var(--mg-gear,#B9A4FF)" stroke="#12131F" stroke-width="4" stroke-linejoin="round"/>`,
-};
-/* Corpo do peão (como as fichas de tabuleiro), rosto expressivo, sombra recortada igual ao resto do tema Papel. */
-function mascotSvg(color, gear = "none", expr = "happy") {
-  const mouth = expr === "sly" ? `<path d="M40 70 Q50 76 62 68" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
-    : expr === "cool" ? `<path d="M40 70 H62" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
-    : `<path d="M38 66 Q50 80 64 64" stroke="#12131F" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
-  return `<svg class="art mascot" viewBox="0 -8 100 108" xmlns="http://www.w3.org/2000/svg" style="--mg-gear:${color}">
-  <ellipse cx="52" cy="90" rx="30" ry="7" fill="rgba(18,19,31,.18)"/>
-  <path d="M50 14 C30 14 22 32 24 52 C25 68 30 86 32 94 H68 C70 86 75 68 76 52 C78 32 70 14 50 14Z" fill="${color}" stroke="#12131F" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M30 40 C30 24 38 16 50 16 C62 16 70 24 70 40 C70 48 62 54 50 54 C38 54 30 48 30 40Z" fill="${color}" stroke="#12131F" stroke-width="5" stroke-linejoin="round"/>
-  ${gear !== "none" ? MASCOT_GEAR[gear] : ""}
-  <circle cx="40" cy="42" r="5.5" fill="#12131F"/><circle cx="60" cy="42" r="5.5" fill="#12131F"/>
-  <circle cx="38.3" cy="40.3" r="1.6" fill="#fff"/><circle cx="58.3" cy="40.3" r="1.6" fill="#fff"/>
-  ${mouth}
-  <ellipse cx="30" cy="54" rx="6" ry="3.4" fill="#FF9E9E" opacity=".75"/><ellipse cx="70" cy="54" rx="6" ry="3.4" fill="#FF9E9E" opacity=".75"/>
-  </svg>`;
-}
-
 /* ---------- Adesivo (direção B) ---------- */
 function burstPts(cx, cy, ro, ri, n) {
   const p = [];
   for (let i = 0; i < n * 2; i++) { const a = (Math.PI * i) / n - Math.PI / 2, r = i % 2 ? ri : ro; p.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); }
   return p.join(" ");
 }
+/* A cor e o brilho sobem com o peso da conquista: comum é discreta (prata neutro, sem brilho),
+   rara ganha cor mas ainda comedida, épica é vibrante, lendária é a mais "impressionante" (ouro com brilho).
+   Antes todas as raridades tinham a mesma saturação, só a cor mudava (verde/azul/rosa/dourado soltos). */
 const STK = {
-  common: { f: "#6EE0B0", shape: "circle" },
-  rare: { f: "#8FB4FF", shape: "shield" },
-  epic: { f: "#FF8FB8", shape: "hex" },
-  legend: { f: "#FFC72C", shape: "burst" },
+  common: { f: "#C7CBD1", shape: "circle", glow: 0 },
+  rare: { f: "#5B8DEF", shape: "shield", glow: .18 },
+  epic: { f: "#9B5DE5", shape: "hex", glow: .32 },
+  legend: { f: "#FFC72C", shape: "burst", glow: .55 },
 };
 /* Antes: todo selo bloqueado virava cinza uniforme (#d9d3c2), perdendo a cor de raridade — comum e lendária
    bloqueadas ficavam idênticas. Depois: a forma e a cor de raridade continuam visíveis, só dessaturadas e
@@ -1550,7 +1530,9 @@ function sticker(icon, rarity, size = 100, locked = false, rot = 0) {
     : k.shape === "hex" ? `<polygon points="${hexPts(100, 100, 88)}"/>`
     : `<circle cx="100" cy="100" r="84"/>`;
   const fill = locked ? `${k.f}55` : k.f, st = locked ? "#8e8977" : ink;
-  return `<svg class="art stk" viewBox="-12 -12 224 224" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
+  const glow = locked || !k.glow ? "" : `<circle cx="100" cy="100" r="105" fill="${k.f}" opacity="${k.glow}" filter="blur(14px)"/>`;
+  return `<svg class="art stk" viewBox="-30 -30 260 260" width="${size}" height="${size}" style="transform:rotate(${rot}deg);overflow:visible;filter:drop-shadow(4px 5px 0 rgba(18,19,31,.85))" xmlns="http://www.w3.org/2000/svg">
+  ${glow}
   <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${body}</g>
   <g fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round" opacity="${locked ? .8 : 1}">${body}</g>
   <g transform="translate(100 100) scale(1.12) translate(-50 -50)" fill="${locked ? "#efeadb" : "#fff"}" stroke="${st}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="${locked ? .75 : 1}">${ICONS[icon]}</g>
@@ -10171,7 +10153,15 @@ three/build/three.module.js:
 <script>
 /* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; } { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (["retro", "opala"].includes(t)) document.documentElement.dataset.tema = t; } } catch (e) {}
+try { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt;
+  const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite";
+  /* Antes: ?cor= gravava em nj-cor mesmo com ?tema=retro ou ?tema=opala, onde a cor não tem efeito nenhum.
+     Ao voltar para o Papel depois, a pessoa via uma cor que nunca escolheu ali. Depois: só grava se o tema
+     resultante for o Papel (a cor só existe nesse estilo). */
+  if (q && !["retro", "opala"].includes(t)) { try { localStorage.setItem("nj-cor", q); } catch (e) {} }
+  { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; }
+  if (["retro", "opala"].includes(t)) document.documentElement.dataset.tema = t;
+} catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -10187,15 +10177,18 @@ const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 /* ---------- Dados de exemplo ---------- */
 const PPL = {
-  ana: { n: "Ana", l: "A", c: "#8FB4FF", gear: "band", expr: "happy" },
-  bruno: { n: "Bruno", l: "B", c: "#FFC72C", gear: "crown", expr: "cool" },
-  carla: { n: "Carla", l: "C", c: "#6EE0B0", gear: "bow", expr: "happy" },
-  diego: { n: "Diego", l: "D", c: "#FF8FB8", gear: "cap", expr: "sly" },
-  eva: { n: "Eva", l: "E", c: "#FF5238", gear: "glasses", expr: "cool" },
-  fabio: { n: "Fábio", l: "F", c: "#B9A4FF", gear: "mohawk", expr: "sly" },
-  gabi: { n: "Gabi", l: "G", c: "#9FE870", gear: "none", expr: "happy" },
+  ana: { n: "Ana", l: "A", c: "#8FB4FF", foto: null },
+  bruno: { n: "Bruno", l: "B", c: "#FFC72C", foto: null },
+  carla: { n: "Carla", l: "C", c: "#6EE0B0", foto: null },
+  diego: { n: "Diego", l: "D", c: "#FF8FB8", foto: null },
+  eva: { n: "Eva", l: "E", c: "#FF5238", foto: null },
+  fabio: { n: "Fábio", l: "F", c: "#B9A4FF", foto: null },
+  gabi: { n: "Gabi", l: "G", c: "#9FE870", foto: null },
 };
-const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px">${mascotSvg(PPL[id].c, PPL[id].gear, PPL[id].expr)}</span>`;
+/* Avatar: foto enviada pela pessoa; sem foto, cai nas iniciais sobre a cor dela (como antes do mascote). */
+const av = (id, s = 40) => PPL[id].foto
+  ? `<span class="av" style="width:${s}px;height:${s}px"><img src="${PPL[id].foto}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>`
+  : `<span class="av" style="width:${s}px;height:${s}px;background:${PPL[id].c};font-size:${Math.round(s * 0.46)}px">${PPL[id].l}</span>`;
 /* presença: pend = sem resposta, vai = confirmou, nao = não vai */
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
@@ -10326,7 +10319,7 @@ const app = $("#app");
 
 app.innerHTML = `
   <div class="bgfx"></div>
-  <div class="stage" id="stage">${VIEWS.map((k) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}</div>
+  <div class="stage" id="stage">${VIEWS.map((k) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}<div class="spinfoot" id="spinFoot" aria-hidden="true"></div></div>
   <nav class="nav" id="nav" aria-label="Navegação principal"></nav>
   <section class="layer" id="play"></section>
   <section class="layer" id="summary"></section>
@@ -10352,6 +10345,7 @@ function go(tab) {
   if (!RENDER[tab]) tab = "home";
   S.tab = tab; $("#toast").classList.remove("on");
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
+  $("#spinFoot").classList.toggle("on", tab === "spin");
   markNav(tab);
   RENDER[tab]();
   $("#v-" + tab).scrollTop = 0;
@@ -10702,9 +10696,10 @@ function renderSpin() {
     <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros">${RETRO() ? icone("filter", "fx") : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>`}Filtros</button></div><p class="fsum" id="fsum"></p></div>
     ${`<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas que vão</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>`}
     <div id="sp"></div>
-    <button class="btn pri" id="spinBtn" data-act="spin">Girar</button>
     ${`<p class="hint" style="text-align:center">Protótipo: abra esta página em duas abas e gire em uma delas para ver as duas sincronizadas.</p>`}
-    <div class="card res" id="res"></div>`;
+    <div class="card res" id="res"></div>
+    <div style="height:72px" aria-hidden="true"></div>`;
+  $("#spinFoot").innerHTML = `<button class="btn pri" id="spinBtn" data-act="spin">Girar</button>`;
   $("#fsum").textContent = filterSummary();
   $("#pn").textContent = pool().length;
   drawSpinner();
@@ -11038,7 +11033,7 @@ function renderRank() {
 function renderProfile() {
   const slots = ["ano", "trinca", "fogo", "dez"].map((id) => `<button class="slot" data-act="medal" data-id="${id}" aria-label="${ach(id).n}">${M(ach(id), 100)}</button>`).join("");
   $("#v-profile").innerHTML = `
-    <div class="me"><div class="avwrap"><span class="av big">${mascotSvg(PPL.bruno.c, PPL.bruno.gear, PPL.bruno.expr)}</span><span class="lvl">12</span></div>
+    <div class="me"><div class="avwrap">${av("bruno", 96).replace('class="av"', 'class="av big"')}<span class="lvl">12</span></div>
       <div><h1 class="title t-l sh" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
     <p class="muted" style="font-size:14px;margin:6px 2px 0">@brunodados</p>
     <div class="xp"><div class="bar"><i></i></div><small><span>2.840 de 3.500 XP</span><span>Nível 13 em 660 XP</span></small></div>
@@ -11102,8 +11097,12 @@ function showUnlock(id) {
   const confetti = (() => {
     const c = ["#FFC72C", "#6EE0B0", "#fff", "#FF5238", "#FF8FB8", "#8FB4FF"]; let s0 = 11; const r = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647); let h = "";
     const shape = (z, col, t) => t === 0 ? `width:${z}px;height:${z * .5}px;background:${col};border-radius:2px` : t === 1 ? `width:${z * .8}px;height:${z * .8}px;background:${col};border-radius:50%` : `width:${z * .7}px;height:${z * .7}px;background:${col};clip-path:polygon(50% 0,100% 100%,0 100%)`;
-    for (let i = 0; i < 28; i++) { const ang = (i / 28) * Math.PI * 2 + r() * .3, d = 110 + r() * 150, z = 9 + r() * 10, col = c[Math.floor(r() * c.length)];
-      h += `<i class="bu" style="${shape(z, col, i % 3)};--bx:${Math.cos(ang) * d}px;--by:${Math.sin(ang) * d - 30}px;--rot:${Math.round(r() * 720)}deg"></i>`; }
+    /* Antes: o raio do estouro (até 260px) valia igual em qualquer direção, então boa parte do confete descia até
+       a altura do título. Depois: o estouro é mais comprido para os lados e para cima do que para baixo, para
+       abrir ao redor da medalha sem cobrir o nome da conquista logo abaixo dela. */
+    for (let i = 0; i < 28; i++) { const ang = (i / 28) * Math.PI * 2 + r() * .3, d = 90 + r() * 110, z = 9 + r() * 10, col = c[Math.floor(r() * c.length)];
+      const sin = Math.sin(ang), stretch = sin > 0 ? .55 : 1;
+      h += `<i class="bu" style="${shape(z, col, i % 3)};--bx:${Math.cos(ang) * d}px;--by:${sin * d * stretch - 30}px;--rot:${Math.round(r() * 720)}deg"></i>`; }
     for (let i = 0; i < 44; i++) { const z = 8 + r() * 10, col = c[Math.floor(r() * c.length)];
       h += `<i class="fa" style="${shape(z, col, i % 3)};left:${(r() * 100).toFixed(1)}%;--dx:${Math.round((r() - .5) * 90)}px;--rot:${Math.round(360 + r() * 700)}deg;animation-duration:${(3.4 + r() * 3).toFixed(2)}s;animation-delay:-${(r() * 6).toFixed(2)}s"></i>`; }
     return `<div class="conf" aria-hidden="true">${h}</div>`; })();
@@ -11551,7 +11550,7 @@ window.addEventListener("load", () => { painel(); if (window.__app) A = window._
    e pular para as telas que mostram as diferenças. Injeta o selo de raridade e os raios do carrossel. Não faz parte do app normal. */
 (() => {
 const html = document.documentElement, $ = (s, r = document) => r.querySelector(s);
-const E = { tema: "papel", cap: false, rar: "legend", letras: false };
+const E = { tema: "papel", cap: false, rar: "legend" };
 const TEMAS = [["papel", "Papel"], ["retro", "Retrô"], ["opala", "Opala"], ["arena", "Arena"], ["caderno", "Caderno"]];
 const RAR = [["common", "Comum", "critico"], ["rare", "Rara", "emalta"], ["epic", "Épica", "trinca"], ["legend", "Lendária", "ano"]];
 const RAR_N = { Comum: "common", Rara: "rare", "Épica": "epic", "Lendária": "legend" };
@@ -11564,7 +11563,6 @@ const limpar = () => {
 
 function aplicarTema(id) { E.tema = id; clicar({ "data-act": "tema", "data-id": id }); }
 function aplicarCap(on) { E.cap = on; html.toggleAttribute("data-capricho", on); }
-function aplicarLetras(on) { E.letras = on; html.toggleAttribute("data-letras", on); }
 
 function ir(dest) {
   limpar();
@@ -11576,14 +11574,13 @@ function ir(dest) {
 }
 
 function painel() {
-  const b = (k, v, l, extra = "") => `<button data-e="${k}:${v}" class="${(k === "tema" ? E.tema === v : k === "cap" ? String(E.cap) === v : k === "rar" ? E.rar === v : k === "letras" ? String(E.letras) === v : false) ? "on" : ""}" ${extra}>${l}</button>`;
+  const b = (k, v, l, extra = "") => `<button data-e="${k}:${v}" class="${(k === "tema" ? E.tema === v : k === "cap" ? String(E.cap) === v : k === "rar" ? E.rar === v : false) ? "on" : ""}" ${extra}>${l}</button>`;
   const arena = E.tema === "arena";
   const el = $("#est") || document.body.appendChild(Object.assign(document.createElement("aside"), { id: "est", className: "rev" }));
   el.innerHTML = `<h4>Comparação de estilos</h4>
     <p>Estilo</p><div class="seg2">${TEMAS.map(([k, l]) => b("tema", k, l)).join("")}</div>
     <p>Visual</p><div class="seg2">${b("cap", "false", "Atual", arena ? "disabled" : "")}${b("cap", "true", "Com capricho", arena ? "disabled" : "")}</div>
     ${arena ? `<small>A Arena já nasce com o capricho.</small>` : ""}
-    ${E.tema === "papel" ? `<p>Letras (só no Papel)</p><div class="seg2">${b("letras", "false", "Atuais")}${b("letras", "true", "Do Arena")}</div>` : ""}
     <p>Ir para a tela</p><div class="seg2"><button data-e="ir:inicio">Início</button><button data-e="ir:conquista">Conquista</button><button data-e="ir:desbloqueio">Desbloqueio</button><button data-e="ir:sorteio">Sorteio</button></div>
     <p>Raridade na tela Conquista</p><div class="seg4">${RAR.map(([k, l]) => b("rar", k, l)).join("")}</div>
     <ul><li class="ok">Raios girando atrás da medalha</li><li class="ok">Selo de raridade grande</li><li class="ok">Sorteio: jogo central ampliado, vizinhos recuados</li></ul>
@@ -11596,7 +11593,6 @@ function painel() {
     if (k === "tema") aplicarTema(v);
     else if (k === "cap") aplicarCap(v === "true");
     else if (k === "rar") E.rar = v;
-    else if (k === "letras") aplicarLetras(v === "true");
     else if (k === "ir") { ir(v); if (matchMedia("(max-width:939px)").matches) el.classList.remove("on"); }
     painel();
   };
@@ -11621,7 +11617,6 @@ window.addEventListener("load", () => setTimeout(() => {
   rev("versao", "C"); rev("estado", "semNoite");
   if (window.__inicioR) { window.__inicioR.recapAberto = true; window.__app.renderHome(); }
   if (q.get("capricho") === "1") aplicarCap(true);
-  if (q.get("letras") === "1") aplicarLetras(true);
   const t = q.get("estilo"); if (t && TEMAS.some(([k]) => k === t)) aplicarTema(t);
   painel(); injetar();
 }, 450));

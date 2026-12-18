@@ -14,6 +14,11 @@ input{font:inherit;color:inherit}
 .stage{position:relative;flex:1;min-height:0;z-index:1}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:max(20px,env(safe-area-inset-top)) 16px 28px;display:none;overscroll-behavior:contain}
 .view.on{display:block;animation:vin .18s ease-out}
+/* Antes: o botão "Girar" (ação principal da tela de sorteio) rolava junto com o resto do conteúdo e ficava
+   abaixo da dobra em telas comuns, atrás da navegação, sem indicar que era preciso rolar. Depois: o botão fica
+   fixo no rodapé da tela, sempre visível, como as ações principais de outras telas do app (.layer .foot). */
+.spinfoot{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:none;background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.spinfoot.on{display:block}
 @keyframes vin{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* navegação */
@@ -52,8 +57,7 @@ input{font:inherit;color:inherit}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:38px;padding:0 14px;border-radius:99px;font:var(--chip-f);background:var(--chip-bg);color:var(--chip-tx);border:var(--chip-bd);display:inline-flex;align-items:center}
 .chip.on{background:var(--chip-on-bg);color:var(--chip-on-tx);border:var(--chip-on-bd)}
-.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--disp);font-weight:var(--av-w);color:#0d1117;flex:none;border:var(--av-bd);overflow:visible}
-.av .mascot{width:132%;height:132%;flex:none;overflow:visible}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--disp);font-weight:var(--av-w);color:#0d1117;flex:none;border:var(--av-bd)}
 .stack{display:flex}
 .stack .av{margin-left:-9px}
 .stack .av:first-child{margin-left:0}
@@ -152,7 +156,10 @@ input{font:inherit;color:inherit}
 /* perfil */
 .me{display:flex;gap:16px;align-items:center;margin-bottom:6px}
 .me .av.big{width:96px;height:96px;font-size:48px;position:relative}
-.lvl{position:absolute;right:-6px;bottom:-4px;min-width:34px;height:30px;border-radius:9px;padding:0 6px;display:flex;align-items:center;justify-content:center;font:var(--num-f);font-size:20px;background:var(--lvl-bg);color:var(--lvl-tx);border:var(--lvl-bd)}
+/* Antes: right:-6px / bottom:-4px deixava o selo quase todo em cima do avatar (pouco "pendurado" na borda),
+   encostando no "B" das iniciais e, no avatar grande do Perfil, chegando perto do texto "@usuário" embaixo.
+   Depois: desloca mais para fora (metade do selo passa da borda do círculo), como um selo de nível de verdade. */
+.lvl{position:absolute;right:-14px;bottom:-12px;min-width:34px;height:30px;border-radius:9px;padding:0 6px;display:flex;align-items:center;justify-content:center;font:var(--num-f);font-size:20px;background:var(--lvl-bg);color:var(--lvl-tx);border:var(--lvl-bd)}
 .avwrap{position:relative;flex:none}
 .tagx{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:7px;font-weight:800;font-size:13.5px;background:var(--tagx-bg);color:var(--tagx-tx);border:var(--tagx-bd);box-shadow:var(--tagx-sh)}
 .xp{margin:16px 0 14px}
@@ -192,7 +199,10 @@ input{font:inherit;color:inherit}
 .hint{font-size:12.5px;opacity:.6;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .unlock .rays{pointer-events:none}
-.unlock .foot{position:relative;z-index:2}
+/* Antes: o rodapé de botões (z-index:2) ficava abaixo do confete (.conf, z-index:3), então o confete caía
+   por cima de "Ver no perfil" e "Compartilhar". Depois: o rodapé fica acima do confete, que some atrás dos
+   botões assim que chega lá embaixo. */
+.unlock .foot{position:relative;z-index:4}
 .row2 .btn{padding:0 10px;white-space:nowrap}
 .qty button{line-height:1}
 .hdr .hello{line-height:1.12}
@@ -221,10 +231,13 @@ input{font:inherit;color:inherit}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,77,.6)}50%{box-shadow:0 0 0 7px rgba(255,77,77,0)}}
 .m3dwrap{display:flex;justify-content:center;align-items:center;width:100%;touch-action:none}
 .m3dwrap canvas{max-width:100%}
+/* Antes: a explosão de confete nascia a 27% da altura da tela, uma posição fixa que caía bem em cima do título
+   da conquista (o layout é centralizado, então o título podia ficar nessa mesma altura). Depois: a explosão nasce
+   mais acima, perto da medalha, e o alcance para baixo é menor, para o confete não cobrir o nome da conquista. */
 .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 .conf i{position:absolute;display:block;will-change:transform}
 .conf .fa{top:-24px;animation:fall linear infinite}
-.conf .bu{left:50%;top:27%;animation:burst .95s cubic-bezier(.1,.8,.2,1) both}
+.conf .bu{left:50%;top:16%;animation:burst .95s cubic-bezier(.1,.8,.2,1) both}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),980px) rotate(var(--rot))}}
 @keyframes burst{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1) rotate(var(--rot));opacity:0}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}

@@ -17,10 +17,13 @@ html:not([data-tema]){
   --bignum-sh:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink);
   --it-sh:5px 7px 0 rgba(0,0,0,.3); --it-sh-c:6px 6px 0 var(--ink),12px 18px 28px -6px rgba(0,0,0,.6);
 }
-/* ---------- fundo: mesa com vinheta, luz no alto, trama de tecido e grão por cima ----------
-   Antes: cor sólida sob os cartões de papel, sem relação com o material deles.
-   Depois: a mesma cor ganha profundidade (vinheta + trama leve), como um tampo por trás do papel. */
-html:not([data-tema]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),radial-gradient(160% 90% at 50% 100%,rgba(0,0,0,.35),transparent 60%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.035) 0 2px,transparent 2px 5px),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,auto,auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,0 0,0 0,0 0,7px 7px}
+/* ---------- fundo: mesa com vinheta e luz no alto ----------
+   Antes (nesta mesma revisão): o fundo empilhava vinheta + duas hachuras diagonais + dois conjuntos de pontos,
+   além do grão que já cobre o app inteiro (.app::after) e do grão que cada cartão já tem por cima (regra
+   seguinte). Resultado: textura em excesso, visível como ruído sobre o azul. Depois: o fundo fica só com a
+   vinheta (luz no alto, sombra embaixo) e os pontos originais, sem a hachura extra — o grão do papel já dá
+   textura ao resto da tela, não precisa de mais uma camada atrás. */
+html:not([data-tema]) .bgfx{background-image:radial-gradient(130% 55% at 50% -6%,rgba(255,255,255,.17),transparent 62%),radial-gradient(160% 90% at 50% 100%,rgba(0,0,0,.3),transparent 60%),linear-gradient(transparent 55%,rgba(0,0,0,.3)),radial-gradient(var(--bg-dots) 2.3px,transparent 2.7px),radial-gradient(rgba(255,255,255,.055) 1.7px,transparent 2.1px);background-size:auto,auto,auto,14px 14px,14px 14px;background-position:0 0,0 0,0 0,0 0,7px 7px}
 html:not([data-tema]) .app::after{content:"";position:absolute;inset:0;z-index:120;pointer-events:none;background-image:var(--grain-g);background-size:180px 180px;mix-blend-mode:soft-light;opacity:.55}
 /* ---------- papel nas superfícies ---------- */
 html:not([data-tema]) :is(.card,.row,.who-row,.gcard,.stats div,.slot,.acell,.search,.res,.nav,.sheet,.live,.kv div,.kv3 div,.kv4 div,.tkt .tmain,.tkt .stub2,.tkt .perf2,.rules,.lg-conta,.seg,.chip,.btn.sec,.fld input,.fld select,.fld textarea,.toast){background-image:var(--grain-p);background-size:180px 180px;background-blend-mode:multiply}
@@ -47,9 +50,8 @@ html:not([data-tema]) :is(.fld input,.fld select,.fld textarea,.search){box-shad
 html:not([data-tema]) .gcard,html:not([data-tema]) .row,html:not([data-tema]) .who-row{transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .16s}
 html:not([data-tema]) .gcard:active{transform:translate(2px,3px) scale(.99)}
 /* ---------- avatares com brilho ---------- */
-html:not([data-tema]) .av{position:relative;isolation:isolate}
-html:not([data-tema]) .av:not(:has(.mascot)){overflow:hidden}
-html:not([data-tema]) .av:not(:has(.mascot))::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
+html:not([data-tema]) .av{position:relative;overflow:hidden;isolation:isolate}
+html:not([data-tema]) .av::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 52%);pointer-events:none}
 /* ---------- capas impressas: meio-tom, brilho de caixa e borda de papelão ---------- */
 html:not([data-tema]) :is(.cover,.carousel .it){position:relative}
 html:not([data-tema]) :is(.cover,.carousel .it)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 31%),radial-gradient(rgba(0,0,0,.11) .8px,transparent 1.1px) 0 0/4px 4px,linear-gradient(180deg,rgba(255,255,255,.18),transparent 14%,transparent 82%,rgba(0,0,0,.2));mix-blend-mode:normal}

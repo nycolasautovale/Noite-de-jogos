@@ -81,6 +81,6 @@ lil = base64.b64encode((src / "fonts" / "lilita-one-latin-400-normal.woff2").rea
 cav = base64.b64encode((src / "fonts" / "caveat-brush-latin-400-normal.woff2").read_bytes()).decode()
 fonte_arena = (f'@font-face{{font-family:"Lilita One";font-weight:400;font-style:normal;font-display:block;src:url(data:font/woff2;base64,{lil}) format("woff2")}}'
                f'@font-face{{font-family:"Caveat Brush";font-weight:400;font-style:normal;font-display:block;src:url(data:font/woff2;base64,{cav}) format("woff2")}}')
-extra = "".join((src / n).read_text() for n in ("inicio.css", "theme-arena.css", "theme-letras.css", "capricho.css", "theme-caderno.css"))
+extra = "".join((src / n).read_text() for n in ("inicio.css", "theme-arena.css", "capricho.css", "theme-caderno.css"))
 v3 = montar("estilos.html", "Noite de Jogos: comparação de estilos (mockup)", extra, (src / "inicio.js").read_text() + "\n" + (src / "capricho.js").read_text(), pre, fonte_arena)
 print("ok", v1, v2, v3)

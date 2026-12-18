@@ -1,7 +1,10 @@
 /* Direção B: Caixa de jogo. Impresso, cor chapada, contorno de tinta e adesivos. */
 :root{
   --ink:#12131F; --tomato:#FF5238; --sun:#FFC72C; --mint:#6EE0B0; --sky:#8FB4FF; --pink:#FF8FB8;
-  --page:#0b0e2a; --bg:#2A3FD6; --panel:#FBF7EE; --line:#12131F;
+  /* --bg aqui é só uma base: theme-c.css (carregado depois) sempre sobrescreve --page/--bg/--bg-dots/--bg-deep/--bg-rays
+     e .bgfx. O valor usado nesta base é o mesmo azul-marinho final da Direção C, não o cobalto original da B
+     (rejeitado por "forte demais" — ver docs/12), para não deixar uma cor morta e descartada no arquivo. */
+  --page:#0b0e18; --bg:#243059; --panel:#FBF7EE; --line:#12131F;
   --tx:#fff; --tx2:rgba(255,255,255,.8); --card-tx:#12131F;
   --accent:#FFC72C; --on-accent:#12131F; --focus:#fff; --grab:#12131F;
   --disp:"Bowlby One",sans-serif; --disp-w:400; --disp-tt:none; --disp-ls:0;
@@ -33,7 +36,7 @@
   --live-bg:#fff; --live-tx:var(--ink); --live-bd:2.5px solid var(--ink);
   --it-sh:4px 4px 0 var(--ink); --it-sh-c:6px 6px 0 var(--ink);
 }
-.bgfx{background-image:radial-gradient(#2336BC 2.2px,transparent 2.6px);background-size:14px 14px}
+.bgfx{background-image:radial-gradient(#1C2748 2.2px,transparent 2.6px);background-size:14px 14px}
 .hdr .hello,.sec-h h2,.title.sh{text-shadow:3px 3px 0 var(--ink)}
 .hdr .sub{color:var(--tx2);font-weight:600}
 .sec-h button{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px}
@@ -42,14 +45,6 @@
 .nav button{width:50px;height:50px;min-width:0;border-radius:15px;color:var(--ink)}
 .nav button.on{background:var(--accent);border:2.5px solid var(--ink)}
 .nav .lb{display:none}
-.next{padding:0;transform:rotate(-1deg);overflow:visible;position:relative}
-.next .top{padding:18px 18px 16px}
-.next .perf{position:relative;border-top:2.5px dashed var(--ink);margin:0 14px}
-.next .perf:before,.next .perf:after{content:"";position:absolute;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
-.next .perf:before{left:-28px}.next .perf:after{right:-28px}
-.next .btm{padding:16px 18px 18px}
-.next .when{align-items:center}
-.next .who{margin-top:0}
 .row.first{background:var(--sun)}
 .tabs .chip{flex:1;justify-content:center}
 .sheet{--tx:var(--ink);--tx2:#4a4b5c;background:var(--panel);color:var(--ink);border-radius:26px 26px 0 0;border-top:2.5px solid var(--ink)}
@@ -61,10 +56,6 @@
 .chips.k span{font:800 13.5px "Figtree";padding:6px 11px;border-radius:99px;border:2.5px solid var(--ink);background:#fff;color:var(--ink)}
 .chips.k span:nth-child(1){background:var(--mint)}.chips.k span:nth-child(2){background:var(--sun)}.chips.k span:nth-child(3){background:var(--sky)}
 .pool{color:var(--ink)}
-/* roleta: roda */
-.wheelbox{position:relative;width:min(100%,340px);aspect-ratio:1;margin:8px auto 14px}
-.wheelbox svg{width:100%;height:100%;overflow:visible;display:block}
-.wheelbox .ptr{position:absolute;top:-14px;left:50%;width:40px;height:46px;margin-left:-20px;z-index:3}
 /* pódio */
 .podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin:6px 0 20px}
 .podium .c{display:flex;flex-direction:column;align-items:center}
