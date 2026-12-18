@@ -1,6 +1,14 @@
 /* Protótipo clicável. Dados de exemplo, sem servidor. */
 (() => {
-try { const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite"; { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; } { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt; if (["retro", "opala"].includes(t)) document.documentElement.dataset.tema = t; } } catch (e) {}
+try { const qt = new URLSearchParams(location.search).get("tema"); let tt = null; try { tt = localStorage.getItem("nj-tema"); } catch (e) {} const t = qt || tt;
+  const q = new URLSearchParams(location.search).get("cor"); let st = null; try { st = localStorage.getItem("nj-cor"); } catch (e) {} document.documentElement.dataset.cor = q || st || "noite";
+  /* Antes: ?cor= gravava em nj-cor mesmo com ?tema=retro ou ?tema=opala, onde a cor não tem efeito nenhum.
+     Ao voltar para o Papel depois, a pessoa via uma cor que nunca escolheu ali. Depois: só grava se o tema
+     resultante for o Papel (a cor só existe nesse estilo). */
+  if (q && !["retro", "opala"].includes(t)) { try { localStorage.setItem("nj-cor", q); } catch (e) {} }
+  { const qa = new URLSearchParams(location.search).get("arte"); let sa = null; try { sa = localStorage.getItem("nj-arte"); } catch (e) {} if ((qa || sa) === "orig" || (qa || sa) === "original") document.documentElement.dataset.arte = "orig"; }
+  if (["retro", "opala"].includes(t)) document.documentElement.dataset.tema = t;
+} catch (e) {}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,15 +24,18 @@ const list = (a) => a.join(", ").replace(/, ([^,]*)$/, " e $1");
 
 /* ---------- Dados de exemplo ---------- */
 const PPL = {
-  ana: { n: "Ana", l: "A", c: "#8FB4FF", gear: "band", expr: "happy" },
-  bruno: { n: "Bruno", l: "B", c: "#FFC72C", gear: "crown", expr: "cool" },
-  carla: { n: "Carla", l: "C", c: "#6EE0B0", gear: "bow", expr: "happy" },
-  diego: { n: "Diego", l: "D", c: "#FF8FB8", gear: "cap", expr: "sly" },
-  eva: { n: "Eva", l: "E", c: "#FF5238", gear: "glasses", expr: "cool" },
-  fabio: { n: "Fábio", l: "F", c: "#B9A4FF", gear: "mohawk", expr: "sly" },
-  gabi: { n: "Gabi", l: "G", c: "#9FE870", gear: "none", expr: "happy" },
+  ana: { n: "Ana", l: "A", c: "#8FB4FF", foto: null },
+  bruno: { n: "Bruno", l: "B", c: "#FFC72C", foto: null },
+  carla: { n: "Carla", l: "C", c: "#6EE0B0", foto: null },
+  diego: { n: "Diego", l: "D", c: "#FF8FB8", foto: null },
+  eva: { n: "Eva", l: "E", c: "#FF5238", foto: null },
+  fabio: { n: "Fábio", l: "F", c: "#B9A4FF", foto: null },
+  gabi: { n: "Gabi", l: "G", c: "#9FE870", foto: null },
 };
-const av = (id, s = 40) => `<span class="av" style="width:${s}px;height:${s}px">${mascotSvg(PPL[id].c, PPL[id].gear, PPL[id].expr)}</span>`;
+/* Avatar: foto enviada pela pessoa; sem foto, cai nas iniciais sobre a cor dela (como antes do mascote). */
+const av = (id, s = 40) => PPL[id].foto
+  ? `<span class="av" style="width:${s}px;height:${s}px"><img src="${PPL[id].foto}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>`
+  : `<span class="av" style="width:${s}px;height:${s}px;background:${PPL[id].c};font-size:${Math.round(s * 0.46)}px">${PPL[id].l}</span>`;
 /* presença: pend = sem resposta, vai = confirmou, nao = não vai */
 const MEMBERS = ["ana", "bruno", "carla", "diego", "eva", "fabio", "gabi"];
 const S = {
@@ -155,7 +166,7 @@ const app = $("#app");
 
 app.innerHTML = `
   <div class="bgfx"></div>
-  <div class="stage" id="stage">${VIEWS.map((k) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}</div>
+  <div class="stage" id="stage">${VIEWS.map((k) => `<section class="view" id="v-${k}" aria-label="${k}"></section>`).join("")}<div class="spinfoot" id="spinFoot" aria-hidden="true"></div></div>
   <nav class="nav" id="nav" aria-label="Navegação principal"></nav>
   <section class="layer" id="play"></section>
   <section class="layer" id="summary"></section>
@@ -181,6 +192,7 @@ function go(tab) {
   if (!RENDER[tab]) tab = "home";
   S.tab = tab; $("#toast").classList.remove("on");
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
+  $("#spinFoot").classList.toggle("on", tab === "spin");
   markNav(tab);
   RENDER[tab]();
   $("#v-" + tab).scrollTop = 0;
@@ -531,9 +543,10 @@ function renderSpin() {
     <div class="card pool"><div class="pl1"><p><span class="n" id="pn"></span> <span id="pt"></span></p><button class="chip" data-act="filters" aria-label="Abrir filtros">${RETRO() ? icone("filter", "fx") : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="margin-right:6px">${ICO.filter}</svg>`}Filtros</button></div><p class="fsum" id="fsum"></p></div>
     ${`<div class="live"><span class="dot" aria-hidden="true"></span><div><b>Ao vivo para as ${mesa.length} pessoas que vão</b><span id="liveTxt">Todo mundo vê a roleta girar no próprio celular.</span></div><div class="stack">${mesa.slice(0, 5).map((p) => av(p, 26)).join("")}</div></div>`}
     <div id="sp"></div>
-    <button class="btn pri" id="spinBtn" data-act="spin">Girar</button>
     ${`<p class="hint" style="text-align:center">Protótipo: abra esta página em duas abas e gire em uma delas para ver as duas sincronizadas.</p>`}
-    <div class="card res" id="res"></div>`;
+    <div class="card res" id="res"></div>
+    <div style="height:72px" aria-hidden="true"></div>`;
+  $("#spinFoot").innerHTML = `<button class="btn pri" id="spinBtn" data-act="spin">Girar</button>`;
   $("#fsum").textContent = filterSummary();
   $("#pn").textContent = pool().length;
   drawSpinner();
@@ -867,7 +880,7 @@ function renderRank() {
 function renderProfile() {
   const slots = ["ano", "trinca", "fogo", "dez"].map((id) => `<button class="slot" data-act="medal" data-id="${id}" aria-label="${ach(id).n}">${M(ach(id), 100)}</button>`).join("");
   $("#v-profile").innerHTML = `
-    <div class="me"><div class="avwrap"><span class="av big">${mascotSvg(PPL.bruno.c, PPL.bruno.gear, PPL.bruno.expr)}</span><span class="lvl">12</span></div>
+    <div class="me"><div class="avwrap">${av("bruno", 96).replace('class="av"', 'class="av big"')}<span class="lvl">12</span></div>
       <div><h1 class="title t-l sh" style="color:var(--tx)">Bruno</h1><span class="tagx">Rei do Catan</span></div></div>
     <p class="muted" style="font-size:14px;margin:6px 2px 0">@brunodados</p>
     <div class="xp"><div class="bar"><i></i></div><small><span>2.840 de 3.500 XP</span><span>Nível 13 em 660 XP</span></small></div>
@@ -931,8 +944,12 @@ function showUnlock(id) {
   const confetti = (() => {
     const c = ["#FFC72C", "#6EE0B0", "#fff", "#FF5238", "#FF8FB8", "#8FB4FF"]; let s0 = 11; const r = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647); let h = "";
     const shape = (z, col, t) => t === 0 ? `width:${z}px;height:${z * .5}px;background:${col};border-radius:2px` : t === 1 ? `width:${z * .8}px;height:${z * .8}px;background:${col};border-radius:50%` : `width:${z * .7}px;height:${z * .7}px;background:${col};clip-path:polygon(50% 0,100% 100%,0 100%)`;
-    for (let i = 0; i < 28; i++) { const ang = (i / 28) * Math.PI * 2 + r() * .3, d = 110 + r() * 150, z = 9 + r() * 10, col = c[Math.floor(r() * c.length)];
-      h += `<i class="bu" style="${shape(z, col, i % 3)};--bx:${Math.cos(ang) * d}px;--by:${Math.sin(ang) * d - 30}px;--rot:${Math.round(r() * 720)}deg"></i>`; }
+    /* Antes: o raio do estouro (até 260px) valia igual em qualquer direção, então boa parte do confete descia até
+       a altura do título. Depois: o estouro é mais comprido para os lados e para cima do que para baixo, para
+       abrir ao redor da medalha sem cobrir o nome da conquista logo abaixo dela. */
+    for (let i = 0; i < 28; i++) { const ang = (i / 28) * Math.PI * 2 + r() * .3, d = 90 + r() * 110, z = 9 + r() * 10, col = c[Math.floor(r() * c.length)];
+      const sin = Math.sin(ang), stretch = sin > 0 ? .55 : 1;
+      h += `<i class="bu" style="${shape(z, col, i % 3)};--bx:${Math.cos(ang) * d}px;--by:${sin * d * stretch - 30}px;--rot:${Math.round(r() * 720)}deg"></i>`; }
     for (let i = 0; i < 44; i++) { const z = 8 + r() * 10, col = c[Math.floor(r() * c.length)];
       h += `<i class="fa" style="${shape(z, col, i % 3)};left:${(r() * 100).toFixed(1)}%;--dx:${Math.round((r() - .5) * 90)}px;--rot:${Math.round(360 + r() * 700)}deg;animation-duration:${(3.4 + r() * 3).toFixed(2)}s;animation-delay:-${(r() * 6).toFixed(2)}s"></i>`; }
     return `<div class="conf" aria-hidden="true">${h}</div>`; })();

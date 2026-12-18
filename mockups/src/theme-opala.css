@@ -163,7 +163,10 @@ html[data-tema="opala"]{
   --t-chip:#F8F4FF; --t-chip-on:#D7C8FF; --t-chip-on-tx:#2B2860; --t-chip-on-sh:inset 0 2px 0 rgba(255,255,255,.7),0 6px 12px -6px rgba(180,160,255,.7);
   --t-seg:#ECE4FB; --t-seg-on-sh:none; --t-bar:#DDD3F4; --t-xp:linear-gradient(90deg,#FFC9B5,#CBB8FF,#A8E6DD);
   --t-fld:#FFFFFF; --t-ic-w:1.8; --t-toast:#F8F4FF; --t-toast-tx:#2B2860; --t-empty:rgba(255,255,255,.06);
-  --t-nav:rgba(255,255,255,.14); --t-nav-sh:inset 0 0 0 1px rgba(255,255,255,.25),0 16px 30px -12px rgba(8,6,40,.8); --t-nav-ic:#F7F3FF; --t-nav-on:var(--t-opal); --t-nav-on-ic:#2B2860;
+  /* Antes: --t-nav a 14% de opacidade deixava o conteúdo que rola por trás (títulos, números) aparecer através
+     da barra de navegação, mesmo com o desfoque. Depois: opacidade maior (a cor de fundo ainda é a mesma,
+     só mais presente), suficiente para cobrir o que passa atrás sem perder o ar de vidro translúcido. */
+  --t-nav:rgba(43,37,96,.55); --t-nav-sh:inset 0 0 0 1px rgba(255,255,255,.25),0 16px 30px -12px rgba(8,6,40,.8); --t-nav-ic:#F7F3FF; --t-nav-on:var(--t-opal); --t-nav-on-ic:#2B2860;
   --t-it-sh:0 16px 26px -14px rgba(8,6,40,.9); --t-it-sh-c:0 0 0 3px #fff,0 0 0 6px rgba(201,182,255,.55),0 0 34px 6px rgba(201,182,255,.55); --t-rays:#3E3A82;
   --scheme:light;
 }

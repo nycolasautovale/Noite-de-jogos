@@ -17,8 +17,12 @@ html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dw
   content:"";position:absolute;left:50%;top:50%;width:var(--sunS);height:var(--sunS);margin:calc(var(--sunS) / -2) 0 0 calc(var(--sunS) / -2);z-index:-1;pointer-events:none;border-radius:50%;
   background:repeating-conic-gradient(var(--sun-a) 0 var(--sun-w),var(--sun-b) var(--sun-w) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:xsun 60s linear infinite}
-html[data-capricho][data-tema="retro"] .sheet .m3dwrap::before{-webkit-mask-image:none;mask-image:none;border-radius:0;
-  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:none}
+/* Antes: no Retrô, o capricho tirava a máscara circular dos raios (mask-image:none) e os recortava com um octógono maior
+   que a área visível, então as faixas saíam retas e cortadas nas bordas da tela, por trás do título e do selo.
+   Depois: os raios do Retrô mantêm a máscara radial (igual aos outros temas), só trocam o círculo suave por um
+   recorte em degrau para combinar com o resto do tema, sem vazar para fora da medalha. */
+html[data-capricho][data-tema="retro"] .sheet .m3dwrap::before{border-radius:0;
+  -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 68%);mask-image:radial-gradient(circle,#000 30%,transparent 68%);animation:xsun 60s linear infinite}
 
 /* ---------- 2. selo de raridade ---------- */
 .x-seal{display:none}
@@ -46,7 +50,9 @@ html[data-capricho] .carousel .ticks i.c,html[data-tema="arena"] .carousel .tick
 html[data-capricho] .x-cray,html[data-tema="arena"] .x-cray{display:block;position:absolute;left:0;right:0;top:-10px;bottom:-10px;pointer-events:none;
   background:repeating-conic-gradient(from 0deg at 50% 50%,var(--sun-d) 0 var(--sun-w),transparent var(--sun-w) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%);mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%)}
-html[data-capricho][data-tema="retro"] .x-cray{-webkit-mask-image:none;mask-image:none;opacity:.7}
+/* Antes: no carrossel do sorteio, o mesmo problema (raios sem máscara, retos e cortados). Depois: mantém a máscara,
+   só reduz um pouco a opacidade para combinar com o contraste mais alto do Retrô. */
+html[data-capricho][data-tema="retro"] .x-cray{opacity:.7}
 
 @media (prefers-reduced-motion:reduce){html[data-capricho] .sheet .m3dwrap::before,html[data-tema="arena"] .sheet .m3dwrap::before,.x-seal{animation:none !important}}
 
