@@ -65,7 +65,12 @@
 .podium .nmx{font-weight:800;font-size:13px;color:#fff;margin-top:8px;text-shadow:1px 1px 0 var(--ink)}
 /* desbloqueio */
 .unlock{background:var(--tomato)}
-.unlock .rays{position:absolute;left:50%;top:34%;width:980px;height:980px;margin:-490px 0 0 -490px;background:repeating-conic-gradient(#FF6A52 0 7.5deg,transparent 7.5deg 15deg);animation:spin 80s linear infinite}
+/* Antes: a transição entre a cor do raio e o transparente era abrupta (0 7.5deg / transparent 7.5deg), o que
+   em repeating-conic-gradient animado por rotate() causa aliasing/tremor perto do centro (a borda de cada raio
+   "pula" de posição a cada frame, GPU-dependente, mais visível quanto mais perto do eixo de rotação). Depois:
+   meio grau de interpolação real de cor (não só um corte movido) em cada borda do raio, suficiente para a GPU
+   suavizar o traço sem mudar o visual do leque à distância. */
+.unlock .rays{position:absolute;left:50%;top:34%;width:980px;height:980px;margin:-490px 0 0 -490px;background:repeating-conic-gradient(#FF6A52 0deg,#FF6A52 7deg,transparent 8deg,transparent 15deg);animation:spin 80s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .unlock .scroll{position:relative}
 .unlock .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}

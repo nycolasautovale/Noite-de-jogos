@@ -455,7 +455,12 @@ a.btn{text-decoration:none}
 .podium .nmx{font-weight:800;font-size:13px;color:#fff;margin-top:8px;text-shadow:1px 1px 0 var(--ink)}
 /* desbloqueio */
 .unlock{background:var(--tomato)}
-.unlock .rays{position:absolute;left:50%;top:34%;width:980px;height:980px;margin:-490px 0 0 -490px;background:repeating-conic-gradient(#FF6A52 0 7.5deg,transparent 7.5deg 15deg);animation:spin 80s linear infinite}
+/* Antes: a transição entre a cor do raio e o transparente era abrupta (0 7.5deg / transparent 7.5deg), o que
+   em repeating-conic-gradient animado por rotate() causa aliasing/tremor perto do centro (a borda de cada raio
+   "pula" de posição a cada frame, GPU-dependente, mais visível quanto mais perto do eixo de rotação). Depois:
+   meio grau de interpolação real de cor (não só um corte movido) em cada borda do raio, suficiente para a GPU
+   suavizar o traço sem mudar o visual do leque à distância. */
+.unlock .rays{position:absolute;left:50%;top:34%;width:980px;height:980px;margin:-490px 0 0 -490px;background:repeating-conic-gradient(#FF6A52 0deg,#FF6A52 7deg,transparent 8deg,transparent 15deg);animation:spin 80s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .unlock .scroll{position:relative}
 .unlock .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -557,7 +562,9 @@ html[data-tema="retro"][data-cor="noturno"]{--bg:#101E2B; --bg-dots:#1A2E3F; --b
 .carousel .ticks i{background:rgba(255,255,255,.55)}
 .carousel .ticks i.c{background:var(--tomato)}
 .unlock{background:var(--bg-deep)}
-.unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+/* Mesma suavização de borda do raio que theme-b.css (ver comentário lá): meio grau de interpolação real de
+   cor, para o repeating-conic-gradient animado não "tremer" perto do centro de rotação. */
+.unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0deg,var(--bg-rays) 7deg,transparent 8deg,transparent 15deg)}
 .unlock .hint{color:#fff}
 .unlock .small{color:var(--ink)}
 .live b{font-weight:800}
@@ -782,7 +789,7 @@ html[data-tema="retro"] .emptyt{border-radius:0;border:3px dashed var(--empty-bd
 html[data-tema="retro"] .emptyt h2{text-shadow:3px 3px 0 #000}
 /* ---------- desbloqueio e confete ---------- */
 html[data-tema="retro"] .unlock{background:var(--bg-deep)}
-html[data-tema="retro"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+html[data-tema="retro"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0deg,var(--bg-rays) 7deg,transparent 8deg,transparent 15deg)}
 html[data-tema="retro"] .unlock .meta{background:var(--sun);border-width:3px;box-shadow:var(--bev-y)}
 html[data-tema="retro"] .conf i{border-radius:0 !important;clip-path:none !important}
 html[data-tema="retro"] .conf i.bu,html[data-tema="retro"] .conf i.fa{animation-timing-function:steps(24,jump-none)}
@@ -910,7 +917,7 @@ html[data-tema="opala"] .emptyt{border:2px dashed var(--t-line2);border-radius:3
 html[data-tema="opala"] .unlock .meta{background:var(--t-soft2);border:0;border-radius:99px;color:var(--t-ink)}
 html[data-tema="opala"] .unlock .small{color:var(--t-ink);opacity:.7}
 html[data-tema="opala"] .unlock .hint{color:var(--t-tx)}
-html[data-tema="opala"] .unlock .rays{background:repeating-conic-gradient(var(--t-rays) 0 7.5deg,transparent 7.5deg 15deg);opacity:.8}
+html[data-tema="opala"] .unlock .rays{background:repeating-conic-gradient(var(--t-rays) 0deg,var(--t-rays) 7deg,transparent 8deg,transparent 15deg);opacity:.8}
 html[data-tema="opala"] .dot2,html[data-tema="opala"] .live .dot{border-radius:50%}
 html[data-tema="opala"] .lg-warn{background:rgba(255,255,255,.1);border:1.5px solid var(--t-hot);color:var(--t-tx);border-radius:18px}
 html[data-tema="opala"] .lg-fine,html[data-tema="opala"] .lg-eyebrow{color:var(--tx2)}
@@ -1178,7 +1185,7 @@ html[data-tema="opala"] .shelfbox{background:radial-gradient(120% 90% at 50% 0%,
 </head>
 <body>
 <div class="app" id="app"></div>
-<script>window.__VERSAO="89103e5";</script>
+<script>window.__VERSAO="493b61d";</script>
 <script>try{localStorage.setItem("nj-sessao",JSON.stringify({id:"bruno",email:"bruno.dados@gmail.com",nome:"Bruno"}));if(!/demo=/.test(location.search))history.replaceState(null,"","?demo=noite"+location.hash)}catch(e){}</script>
 <script>
 /* Geradores de arte do mockup: capas, medalhas, avatares. Tudo em SVG, sem imagens externas. */
