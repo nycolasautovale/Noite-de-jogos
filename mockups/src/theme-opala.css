@@ -115,7 +115,7 @@ html[data-tema="opala"] .emptyt{border:2px dashed var(--t-line2);border-radius:3
 html[data-tema="opala"] .unlock .meta{background:var(--t-soft2);border:0;border-radius:99px;color:var(--t-ink)}
 html[data-tema="opala"] .unlock .small{color:var(--t-ink);opacity:.7}
 html[data-tema="opala"] .unlock .hint{color:var(--t-tx)}
-html[data-tema="opala"] .unlock .rays{background:repeating-conic-gradient(var(--t-rays) 0 7.5deg,transparent 7.5deg 15deg);opacity:.8}
+html[data-tema="opala"] .unlock .rays{background:repeating-conic-gradient(var(--t-rays) 0deg,var(--t-rays) 7deg,transparent 8deg,transparent 15deg);opacity:.8}
 html[data-tema="opala"] .dot2,html[data-tema="opala"] .live .dot{border-radius:50%}
 html[data-tema="opala"] .lg-warn{background:rgba(255,255,255,.1);border:1.5px solid var(--t-hot);color:var(--t-tx);border-radius:18px}
 html[data-tema="opala"] .lg-fine,html[data-tema="opala"] .lg-eyebrow{color:var(--tx2)}

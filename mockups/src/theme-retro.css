@@ -128,7 +128,7 @@ html[data-tema="retro"] .emptyt{border-radius:0;border:3px dashed var(--empty-bd
 html[data-tema="retro"] .emptyt h2{text-shadow:3px 3px 0 #000}
 /* ---------- desbloqueio e confete ---------- */
 html[data-tema="retro"] .unlock{background:var(--bg-deep)}
-html[data-tema="retro"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+html[data-tema="retro"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0deg,var(--bg-rays) 7deg,transparent 8deg,transparent 15deg)}
 html[data-tema="retro"] .unlock .meta{background:var(--sun);border-width:3px;box-shadow:var(--bev-y)}
 html[data-tema="retro"] .conf i{border-radius:0 !important;clip-path:none !important}
 html[data-tema="retro"] .conf i.bu,html[data-tema="retro"] .conf i.fa{animation-timing-function:steps(24,jump-none)}

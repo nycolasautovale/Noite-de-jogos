@@ -19,10 +19,14 @@ html[data-capricho] .sheet .m3dwrap[data-r="common"]{--sun-mul:.18;--sun-sz:.72}
 html[data-capricho] .sheet .m3dwrap[data-r="rare"]{--sun-mul:.45;--sun-sz:.86}
 html[data-capricho] .sheet .m3dwrap[data-r="epic"]{--sun-mul:.75;--sun-sz:1}
 html[data-capricho] .sheet .m3dwrap[data-r="legend"]{--sun-mul:1;--sun-sz:1.15}
+/* Antes: a borda de cada raio (de --sun-a para --sun-b) era um corte abrupto na mesma posição angular
+   (var(--sun-w)), o que em repeating-conic-gradient animado por rotate() causa aliasing/tremor perto do
+   centro de rotação. Depois: meio grau de interpolação real de cor na borda, imperceptível à distância,
+   mas suficiente para a GPU suavizar o traço. */
 html[data-capricho] .sheet .m3dwrap::before{
   content:"";position:absolute;left:50%;top:50%;width:calc(var(--sunS) * var(--sun-sz));height:calc(var(--sunS) * var(--sun-sz));
   margin:calc(var(--sunS) * var(--sun-sz) / -2) 0 0 calc(var(--sunS) * var(--sun-sz) / -2);z-index:-1;pointer-events:none;border-radius:50%;
-  background:repeating-conic-gradient(color-mix(in srgb,var(--sun-a) calc(var(--sun-mul) * 100%),transparent) 0 var(--sun-w),var(--sun-b) var(--sun-w) calc(var(--sun-w) * 2));
+  background:repeating-conic-gradient(color-mix(in srgb,var(--sun-a) calc(var(--sun-mul) * 100%),transparent) 0deg,color-mix(in srgb,var(--sun-a) calc(var(--sun-mul) * 100%),transparent) calc(var(--sun-w) - .5deg),var(--sun-b) calc(var(--sun-w) + .5deg),var(--sun-b) calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:xsun 60s linear infinite}
 /* Antes: no Retrô, o capricho tirava a máscara circular dos raios (mask-image:none) e os recortava com um octógono maior
    que a área visível, então as faixas saíam retas e cortadas nas bordas da tela, por trás do título e do selo.
@@ -54,7 +58,7 @@ html[data-capricho][data-tema="retro"] .carousel .it.c{outline-offset:0}
 html[data-capricho] .carousel .ticks i.c{background:var(--accent)}
 .x-cray{display:none}
 html[data-capricho] .x-cray{display:block;position:absolute;left:0;right:0;top:-10px;bottom:-10px;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg at 50% 50%,var(--sun-d) 0 var(--sun-w),transparent var(--sun-w) calc(var(--sun-w) * 2));
+  background:repeating-conic-gradient(from 0deg at 50% 50%,var(--sun-d) 0deg,var(--sun-d) calc(var(--sun-w) - .5deg),transparent calc(var(--sun-w) + .5deg),transparent calc(var(--sun-w) * 2));
   -webkit-mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%);mask-image:radial-gradient(ellipse 62% 72% at 50% 50%,#000 20%,transparent 100%)}
 /* Antes: no carrossel do sorteio, o mesmo problema (raios sem máscara, retos e cortados). Depois: mantém a máscara,
    só reduz um pouco a opacidade para combinar com o contraste mais alto do Retrô. */

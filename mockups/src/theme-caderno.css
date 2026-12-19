@@ -110,7 +110,7 @@ html[data-tema="caderno"] .nav button.on{background:var(--hl);opacity:1;border-r
 /* folha de baixo e tela de desbloqueio */
 html[data-tema="caderno"] .sheet{border-top:1px solid rgba(80,60,20,.25);border-radius:14px 14px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.3)}
 html[data-tema="caderno"] .unlock{background:var(--bg-deep)}
-html[data-tema="caderno"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+html[data-tema="caderno"] .unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0deg,var(--bg-rays) 7deg,transparent 8deg,transparent 15deg)}
 html[data-tema="caderno"] .unlock .hint,html[data-tema="caderno"] .unlock .muted{color:#FFFDF6}
 html[data-tema="caderno"] .unlock h2,html[data-tema="caderno"] .unlock .title{color:var(--ink)}
 html[data-tema="caderno"] .unlock .meta{background:var(--hl);border:1.5px solid var(--ink)}

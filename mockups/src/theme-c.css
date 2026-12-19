@@ -15,7 +15,9 @@ html[data-tema="retro"][data-cor="noturno"]{--bg:#101E2B; --bg-dots:#1A2E3F; --b
 .carousel .ticks i{background:rgba(255,255,255,.55)}
 .carousel .ticks i.c{background:var(--tomato)}
 .unlock{background:var(--bg-deep)}
-.unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0 7.5deg,transparent 7.5deg 15deg)}
+/* Mesma suavização de borda do raio que theme-b.css (ver comentário lá): meio grau de interpolação real de
+   cor, para o repeating-conic-gradient animado não "tremer" perto do centro de rotação. */
+.unlock .rays{background:repeating-conic-gradient(var(--bg-rays) 0deg,var(--bg-rays) 7deg,transparent 8deg,transparent 15deg)}
 .unlock .hint{color:#fff}
 .unlock .small{color:var(--ink)}
 .live b{font-weight:800}
